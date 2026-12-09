@@ -22,14 +22,20 @@ def all_commands_exist():
 
 
 @step(500)
-def box_button():
+def box_without_body():
     import FreeCAD as App
     import FreeCADGui as Gui
     import cadribbon_ui
     Gui.activateWorkbench("PartDesignWorkbench")
-    cadribbon_ui.run_command("CadRibbon_NewComponent")
+    for doc in list(App.listDocuments()):
+        App.closeDocument(doc)
+    check(cadribbon_ui.command_state("PartDesign_CompPrimitiveAdditive#0")[0],
+          "Prostopadłościan aktywny nawet bez bryły")
     cadribbon_ui.run_command("PartDesign_CompPrimitiveAdditive#0")
-    check(any(o.isDerivedFrom("PartDesign::AdditiveBox") for o in App.ActiveDocument.Objects),
+    doc = App.ActiveDocument
+    check(doc is not None and any(o.isDerivedFrom("App::Part") for o in doc.Objects),
+          "bez bryły najpierw powstaje komponent")
+    check(doc is not None and any(o.isDerivedFrom("PartDesign::AdditiveBox") for o in doc.Objects),
           "przycisk Prostopadłościan tworzy prostopadłościan")
     Gui.Control.closeDialog()
 
@@ -42,6 +48,24 @@ def cylinder_button():
     cadribbon_ui.run_command("PartDesign_CompPrimitiveAdditive#1")
     check(any(o.isDerivedFrom("PartDesign::AdditiveCylinder") for o in App.ActiveDocument.Objects),
           "przycisk Walec tworzy walec")
+    check(len([o for o in App.ActiveDocument.Objects if o.isDerivedFrom("App::Part")]) == 1,
+          "drugi przycisk nie zakłada kolejnego komponentu")
+    Gui.Control.closeDialog()
+
+
+@step(800)
+def datum_activates_single_body():
+    import FreeCAD as App
+    import FreeCADGui as Gui
+    import cadribbon_ui
+    doc = App.newDocument("Jedna")
+    body = doc.addObject("PartDesign::Body", "Body")  # bryła istnieje, ale nie jest aktywna
+    doc.recompute()
+    check(Gui.ActiveDocument.ActiveView.getActiveObject("pdbody") is None, "bryła na starcie nieaktywna")
+    cadribbon_ui.run_command("PartDesign_Plane")
+    check(Gui.ActiveDocument.ActiveView.getActiveObject("pdbody") == body, "jedyna bryła została aktywowana")
+    check(any(o.isDerivedFrom("PartDesign::Plane") for o in body.Group), "płaszczyzna pomocnicza w bryle")
+    check(not any(o.isDerivedFrom("App::Part") for o in doc.Objects), "bez zbędnego nowego komponentu")
     Gui.Control.closeDialog()
 
 

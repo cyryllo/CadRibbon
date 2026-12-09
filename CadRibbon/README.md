@@ -7,6 +7,8 @@ Wstążka dla FreeCAD 26.3: zakładki **BRYŁA · SZKIC · POWIERZCHNIA · NARZ�
 ## Jak działa
 - Każdy przycisk wywołuje istniejącą komendę FreeCAD (`ribbon_layout.json`).
   Komenda z niezaładowanego workbencha (np. złożenia) ładuje go przy pierwszym kliknięciu.
+- Bryły proste i elementy pomocnicze bez aktywnej bryły: najpierw powstaje komponent (albo
+  aktywuje się jedyna bryła w dokumencie), więc przyciski nie są wyszarzone.
 - „Nowy komponent” (CadRibbon_NewComponent): Część (App::Part) z bryłą w środku, od razu aktywna –
   odpowiednik „New Component” z Fusion.
 - Szybki dostęp na lewo od zakładek: Start, Nowy, Otwórz, Zapisz, Cofnij, Ponów.

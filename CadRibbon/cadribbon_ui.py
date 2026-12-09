@@ -118,21 +118,61 @@ def ensure_command(name):
     return None
 
 
+# Komendy, które mają sens na pustej bryle: bez aktywnej bryły wstążka najpierw
+# zakłada komponent (jak w Fusion), zamiast zostawiać wyszarzony przycisk.
+AUTO_COMPONENT = {
+    "PartDesign_CompPrimitiveAdditive", "PartDesign_Plane", "PartDesign_Line", "PartDesign_Point",
+    "PartDesign_CoordinateSystem", "PartDesign_SubShapeBinder",
+}
+
+
+def _bodies():
+    doc = App.ActiveDocument
+    return [o for o in doc.Objects if o.isDerivedFrom("PartDesign::Body")] if doc else []
+
+
+def _active_body():
+    gdoc = Gui.ActiveDocument
+    try:
+        return gdoc.ActiveView.getActiveObject("pdbody") if gdoc else None
+    except Exception:
+        return None
+
+
+def needs_component(base):
+    """Czy przed komendą trzeba założyć komponent lub aktywować jedyną bryłę."""
+    return base in AUTO_COMPONENT and _active_body() is None and len(_bodies()) <= 1
+
+
+def prepare_body():
+    bodies = _bodies()
+    if bodies:  # jedna, nieaktywna bryła – aktywuj ją
+        Gui.ActiveDocument.ActiveView.setActiveObject("pdbody", bodies[0])
+    else:
+        Gui.runCommand("CadRibbon_NewComponent", 0)
+
+
 def run_command(name):
     if ensure_command(name) is None:
         App.Console.PrintWarning("CadRibbon: komenda %s jest niedostępna\n" % name)
         return
     base, index = split_command(name)
+    if needs_component(base):
+        prepare_body()
     Gui.runCommand(base, index)
 
 
 def command_state(name):
     """(aktywna, skrót) – komendy jeszcze niezarejestrowane traktujemy jako aktywne."""
-    cmd = Gui.Command.get(split_command(name)[0])
+    base = split_command(name)[0]
+    cmd = Gui.Command.get(base)
     if cmd is None:
         return True, ""
     try:
-        return bool(cmd.isActive()), cmd.getShortcut() or ""
+        shortcut = cmd.getShortcut() or ""
+        if needs_component(base):
+            return True, shortcut  # run_command najpierw założy komponent
+        return bool(cmd.isActive()), shortcut
     except Exception:
         return True, ""
 
