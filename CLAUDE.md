@@ -17,6 +17,9 @@ Plan prac jest w `TODO.md`.
   - `InitGui.py`: start; woła `cadribbon_ui.boot()`, które czeka na gotowe okno.
   - `cadribbon_ui.py`: wstążka, szybki dostęp, zakładki innych workbenchy,
     ukrywanie pasków, styl okna zadań, menu pod prawym klikiem.
+  - `cadribbon_search.py`: wyszukiwarka komend (S).
+  - `cadribbon_keys.py`: skróty Fusion. Filtr zdarzeń aplikacji przechwytuje `ShortcutOverride` i
+    `KeyPress`, zanim zadziała skrót FreeCAD. Nie zmienia skrótów w konfiguracji.
   - `cadribbon_commands.py`: własne komendy: `CadRibbon_NewComponent` (Część z bryłą),
     `CadRibbon_NewSketch` (wybór płaszczyzny
     nakładką 3D) i `CadRibbon_ImagePlane`.
@@ -70,5 +73,9 @@ już nie działa (`pgrep` łapie też własną linię poleceń, więc nie ufaj m
 - Lista komend w panelu zadań to „task watchers”. Wyłączamy je przez `Gui.Control.clearTaskWatcher()`.
 - `wb.name()` potrafi rzucić wyjątek w trakcie przełączania workbencha. Używaj `workbench_name()`.
 - `getCameraNode()` wymaga wcześniejszego `from pivy import coin`.
+- Nakładka `PySide` w FreeCAD nie ma `QtTest`. W testach używaj `from PySide6 import QtTest`
+  (`QTest.keyClick` przechodzi przez obsługę skrótów Qt, a `sendEvent` nie).
+- W szkicu FreeCAD ma skróty z pojedynczych liter (C zbieżność, L wymiar poziomy, T styczność,
+  P równoległość, S symetria, E równość). Przy skrótach Fusion wygrywa Fusion (decyzja użytkownika), H i V zostają.
 - Ustawienia dodatku: `User parameter:BaseApp/Preferences/Mod/CadRibbon`
-  (`RibbonIconSize` – domyślnie 34, `ShowLabels`, `HideToolbars`, `HideTaskWatchers`, `StyleTaskPanel`).
+  (`RibbonIconSize` – domyślnie 34, `FusionKeys`, `RecentCommands`, `HiddenToolbars`, `ShowLabels`, `HideToolbars`, `HideTaskWatchers`, `StyleTaskPanel`).

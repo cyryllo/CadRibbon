@@ -12,6 +12,10 @@ Wstążka dla FreeCAD 26.3: zakładki **BRYŁA · SZKIC · POWIERZCHNIA · NARZ�
 - „Nowy komponent” (CadRibbon_NewComponent): Część (App::Part) z bryłą w środku, od razu aktywna –
   odpowiednik „New Component” z Fusion.
 - Szybki dostęp na lewo od zakładek: Start, Nowy, Otwórz, Zapisz, Cofnij, Ponów.
+- Wyszukiwarka komend: klawisz S albo „Szukaj komendy” na wstążce; Enter uruchamia.
+- Skróty jak w Fusion: w szkicu L linia, C okrąg, R prostokąt, D wymiar, T przytnij, O odsunięcie,
+  X konstrukcyjna, P rzutuj, E zakończ i wyciągnij; w Part Design E wyciągnięcie, H otwór,
+  F zaokrąglenie, M przesuń, I pomiar. Nie działają przy wpisywaniu w pola; wyłączane prawym klikiem.
 - „Utwórz szkic” (CadRibbon_NewSketch): bez okna z listą – płaszczyzny pojawiają się w widoku 3D,
   klikasz płaszczyznę lub płaską ścianę (Esc anuluje). Brak bryły → zostaje założona.
 - Podpowiedzi komend workbenchy w panelu zadań („Narzędzia do modelowania”) są wyłączone.

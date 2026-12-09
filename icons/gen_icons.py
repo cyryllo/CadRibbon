@@ -132,6 +132,7 @@ def make_icons():
         "file_open": path("M3 6 H9 L11 8 H20 V18 H3 Z", D, F) + path("M3 18 L6 11 H22 L19 18 Z", A, AF),
         "save": rect(4, 4, 16, 16, F, D, 1.4, 1.5) + rect(8, 4, 8, 5, P, D) + rect(7, 13, 10, 7, P, D),
         "undo": path("M9 6 L4 11 L9 16", D, w=1.8) + path("M4 11 H14 A5 5 0 0 1 14 21 H11", D, w=1.8),
+        "search": circ(10.5, 10.5, 6.5, "none", D, 1.9) + ln(15.3, 15.3, 20.5, 20.5, A, 2.4),
         "redo": path("M15 6 L20 11 L15 16", D, w=1.8) + path("M20 11 H10 A5 5 0 0 0 10 21 H13", D, w=1.8),
         "home": path("M3.5 11.5 L12 4 L20.5 11.5", D, w=1.8) + path("M6 10 V20 H18 V10", D, F) + rect(10, 14, 4, 6, AF, A, 1.4, 0.6),
 

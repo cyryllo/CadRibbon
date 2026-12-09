@@ -62,7 +62,7 @@ run_one() {  # run_one <nazwa> <skrypt> <katalog ustawień> <z dodatkiem: 1/0>
     rm -f "$OUT/$name.result.json"
     CADRIBBON_TEST_OUT="$OUT" CADRIBBON_TEST_NAME="$name" CADRIBBON_TESTS_DIR="$TESTS" \
     CADRIBBON_EXPECT_ADDON="$addon" FREECAD_USER_HOME="$home" \
-        timeout 240 xvfb-run -a -s "-screen 0 1600x1000x24" "$APP" "$TESTS/$script" >"$log" 2>&1
+        timeout 120 xvfb-run -a -s "-screen 0 1600x1000x24" "$APP" "$TESTS/$script" >"$log" 2>&1
     python3 - "$OUT" "$name" "$log" <<'PY'
 import json, os, sys
 out, name, log = sys.argv[1:4]
@@ -87,7 +87,7 @@ PY
     if [ $? -eq 0 ]; then PASSED=$((PASSED + 1)); else FAILED=$((FAILED + 1)); fi
 }
 
-ALL="ribbon layout_commands sketch component multi_body workbench_tabs task_panel image_plane light_theme"
+ALL="ribbon layout_commands sketch component multi_body search_keys workbench_tabs task_panel image_plane light_theme"
 # testy na domyślnej konfiguracji FreeCAD (bez ustawień użytkownika)
 DEFAULT_CONFIG_TESTS="light_theme"
 SELECTED=${*:-$ALL}

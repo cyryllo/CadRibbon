@@ -21,9 +21,11 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
       i naprawa przy starcie.
 
 ## Etap 2 – szybkie korzyści w stylu Fusion
-- [ ] Wyszukiwarka komend pod klawiszem S (pole już jest w makiecie): wpisz nazwę → uruchom.
-- [ ] Skróty jak w Fusion jako opcjonalny profil: E wyciągnięcie, L linia, C okrąg,
-      R prostokąt, D wymiar, F zaokrąglenie, H otwór, Q wycięcie (bez psucia skrótów FreeCAD).
+- [x] Wyszukiwarka komend pod klawiszem S i przyciskiem na wstążce (polskie i angielskie nazwy,
+      bez polskich znaków, ostatnio używane na górze) – `cadribbon_search.py`.
+- [x] Skróty jak w Fusion (decyzja: Fusion wygrywa przy konfliktach) – `cadribbon_keys.py`:
+      szkic L C R D T O X P, E = zakończ i wyciągnij; Part Design E H F M I; S wszędzie.
+      Bez zmiany ustawień skrótów FreeCAD; wyłączane prawym klikiem.
 - [ ] Po wejściu w szkic: automatyczny widok prostopadły do szkicu (jeśli FreeCAD tego nie robi).
 
 ## Etap 3 – większe funkcje

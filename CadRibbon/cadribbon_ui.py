@@ -188,6 +188,11 @@ def command_state(name):
         return True, ""
     try:
         shortcut = cmd.getShortcut() or ""
+        try:
+            import cadribbon_keys
+            shortcut = cadribbon_keys.key_for(name) or cadribbon_keys.key_for(base) or shortcut
+        except Exception:
+            pass
         if needs_component(base):
             return True, shortcut  # run_command najpierw założy komponent
         return bool(cmd.isActive()), shortcut
@@ -202,7 +207,7 @@ def command_tooltip(label, name):
         try:
             info = cmd.getInfo()
             text = info.get("toolTip") or info.get("statusTip") or ""
-            shortcut = cmd.getShortcut() or ""
+            shortcut = command_state(name)[1]
         except Exception:
             pass
     out = "<b>%s</b>" % html.escape(label)
@@ -235,6 +240,9 @@ QToolBar#CadRibbon { border: none; padding: 0px; margin: 0px; spacing: 0px; }
 #CadRibbonRoot QToolButton#CadRibbonGroup:hover { background: %(hover)s; }
 #CadRibbonRoot QToolButton#CadRibbonGroup::menu-indicator { image: none; width: 0px; }
 #CadRibbonRoot QFrame#CadRibbonSep { background: %(line)s; border: none; }
+#CadRibbonRoot QToolButton#CadRibbonSearchBtn { border: 1px solid %(line)s; border-radius: 6px;
+    padding: 2px 10px 2px 6px; color: gray; background: transparent; }
+#CadRibbonRoot QToolButton#CadRibbonSearchBtn:hover { border-color: %(accent)s; }
 #CadRibbonRoot QFrame#CadRibbonBar { border-bottom: 1px solid %(line)s; }
 """ % dict(accent=accent, line=line, hover=hover, pressed=pressed)
 
@@ -457,6 +465,15 @@ class Ribbon(QtWidgets.QFrame):
         top.addWidget(self.tabs)
         top.addStretch(1)
 
+        self.search_btn = QtWidgets.QToolButton(bar)
+        self.search_btn.setObjectName("CadRibbonSearchBtn")
+        self.search_btn.setIcon(icon("search.svg"))
+        self.search_btn.setText("Szukaj komendy        S")
+        self.search_btn.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
+        self.search_btn.setToolTip("Wyszukiwarka komend (klawisz S)")
+        self.search_btn.setFocusPolicy(QtCore.Qt.NoFocus)
+        self.search_btn.clicked.connect(self.open_search)
+        top.addWidget(self.search_btn)
         self.wb_combo = QtWidgets.QComboBox(bar)
         self.wb_combo.setToolTip("Środowisko pracy FreeCAD (workbench)")
         self.wb_combo.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -479,6 +496,10 @@ class Ribbon(QtWidgets.QFrame):
         self.timer.setInterval(400)
         self.timer.timeout.connect(self.tick)
         self.timer.start()
+
+    def open_search(self):
+        import cadribbon_search
+        cadribbon_search.open_search()
 
     # ---- budowa ----------------------------------------------------------- #
     def build_pages(self):
@@ -790,6 +811,9 @@ class Ribbon(QtWidgets.QFrame):
         watchers.setCheckable(True)
         watchers.setChecked(not p.GetBool("HideTaskWatchers", True))
         watchers.setToolTip("Wraca po zmianie workbencha lub ponownym uruchomieniu")
+        fusion_keys = menu.addAction("Skróty jak w Fusion (S, L, C, R, E…)")
+        fusion_keys.setCheckable(True)
+        fusion_keys.setChecked(p.GetBool("FusionKeys", True))
         task_style = menu.addAction("Nowy wygląd okna zadań")
         task_style.setCheckable(True)
         task_style.setChecked(p.GetBool("StyleTaskPanel", True))
@@ -807,6 +831,8 @@ class Ribbon(QtWidgets.QFrame):
         elif chosen is classic:
             p.SetBool("HideToolbars", not classic.isChecked())
             self.apply_toolbars()
+        elif chosen is fusion_keys:
+            p.SetBool("FusionKeys", fusion_keys.isChecked())
         elif chosen is task_style:
             p.SetBool("StyleTaskPanel", task_style.isChecked())
             self.apply_task_style()
@@ -838,6 +864,8 @@ def install():
     mw.workbenchActivated.connect(ribbon.on_workbench_activated)
     QtWidgets.QApplication.instance().aboutToQuit.connect(ribbon.restore_toolbar_params)
     mw.installEventFilter(ribbon)
+    import cadribbon_keys
+    cadribbon_keys.install(mw)
     ribbon.apply_toolbars()
     ribbon.update_workbench_tab()
     _ribbon = ribbon
