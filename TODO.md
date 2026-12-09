@@ -7,8 +7,8 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
 - [x] Przenieść testy do repo: `tests/run_tests.sh` (8 testów z asercjami, ok. 1 min).
       Przy okazji wyszły i zostały naprawione: przyciski Prostopadłościan/Walec (w 26.3 to
       warianty komendy grupowej – zapis `komenda#numer`) i klik w płaszczyznę bez wcześniejszego ruchu.
-- [ ] Sprawdzić na prawdziwym ekranie to, co testowane było tylko wirtualnie:
-      podświetlanie i klik płaszczyzn myszą, przybliżanie w trakcie wyboru.
+- [x] Sprawdzić na prawdziwym ekranie to, co testowane było tylko wirtualnie:
+      podświetlanie i klik płaszczyzn myszą, przybliżanie w trakcie wyboru (OK, 2026-12-09).
 - [ ] Ekran o dużej rozdzielczości (2576 px): czy ikony 28 px nie są za małe; ewentualnie
       skalowanie wg DPI.
 - [x] Przetestować „Obraz referencyjny” (CadRibbon_ImagePlane) – `tests/test_image_plane.py`.
