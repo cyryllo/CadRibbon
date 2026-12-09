@@ -12,6 +12,8 @@ Wstążka dla FreeCAD 26.3: zakładki **BRYŁA · SZKIC · POWIERZCHNIA · NARZ�
   klikasz płaszczyznę lub płaską ścianę (Esc anuluje). Brak bryły → zostaje założona.
 - Podpowiedzi komend workbenchy w panelu zadań („Narzędzia do modelowania”) są wyłączone.
 - Podczas edycji szkicu wstążka sama przechodzi na zakładkę SZKIC, po wyjściu wraca.
+- Inne workbenche (CAM, Draft, FEM, TechDraw…) dostają własną zakładkę zbudowaną z ich pasków
+  narzędzi (oryginalne ikony i skróty). Znika po powrocie do Part Design.
 - Klasyczne paski narzędzi są ukryte. Dodatek zapisuje je w konfiguracji jako widoczne,
   więc po jego usunięciu FreeCAD wygląda tak jak wcześniej.
 - Prawy klik na wstążce: podpisy pod ikonami, klasyczne paski, rozmiar ikon.

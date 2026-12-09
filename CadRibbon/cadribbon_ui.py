@@ -43,7 +43,14 @@ QUICK_ACCESS = (
     (None, None, None),
 )
 
+# Workbenche obsłużone przez stałe zakładki; dla pozostałych powstaje zakładka z ich pasków.
+STATIC_WORKBENCHES = {"PartDesignWorkbench", "SketcherWorkbench", "NoneWorkbench", "StartWorkbench"}
+# Paski wspólne dla wszystkich workbenchy – są w szybkim dostępie i w menu.
+GLOBAL_TOOLBARS = {"File", "Edit", "Clipboard", "Workbench", "Macro", "View", "Individual Views",
+                   "Structure", "Help", "Navigation"}
+
 _ribbon = None
+_silent_workbench = None  # workbench aktywowany przez wstążkę „po cichu” (bez przełączania zakładki)
 
 
 # --------------------------------------------------------------------------- #
@@ -94,6 +101,8 @@ def ensure_command(name):
     available = Gui.listWorkbenches()
     for prefix, workbench in WORKBENCH_BY_PREFIX:
         if name.startswith(prefix) and workbench in available:
+            global _silent_workbench
+            _silent_workbench = workbench
             Gui.activateWorkbench(workbench)
             return Gui.Command.get(name)
     return None
@@ -277,6 +286,66 @@ class RibbonGroup(QtWidgets.QWidget):
                 btn.setEnabled(active)
 
 
+class WorkbenchGroup(QtWidgets.QWidget):
+    """Grupa zbudowana z paska narzędzi workbencha (np. CAM): oryginalne akcje FreeCAD,
+    więc ikony, stan aktywności i skróty działają tak jak na klasycznym pasku."""
+
+    MAX_BUTTONS = 6
+
+    def __init__(self, title, commands, icon_size, show_label, parent=None):
+        super().__init__(parent)
+        box = QtWidgets.QVBoxLayout(self)
+        box.setContentsMargins(6, 2, 6, 1)
+        box.setSpacing(1)
+        row = QtWidgets.QHBoxLayout()
+        row.setSpacing(1)
+        entries = []
+        for name in commands:
+            cmd = Gui.Command.get(name)
+            acts = [a for a in (cmd.getAction() if cmd is not None else []) or []
+                    if a is not None and not a.isSeparator()]
+            if acts:
+                entries.append(acts)
+        for acts in entries[:self.MAX_BUTTONS]:
+            btn = QtWidgets.QToolButton(self)
+            btn.setObjectName("CadRibbonCmd")
+            btn.setDefaultAction(acts[0])
+            btn.setIconSize(QtCore.QSize(icon_size, icon_size))
+            btn.setAutoRaise(True)
+            btn.setFocusPolicy(QtCore.Qt.NoFocus)
+            if show_label:
+                btn.setToolButtonStyle(QtCore.Qt.ToolButtonTextUnderIcon)
+                btn.setMaximumWidth(icon_size + 48)
+            else:
+                btn.setToolButtonStyle(QtCore.Qt.ToolButtonIconOnly)
+            if len(acts) > 1:  # komenda z wariantami (np. Wiercenie / Frezowanie gwintów)
+                menu = QtWidgets.QMenu(btn)
+                for a in acts:
+                    menu.addAction(a)
+                btn.setMenu(menu)
+                btn.setPopupMode(QtWidgets.QToolButton.MenuButtonPopup)
+            row.addWidget(btn, 0, QtCore.Qt.AlignTop)
+        box.addLayout(row)
+        box.addStretch(1)
+
+        self.menu = QtWidgets.QMenu(self)
+        for acts in entries:
+            if len(acts) > 1:
+                sub = self.menu.addMenu(acts[0].icon(), acts[0].text().replace("&", ""))
+                for a in acts:
+                    sub.addAction(a)
+            else:
+                self.menu.addAction(acts[0])
+        label = QtWidgets.QToolButton(self)
+        label.setObjectName("CadRibbonGroup")
+        label.setText(title.upper() + "  \u25be")
+        label.setPopupMode(QtWidgets.QToolButton.InstantPopup)
+        label.setMenu(self.menu)
+        label.setFocusPolicy(QtCore.Qt.NoFocus)
+        box.addWidget(label, 0, QtCore.Qt.AlignHCenter)
+        self.empty = not entries
+
+
 class Ribbon(QtWidgets.QFrame):
     def __init__(self, mw, toolbar):
         super().__init__()
@@ -289,6 +358,7 @@ class Ribbon(QtWidgets.QFrame):
         self.task_style_applied = False
         self.in_sketch = False
         self.tab_before_sketch = None
+        self.dynamic_wb = None
 
         root = QtWidgets.QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -343,6 +413,9 @@ class Ribbon(QtWidgets.QFrame):
 
     # ---- budowa ----------------------------------------------------------- #
     def build_pages(self):
+        current = self.tabs.tabData(self.tabs.currentIndex())
+        had_dynamic = self.dynamic_wb is not None
+        self.remove_dynamic_tab()
         while self.stack.count():
             page = self.stack.widget(0)
             self.stack.removeWidget(page)
@@ -369,6 +442,102 @@ class Ribbon(QtWidgets.QFrame):
             self.stack.addWidget(page)
             self.groups.append(page_groups)
         self.stack.setCurrentIndex(max(0, self.tabs.currentIndex()))
+        if had_dynamic:
+            self.update_workbench_tab(select=False)
+        index = self.tab_index(current)
+        if index >= 0:
+            self.tabs.setCurrentIndex(index)
+            self.stack.setCurrentIndex(index)
+
+    # ---- zakładka bieżącego workbencha (CAM, Draft, FEM…) ------------------ #
+    def update_workbench_tab(self, select=True):
+        global _silent_workbench
+        wb = Gui.activeWorkbench()
+        if wb is None:
+            return
+        name = workbench_name(wb)
+        silent = _silent_workbench == name
+        _silent_workbench = None
+        if name in STATIC_WORKBENCHES:
+            self.remove_dynamic_tab()
+            return
+        if name == self.dynamic_wb:
+            return
+        self.remove_dynamic_tab()
+        if self.add_dynamic_tab(wb, name) and select and not silent:
+            self.tabs.setCurrentIndex(self.tabs.count() - 1)
+
+    def toolbar_title(self, key):
+        for tb in self.mw.findChildren(QtWidgets.QToolBar):
+            if tb.objectName() == key and tb.windowTitle():
+                return tb.windowTitle()
+        return key
+
+    def add_dynamic_tab(self, wb, name):
+        try:
+            items = wb.getToolbarItems()
+        except Exception:
+            return False
+        p = params()
+        icon_size = p.GetInt("IconSize", 28)
+        show_labels = p.GetBool("ShowLabels", False)
+        inner = QtWidgets.QWidget()
+        row = QtWidgets.QHBoxLayout(inner)
+        row.setContentsMargins(4, 3, 4, 2)
+        row.setSpacing(0)
+        count = 0
+        for key, commands in items.items():
+            if key in GLOBAL_TOOLBARS:
+                continue
+            group = WorkbenchGroup(self.toolbar_title(key), [c for c in commands if c != "Separator"],
+                                   icon_size, show_labels, inner)
+            if group.empty:
+                group.deleteLater()
+                continue
+            if count:
+                row.addWidget(separator())
+            row.addWidget(group)
+            count += 1
+        if not count:
+            inner.deleteLater()
+            return False
+        row.addWidget(separator())
+        row.addStretch(1)
+        page = QtWidgets.QScrollArea()  # duże workbenche (Draft, BIM) mogą być szersze niż okno
+        page.setWidget(inner)
+        page.setWidgetResizable(True)
+        page.setFrameShape(QtWidgets.QFrame.NoFrame)
+        page.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        page.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
+        page.setStyleSheet("QScrollArea { background: transparent; } QScrollArea > QWidget > QWidget { background: transparent; }")
+        page.setMinimumHeight(inner.sizeHint().height())
+        self.stack.addWidget(page)
+        self.groups.append([])
+        label = (getattr(wb, "MenuText", "") or name).upper()
+        index = self.tabs.addTab(label)
+        self.tabs.setTabData(index, "wb:" + name)
+        self.tabs.setTabToolTip(index, "Narzędzia środowiska %s" % (getattr(wb, "MenuText", "") or name))
+        self.dynamic_wb = name
+        return True
+
+    def remove_dynamic_tab(self):
+        if not self.dynamic_wb:
+            return
+        index = self.tab_index("wb:" + self.dynamic_wb)
+        self.dynamic_wb = None
+        if index < 0:
+            return
+        was_current = self.tabs.currentIndex() == index
+        page = self.stack.widget(index)
+        self.stack.removeWidget(page)
+        page.deleteLater()
+        del self.groups[index]
+        self.tabs.blockSignals(True)
+        self.tabs.removeTab(index)
+        if was_current:
+            self.tabs.setCurrentIndex(0)
+        self.tabs.blockSignals(False)
+        self.stack.setCurrentIndex(self.tabs.currentIndex())
 
     def fill_workbenches(self):
         self.wb_combo.blockSignals(True)
@@ -407,6 +576,7 @@ class Ribbon(QtWidgets.QFrame):
         # FreeCAD układa paski narzędzi nowego workbencha; poprawiamy to po nim.
         QtCore.QTimer.singleShot(0, self.apply_toolbars)
         QtCore.QTimer.singleShot(0, self.sync_workbench)
+        QtCore.QTimer.singleShot(0, self.update_workbench_tab)
 
     def tab_index(self, tab_id):
         for i in range(self.tabs.count()):
@@ -584,6 +754,7 @@ def install():
     mw.workbenchActivated.connect(ribbon.on_workbench_activated)
     QtWidgets.QApplication.instance().aboutToQuit.connect(ribbon.restore_toolbar_params)
     ribbon.apply_toolbars()
+    ribbon.update_workbench_tab()
     _ribbon = ribbon
     App.Console.PrintLog("CadRibbon: wstążka zainstalowana\n")
     return ribbon
