@@ -1,0 +1,65 @@
+# Wstążka: instalacja, ukryte paski, automatyczna zakładka SZKIC, ciche ładowanie złożeń.
+import os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E401,E702
+from harness import App, Gui, check, objects, ribbon, run, shot, step, tab_texts, visible_native_toolbars  # noqa: E402
+import Part  # noqa: E402
+
+
+@step(500)
+def installed():
+    r = ribbon()
+    check(r.toolbar.isVisible(), "pasek wstążki jest widoczny")
+    check(tab_texts()[:4] == ["BRYŁA", "SZKIC", "POWIERZCHNIA", "NARZĘDZIA"], "zakładki: %s" % tab_texts())
+    check(len(r.quick) == 6, "szybki dostęp ma 6 przycisków")
+    check(visible_native_toolbars() == [], "klasyczne paski ukryte: %s" % visible_native_toolbars())
+    shot("start")
+
+
+@step(500)
+def enter_sketch():
+    doc = App.newDocument("T")
+    body = doc.addObject("PartDesign::Body", "Body")
+    sk = body.newObject("Sketcher::SketchObject", "Sketch")
+    sk.AttachmentSupport = [(body.Origin.OriginFeatures[3], "")]
+    sk.MapMode = "FlatFace"
+    pts = [App.Vector(0, 0, 0), App.Vector(40, 0, 0), App.Vector(40, 20, 0), App.Vector(0, 20, 0)]
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        sk.addGeometry(Part.LineSegment(a, b))
+    doc.recompute()
+    Gui.ActiveDocument.setEdit(sk.Name)
+
+
+@step(1500)
+def in_sketch():
+    r = ribbon()
+    check(r.tabs.currentIndex() == r.tab_index("sketch"), "w edycji szkicu aktywna jest zakładka SZKIC")
+    check(visible_native_toolbars() == [], "paski Sketchera ukryte: %s" % visible_native_toolbars())
+    shot("sketch")
+    Gui.ActiveDocument.resetEdit()
+    App.ActiveDocument.recompute()
+
+
+@step(1200)
+def left_sketch():
+    check(ribbon().tabs.currentIndex() == 0, "po wyjściu ze szkicu wraca zakładka BRYŁA")
+    import cadribbon_ui
+    cadribbon_ui.run_command("Assembly_CreateAssembly")
+
+
+@step(1500)
+def assembly_loaded_silently():
+    r = ribbon()
+    check(Gui.activeWorkbench().name() == "AssemblyWorkbench", "złożenia doładowane przez przycisk wstążki")
+    check(len(objects("Assembly::AssemblyObject")) == 1, "utworzono złożenie")
+    check(r.tabs.count() == 5 and r.tabs.currentIndex() == 0,
+          "doszła zakładka złożeń, ale widok został na BRYŁA: %s / %d" % (tab_texts(), r.tabs.currentIndex()))
+    check(visible_native_toolbars() == [], "paski złożeń ukryte: %s" % visible_native_toolbars())
+    Gui.activateWorkbench("PartDesignWorkbench")
+
+
+@step(1200)
+def back_to_partdesign():
+    check(ribbon().tabs.count() == 4, "po powrocie do Part Design zakładka złożeń znika")
+    check(visible_native_toolbars() == [], "paski nadal ukryte")
+
+
+run()

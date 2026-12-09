@@ -52,12 +52,12 @@
   },
   "box": {
    "label": "Prostopadłościan",
-   "command": "PartDesign_AdditiveBox",
+   "command": "PartDesign_CompPrimitiveAdditive#0",
    "icon": "box.svg"
   },
   "cylinder": {
    "label": "Walec",
-   "command": "PartDesign_AdditiveCylinder",
+   "command": "PartDesign_CompPrimitiveAdditive#1",
    "icon": "cylinder.svg"
   },
   "hole": {

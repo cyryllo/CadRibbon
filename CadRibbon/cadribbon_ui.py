@@ -93,8 +93,15 @@ def load_layout():
         return json.load(f)
 
 
+def split_command(name):
+    """„Komenda#2” = wariant nr 2 komendy grupowej (np. prostopadłościan w PartDesign)."""
+    base, _, index = name.partition("#")
+    return base, int(index) if index else 0
+
+
 def ensure_command(name):
     """Zwraca komendę FreeCAD; jeśli trzeba, aktywuje workbench, który ją rejestruje."""
+    name = split_command(name)[0]
     cmd = Gui.Command.get(name)
     if cmd is not None:
         return cmd
@@ -112,12 +119,13 @@ def run_command(name):
     if ensure_command(name) is None:
         App.Console.PrintWarning("CadRibbon: komenda %s jest niedostępna\n" % name)
         return
-    Gui.runCommand(name, 0)
+    base, index = split_command(name)
+    Gui.runCommand(base, index)
 
 
 def command_state(name):
     """(aktywna, skrót) – komendy jeszcze niezarejestrowane traktujemy jako aktywne."""
-    cmd = Gui.Command.get(name)
+    cmd = Gui.Command.get(split_command(name)[0])
     if cmd is None:
         return True, ""
     try:
@@ -128,7 +136,7 @@ def command_state(name):
 
 def command_tooltip(label, name):
     text, shortcut = "", ""
-    cmd = Gui.Command.get(name)
+    cmd = Gui.Command.get(split_command(name)[0])
     if cmd is not None:
         try:
             info = cmd.getInfo()

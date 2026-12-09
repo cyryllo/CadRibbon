@@ -4,13 +4,14 @@ Stan na 2026-12-09: wstążka działa (zakładki, grupy, ikony jasne/ciemne, szy
 szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okno zadań).
 
 ## Etap 1 – stabilizacja (najpierw)
-- [ ] Przenieść testy z katalogu tymczasowego do repo (`tests/` + skrypt `run_tests.sh`:
-      rozpakowany AppImage, Xvfb, kopia konfiguracji) – każda zmiana sprawdzana tak samo.
+- [x] Przenieść testy do repo: `tests/run_tests.sh` (8 testów z asercjami, ok. 1 min).
+      Przy okazji wyszły i zostały naprawione: przyciski Prostopadłościan/Walec (w 26.3 to
+      warianty komendy grupowej – zapis `komenda#numer`) i klik w płaszczyznę bez wcześniejszego ruchu.
 - [ ] Sprawdzić na prawdziwym ekranie to, co testowane było tylko wirtualnie:
       podświetlanie i klik płaszczyzn myszą, przybliżanie w trakcie wyboru.
 - [ ] Ekran o dużej rozdzielczości (2576 px): czy ikony 28 px nie są za małe; ewentualnie
       skalowanie wg DPI.
-- [ ] Przetestować „Obraz referencyjny” (CadRibbon_ImagePlane) – nie był jeszcze uruchomiony.
+- [x] Przetestować „Obraz referencyjny” (CadRibbon_ImagePlane) – `tests/test_image_plane.py`.
 - [ ] Kilka brył w dokumencie: „Utwórz szkic” bez aktywnej bryły – czy zachowanie jest jasne.
 - [ ] Jasny motyw FreeCAD: przejrzeć wstążkę i okno zadań.
 

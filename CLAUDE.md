@@ -36,14 +36,17 @@ Uruchamianie: `flatpak run org.freecad.FreeCAD`. Przed uruchomieniem sprawdź, c
 już nie działa (`pgrep` łapie też własną linię poleceń, więc nie ufaj mu bezkrytycznie).
 
 ## Testy (bez dotykania konfiguracji użytkownika)
-- Rozpakuj `~/Pobrane/FreeCAD_26.3-Linux-x86_64.AppImage` (`--appimage-extract`) do katalogu tymczasowego.
-- Uruchom: `FREECAD_USER_HOME=<tmp>/fchome xvfb-run -a -s "-screen 0 1600x1000x24" squashfs-root/AppRun test.py`.
-  W `fchome/` umieść kopię `user.cfg` użytkownika i symlink `Mod/CadRibbon`.
-- Skrypt testowy steruje GUI przez `QTimer`, zapisuje log i zrzuty ekranu
-  (`QApplication.primaryScreen().grabWindow(0)`), a na końcu zamyka okno.
-- Kliknięcia w widoku 3D: `QMouseEvent` do `ActiveView.graphicsView().viewport()`, pozycja z
-  `getPointOnViewport` (oś Y odwrócona).
-- Dotychczasowe testy są w katalogu tymczasowym. Przeniesienie ich do `tests/` to pierwszy punkt `TODO.md`.
+- **Uruchom `tests/run_tests.sh` po każdej zmianie, przed commitem.** Wybrane testy: `tests/run_tests.sh sketch ribbon`.
+  Cały zestaw trwa ok. 1 min i wypisuje PASS/FAIL z listą niespełnionych sprawdzeń.
+- Skrypt raz rozpakowuje AppImage do `~/.cache/cadribbon-tests` (ok. 3 GB). Każdy test dostaje
+  osobny `FREECAD_USER_HOME` z kopią `user.cfg` użytkownika i symlinkiem do `CadRibbon`, i działa pod Xvfb.
+  Po `ribbon` uruchamia się `check_toolbars_restored` bez dodatku: klasyczne paski muszą wrócić.
+- Nowy test: `tests/test_<nazwa>.py` z krokami `@step(opóźnienie_ms)` i `check()` z `tests/harness.py`.
+  Dopisz go do listy `ALL` w `run_tests.sh`. Logi i zrzuty trafiają do katalogu wyników.
+- Mysz w teście: `click_3d()` i `mouse()` z harness. Przesuwają też prawdziwy kursor, bo bez tego Qt
+  wysyła zdarzenia ze starą pozycją i podświetlenie albo klik bywają gubione.
+- `test_layout_commands` sprawdza, czy każda komenda z układu istnieje w FreeCAD. Uruchamiaj go
+  zwłaszcza po aktualizacji FreeCAD.
 
 ## Pułapki FreeCAD 26.3, już rozpoznane
 - Motyw ustawia kolory arkuszem QSS, a nie paletą Qt. Ciemny motyw wykrywamy z koloru
@@ -53,6 +56,8 @@ już nie działa (`pgrep` łapie też własną linię poleceń, więc nie ufaj m
 - Workbench może pokazać swoje paski z opóźnieniem. Cykliczny `tick()` chowa je ponownie.
 - Płaszczyzny bazowe (Origin) mają stały rozmiar na ekranie, a `fitAll` je pomija. Stąd
   własna nakładka Coin z płaszczyznami w milimetrach i ręczne ustawianie kamery bez animacji.
+- Prostopadłościan/walec itp. to warianty komendy grupowej (`PartDesign_CompPrimitiveAdditive`).
+  W układzie zapisujemy je jako `komenda#numer`, a dodatek uruchamia je przez `Gui.runCommand(komenda, numer)`.
 - `Sketcher_NewSketch` tworzy szkic poza bryłą. W Part Design używamy `PartDesign_NewSketch`.
 - Nazwy komend w 26.3: `Sketcher_Projection` (zamiast `Sketcher_External`) i `Assembly_Insert`.
   Modułu Image nie ma.

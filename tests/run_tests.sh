@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# Testy CadRibbon w prawdziwym FreeCAD 26.3, na wirtualnym ekranie (Xvfb),
+# każdy z osobnym katalogiem ustawień – konfiguracja użytkownika nie jest zmieniana.
+#
+#   tests/run_tests.sh              wszystkie testy
+#   tests/run_tests.sh sketch ribbon  wybrane (nazwa bez test_ i .py)
+#
+# Zmienne (opcjonalne):
+#   FREECAD_APPIMAGE      AppImage FreeCAD (domyślnie ~/Pobrane/FreeCAD_26.3-Linux-x86_64.AppImage)
+#   CADRIBBON_TEST_CACHE  gdzie rozpakować AppImage, ok. 3 GB (domyślnie ~/.cache/cadribbon-tests)
+#   CADRIBBON_USER_CFG    konfiguracja kopiowana do testów (domyślnie user.cfg z Flatpaka)
+#   CADRIBBON_TEST_OUT    katalog na wyniki, logi i zrzuty (domyślnie nowy katalog w /tmp)
+set -u
+
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+TESTS="$REPO/tests"
+APPIMAGE=${FREECAD_APPIMAGE:-$HOME/Pobrane/FreeCAD_26.3-Linux-x86_64.AppImage}
+CACHE=${CADRIBBON_TEST_CACHE:-$HOME/.cache/cadribbon-tests}
+CFG_DIR=$HOME/.var/app/org.freecad.FreeCAD/config/FreeCAD/v26-3
+USER_CFG=${CADRIBBON_USER_CFG:-$CFG_DIR/user.cfg}
+OUT=${CADRIBBON_TEST_OUT:-$(mktemp -d "${TMPDIR:-/tmp}/cadribbon-tests.XXXXXX")}
+mkdir -p "$OUT"
+
+for tool in xvfb-run python3; do
+    command -v "$tool" >/dev/null || { echo "Brak programu: $tool"; exit 2; }
+done
+
+# --- FreeCAD z AppImage (rozpakowany raz, ponownie tylko gdy AppImage się zmieni) ---
+APP="$CACHE/squashfs-root/AppRun"
+STAMP="$CACHE/source.txt"
+if [ -f "$APPIMAGE" ]; then
+    SIG="$(realpath "$APPIMAGE") $(stat -c %s-%Y "$APPIMAGE")"
+    if [ ! -x "$APP" ] || { [ -f "$STAMP" ] && [ "$(cat "$STAMP")" != "$SIG" ]; }; then
+        echo "Rozpakowuję $(basename "$APPIMAGE") do $CACHE (jednorazowo, ok. 1 min)…"
+        rm -rf "$CACHE/squashfs-root"
+        mkdir -p "$CACHE"
+        (cd "$CACHE" && "$APPIMAGE" --appimage-extract >/dev/null) || { echo "Nie udało się rozpakować AppImage"; exit 2; }
+    fi
+    echo "$SIG" > "$STAMP"
+elif [ ! -x "$APP" ]; then
+    echo "Brak FreeCAD: ustaw FREECAD_APPIMAGE (szukano $APPIMAGE)"; exit 2
+fi
+
+# --- katalog ustawień dla jednego testu ---
+make_home() {  # make_home <katalog> <z dodatkiem: 1/0>
+    mkdir -p "$1/Mod"
+    [ -f "$USER_CFG" ] && cp "$USER_CFG" "$1/user.cfg"
+    [ -f "$CFG_DIR/system.cfg" ] && cp "$CFG_DIR/system.cfg" "$1/system.cfg"
+    rm -f "$1/Mod/CadRibbon"
+    [ "$2" = 1 ] && ln -s "$REPO/CadRibbon" "$1/Mod/CadRibbon"
+    return 0
+}
+
+FAILED=0
+PASSED=0
+run_one() {  # run_one <nazwa> <skrypt> <katalog ustawień> <z dodatkiem: 1/0>
+    local name=$1 script=$2 home=$3 addon=$4
+    local log="$OUT/$name.freecad.log"
+    rm -f "$OUT/$name.result.json"
+    CADRIBBON_TEST_OUT="$OUT" CADRIBBON_TEST_NAME="$name" CADRIBBON_TESTS_DIR="$TESTS" \
+    CADRIBBON_EXPECT_ADDON="$addon" FREECAD_USER_HOME="$home" \
+        timeout 240 xvfb-run -a -s "-screen 0 1600x1000x24" "$APP" "$TESTS/$script" >"$log" 2>&1
+    python3 - "$OUT" "$name" "$log" <<'PY'
+import json, os, sys
+out, name, log = sys.argv[1:4]
+path = os.path.join(out, name + ".result.json")
+text = open(log, errors="replace").read()
+problems = []
+if not os.path.exists(path):
+    problems.append("brak wyniku – FreeCAD padł albo przekroczono czas (%s)" % log)
+    result = {"checks": 0, "fails": []}
+else:
+    result = json.load(open(path))
+    problems += result["fails"]
+if "Traceback" in text:
+    problems.append("wyjątki Pythona w konsoli FreeCAD (%s)" % log)
+if problems:
+    print("FAIL  %-26s" % name)
+    for p in problems:
+        print("      - " + p.replace("\n", "\n        "))
+    sys.exit(1)
+print("PASS  %-26s %d sprawdzeń" % (name, result["checks"]))
+PY
+    if [ $? -eq 0 ]; then PASSED=$((PASSED + 1)); else FAILED=$((FAILED + 1)); fi
+}
+
+ALL="ribbon layout_commands sketch component workbench_tabs task_panel image_plane"
+SELECTED=${*:-$ALL}
+
+for t in $SELECTED; do
+    home="$OUT/home-$t"
+    make_home "$home" 1
+    run_one "$t" "test_$t.py" "$home" 1
+    if [ "$t" = ribbon ]; then
+        # ta sama konfiguracja, ale bez dodatku: klasyczne paski muszą wrócić
+        rm -f "$home/Mod/CadRibbon"
+        run_one "toolbars_restored" "check_toolbars_restored.py" "$home" 0
+    fi
+done
+
+echo
+echo "Wynik: $PASSED zaliczonych, $FAILED niezaliczonych.  Logi i zrzuty: $OUT"
+[ "$FAILED" -eq 0 ]

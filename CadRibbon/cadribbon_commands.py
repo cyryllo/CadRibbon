@@ -184,7 +184,8 @@ class _PlaneOverlay:
         ev = cb.getEvent()
         if ev.getButton() != coin.SoMouseButtonEvent.BUTTON1 or ev.getState() != coin.SoButtonEvent.DOWN:
             return
-        role = self._pick(cb)
+        # podświetlona płaszczyzna = to, co wybierze klik (gdyby zdarzenie ruchu się zgubiło)
+        role = self._pick(cb) or self.hovered
         if role:
             cb.setHandled()
             QtCore.QTimer.singleShot(0, lambda: self.on_pick(role))
