@@ -28,6 +28,13 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
       Bez zmiany ustawień skrótów FreeCAD; wyłączane prawym klikiem.
 - [ ] Po wejściu w szkic: automatyczny widok prostopadły do szkicu (jeśli FreeCAD tego nie robi).
 
+- [ ] Okno „O wstążce / Skróty” obok ustawień (prawy klik na wstążce i pozycja w menu Pomoc):
+      - ściąga skrótów: szkic / Part Design / wszędzie, z aktualnym stanem (włączone/wyłączone),
+      - o dodatku: po co powstał (układ i nawyki z Fusion 360 w FreeCAD), co oferuje
+        (wstążka, komponenty, szkic z wyborem płaszczyzny w 3D, wyszukiwarka S, skróty,
+        zakładki innych workbenchy), czego nie zmienia (komendy i pliki FreeCAD, konfiguracja),
+      - jak wyłączyć poszczególne funkcje i jak odinstalować; wersja dodatku.
+
 ## Etap 3 – większe funkcje
 - [ ] Oś czasu (timeline) na dole okna: operacje bryły po kolei, klik = edycja,
       przeciągnięcie znacznika = zmiana Tip (cofnięcie w historii).
