@@ -373,7 +373,40 @@ class NewSketchCommand:
         _PlanePicker(body)
 
 
+# --------------------------------------------------------------------------- #
+# Nowy komponent: Część (App::Part) z bryłą w środku, jak „New Component” w Fusion
+# --------------------------------------------------------------------------- #
+class NewComponentCommand:
+    def GetResources(self):
+        return {
+            "Pixmap": os.path.join(HERE, "icons", "light", "component_new.svg"),
+            "MenuText": "Nowy komponent",
+            "ToolTip": "Tworzy komponent: Część (App::Part) z bryłą w środku, i ustawia go jako aktywny. "
+                       "Kolejne szkice i operacje trafiają do tego komponentu.",
+        }
+
+    def IsActive(self):
+        return True
+
+    def Activated(self):
+        doc = App.ActiveDocument or App.newDocument()
+        Gui.Selection.clearSelection()  # zaznaczenie nie może trafić do nowej bryły jako baza
+        number = 1 + sum(1 for o in doc.Objects if o.isDerivedFrom("App::Part"))
+        doc.openTransaction("Nowy komponent")
+        part = doc.addObject("App::Part", "Part")
+        part.Label = "Komponent%d" % number
+        body = doc.addObject("PartDesign::Body", "Body")
+        part.addObject(body)
+        doc.commitTransaction()
+        doc.recompute()
+        view = Gui.ActiveDocument.ActiveView
+        view.setActiveObject("part", part)
+        view.setActiveObject("pdbody", body)
+
+
 def register():
+    if Gui.Command.get("CadRibbon_NewComponent") is None:
+        Gui.addCommand("CadRibbon_NewComponent", NewComponentCommand())
     if Gui.Command.get("CadRibbon_ImagePlane") is None:
         Gui.addCommand("CadRibbon_ImagePlane", ImagePlaneCommand())
     if Gui.Command.get("CadRibbon_NewSketch") is None:

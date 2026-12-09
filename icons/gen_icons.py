@@ -137,6 +137,7 @@ def make_icons():
 
         # --- bryła: utwórz ---
         "body_new": box() + badge_plus(),
+        "component_new": rect(2, 2, 18.5, 18.5, "none", A, 1.4, 3.5, 'stroke-dasharray="2.4 1.8"') + box(s=0.62, dx=-1.2, dy=-1.6) + badge_plus(),
         "body": box(AF),
         "sketch": (poly("2,15 11,19.5 22,14 13,9.5", F) + poly("7,14.6 11,16.6 16,14.1 12,12.1", "none", A, 'stroke-width="1.6"') +
                    path("M14.5 10.5 L20 4 L22 6 L16.5 12.5 L14 13 Z", O, OF)),

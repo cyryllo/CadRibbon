@@ -1,5 +1,10 @@
 {
  "commands": {
+  "component": {
+   "label": "Nowy komponent",
+   "command": "CadRibbon_NewComponent",
+   "icon": "component_new.svg"
+  },
   "body": {
    "label": "Nowa bryła (Body)",
    "command": "PartDesign_Body",
@@ -395,7 +400,7 @@
     {
      "label": "UTWÓRZ",
      "primary": [
-      "body",
+      "component",
       "sketch",
       "pad",
       "pocket",
@@ -403,6 +408,7 @@
       "hole"
      ],
      "items": [
+      "component",
       "body",
       "sketch",
       "pad",

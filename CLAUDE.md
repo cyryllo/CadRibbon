@@ -17,7 +17,8 @@ Plan prac jest w `TODO.md`.
   - `InitGui.py`: start; woła `cadribbon_ui.boot()`, które czeka na gotowe okno.
   - `cadribbon_ui.py`: wstążka, szybki dostęp, zakładki innych workbenchy,
     ukrywanie pasków, styl okna zadań, menu pod prawym klikiem.
-  - `cadribbon_commands.py`: własne komendy: `CadRibbon_NewSketch` (wybór płaszczyzny
+  - `cadribbon_commands.py`: własne komendy: `CadRibbon_NewComponent` (Część z bryłą),
+    `CadRibbon_NewSketch` (wybór płaszczyzny
     nakładką 3D) i `CadRibbon_ImagePlane`.
   - `ribbon_layout.json`: układ zakładek, grup i komend. Plik **generowany**, nie edytuj go ręcznie.
   - `icons/light`, `icons/dark`: ikony SVG. Pliki **generowane**.

@@ -51,10 +51,13 @@ f9ce9ec7aaec1066133ec90e8edd78a5 3a1b7a5b53f757c0b74d3a38a3b8a4f6 408f0918340857
 a66fbecb2b0caced93610c6c047ee4fb 99d6b684867bc1e0f6d12c941b12ef63 dd4b5df365e17086ec1deac8829a0226""".split()
 assert len(ICON_ORDER) == len(ICON_IDS) == 84, (len(ICON_ORDER), len(ICON_IDS))
 ICON = {n: "/_blob/" + i for n, i in zip(ICON_ORDER, ICON_IDS)}
+# ikony dodane później (wgrane osobno)
+ICON.update({"component_new": "/_blob/d249930a0eb08f43ba68683ce8592266", "home": "/_blob/21166054f3fd6600e7ae4edfa2c1d4a0"})
 
 # --- komendy: klucz -> (nazwa PL, komenda FreeCAD, ikona) -----------------
 CMDS = {
     # bryła / utwórz
+    "component":   ("Nowy komponent", "CadRibbon_NewComponent", "component_new"),
     "body":        ("Nowa bryła (Body)", "PartDesign_Body", "body_new"),
     "sketch":      ("Utwórz szkic", "CadRibbon_NewSketch", "sketch"),
     "pad":         ("Wyciągnięcie", "PartDesign_Pad", "pad"),
@@ -146,8 +149,8 @@ CMDS = {
 
 TABS = [
     {"id": "solid", "label": "BRYŁA", "note": "Modelowanie brył (PartDesign) z narzędziami złożenia i pomiaru", "groups": [
-        {"label": "UTWÓRZ", "primary": ["body", "sketch", "pad", "pocket", "revolve", "hole"],
-         "items": ["body", "sketch", "pad", "pocket", "revolve", "groove", "loft", "sweep", "helix", "box", "cylinder", "hole", "mirror", "pat_lin", "pat_pol"]},
+        {"label": "UTWÓRZ", "primary": ["component", "sketch", "pad", "pocket", "revolve", "hole"],
+         "items": ["component", "body", "sketch", "pad", "pocket", "revolve", "groove", "loft", "sweep", "helix", "box", "cylinder", "hole", "mirror", "pat_lin", "pat_pol"]},
         {"label": "MODYFIKUJ", "primary": ["fillet", "chamfer", "shell", "draft", "boolean"],
          "items": ["fillet", "chamfer", "shell", "draft", "boolean", "transform"]},
         {"label": "KONSTRUKCJA", "primary": ["d_plane", "d_line"],
