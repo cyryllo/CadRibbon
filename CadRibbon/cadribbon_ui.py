@@ -1,0 +1,605 @@
+# -*- coding: utf-8 -*-
+"""CadRibbon: wstążka z zakładkami i grupami komend dla FreeCAD.
+
+Układ (zakładki -> grupy -> komendy) pochodzi z ribbon_layout.json.
+Każdy przycisk wywołuje istniejącą komendę FreeCAD.
+"""
+
+import html
+import json
+import os
+from functools import partial
+
+import FreeCAD as App
+import FreeCADGui as Gui
+from PySide import QtCore, QtGui, QtWidgets
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PARAM_PATH = "User parameter:BaseApp/Preferences/Mod/CadRibbon"
+TOOLBAR_NAME = "CadRibbon"
+TOOLBAR_PARAMS = "User parameter:BaseApp/MainWindow/Toolbars"
+
+# Komendy niezaładowanego jeszcze workbencha rejestruje dopiero jego aktywacja.
+WORKBENCH_BY_PREFIX = (
+    ("PartDesign_", "PartDesignWorkbench"),
+    ("Sketcher_", "SketcherWorkbench"),
+    ("Assembly_", "AssemblyWorkbench"),
+    ("Surface_", "SurfaceWorkbench"),
+    ("Part_", "PartWorkbench"),
+    ("Spreadsheet_", "SpreadsheetWorkbench"),
+)
+
+ICON_SIZES = (("Małe", 24), ("Średnie", 28), ("Duże", 32))
+
+# szybki dostęp na lewo od zakładek: (ikona, komenda, podpis); None = separator
+QUICK_ACCESS = (
+    ("home", "Start_Start", "Strona startowa"),
+    ("file_new", "Std_New", "Nowy projekt"),
+    ("file_open", "Std_Open", "Otwórz projekt"),
+    ("save", "Std_Save", "Zapisz"),
+    (None, None, None),
+    ("undo", "Std_Undo", "Cofnij"),
+    ("redo", "Std_Redo", "Ponów"),
+    (None, None, None),
+)
+
+_ribbon = None
+
+
+# --------------------------------------------------------------------------- #
+# pomocnicze
+# --------------------------------------------------------------------------- #
+def params():
+    return App.ParamGet(PARAM_PATH)
+
+
+_dark = None
+
+
+def is_dark():
+    """Motywy FreeCAD ustawiają kolory arkuszem stylów, nie paletą Qt,
+    więc sprawdzamy faktyczny kolor narysowanego paska menu."""
+    global _dark
+    if _dark is None:
+        try:
+            img = Gui.getMainWindow().menuBar().grab().toImage()
+            _dark = img.pixelColor(2, 2).lightness() < 128
+        except Exception:
+            color = QtWidgets.QApplication.palette().color(QtGui.QPalette.Window)
+            _dark = color.lightness() < 128
+    return _dark
+
+
+def workbench_name(wb):
+    try:
+        return wb.name()
+    except Exception:  # w trakcie przełączania Python-owy workbench bywa niekompletny
+        return type(wb).__name__
+
+
+def icon(name):
+    return QtGui.QIcon(os.path.join(HERE, "icons", "dark" if is_dark() else "light", name))
+
+
+def load_layout():
+    with open(os.path.join(HERE, "ribbon_layout.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def ensure_command(name):
+    """Zwraca komendę FreeCAD; jeśli trzeba, aktywuje workbench, który ją rejestruje."""
+    cmd = Gui.Command.get(name)
+    if cmd is not None:
+        return cmd
+    available = Gui.listWorkbenches()
+    for prefix, workbench in WORKBENCH_BY_PREFIX:
+        if name.startswith(prefix) and workbench in available:
+            Gui.activateWorkbench(workbench)
+            return Gui.Command.get(name)
+    return None
+
+
+def run_command(name):
+    if ensure_command(name) is None:
+        App.Console.PrintWarning("CadRibbon: komenda %s jest niedostępna\n" % name)
+        return
+    Gui.runCommand(name, 0)
+
+
+def command_state(name):
+    """(aktywna, skrót) – komendy jeszcze niezarejestrowane traktujemy jako aktywne."""
+    cmd = Gui.Command.get(name)
+    if cmd is None:
+        return True, ""
+    try:
+        return bool(cmd.isActive()), cmd.getShortcut() or ""
+    except Exception:
+        return True, ""
+
+
+def command_tooltip(label, name):
+    text, shortcut = "", ""
+    cmd = Gui.Command.get(name)
+    if cmd is not None:
+        try:
+            info = cmd.getInfo()
+            text = info.get("toolTip") or info.get("statusTip") or ""
+            shortcut = cmd.getShortcut() or ""
+        except Exception:
+            pass
+    out = "<b>%s</b>" % html.escape(label)
+    if shortcut:
+        out += "&nbsp;&nbsp;<span style='color:gray'>%s</span>" % html.escape(shortcut)
+    if text and text != label:
+        out += "<br>%s" % text
+    out += "<br><span style='color:gray'>%s</span>" % html.escape(name)
+    return out
+
+
+def stylesheet():
+    dark = is_dark()
+    accent = "#5ea6f5" if dark else "#1f6fd1"
+    line = "rgba(255,255,255,0.12)" if dark else "rgba(0,0,0,0.13)"
+    hover = "rgba(255,255,255,0.08)" if dark else "rgba(0,0,0,0.06)"
+    pressed = "rgba(255,255,255,0.16)" if dark else "rgba(0,0,0,0.12)"
+    return """
+QToolBar#CadRibbon { border: none; padding: 0px; margin: 0px; spacing: 0px; }
+#CadRibbonRoot QTabBar::tab { background: transparent; border: none; border-bottom: 2px solid transparent;
+    padding: 5px 16px; margin: 0px; font-weight: 600; min-width: 0px; }
+#CadRibbonRoot QTabBar::tab:selected { color: %(accent)s; border-bottom: 2px solid %(accent)s; }
+#CadRibbonRoot QTabBar::tab:hover:!selected { background: %(hover)s; }
+#CadRibbonRoot QToolButton#CadRibbonCmd { border: 1px solid transparent; border-radius: 5px; padding: 3px;
+    background: transparent; }
+#CadRibbonRoot QToolButton#CadRibbonCmd:hover { background: %(hover)s; border-color: %(line)s; }
+#CadRibbonRoot QToolButton#CadRibbonCmd:pressed { background: %(pressed)s; }
+#CadRibbonRoot QToolButton#CadRibbonGroup { border: none; border-radius: 4px; padding: 1px 7px;
+    font-size: 8pt; font-weight: 600; background: transparent; }
+#CadRibbonRoot QToolButton#CadRibbonGroup:hover { background: %(hover)s; }
+#CadRibbonRoot QToolButton#CadRibbonGroup::menu-indicator { image: none; width: 0px; }
+#CadRibbonRoot QFrame#CadRibbonSep { background: %(line)s; border: none; }
+#CadRibbonRoot QFrame#CadRibbonBar { border-bottom: 1px solid %(line)s; }
+""" % dict(accent=accent, line=line, hover=hover, pressed=pressed)
+
+
+def task_stylesheet():
+    """Delikatny lifting panelu zadań (parametry operacji): karty, pola, wyraźne OK.
+    Ustawiany tylko na widżecie panelu, więc reszta programu zostaje bez zmian."""
+    if is_dark():
+        c = dict(head="#3a414b", content="#2f353d", border="rgba(255,255,255,0.11)", field="#262b31",
+                 accent="#5ea6f5", ok="#2f7fe0", ok_hover="#3d8bea")
+    else:
+        c = dict(head="#e7ecf2", content="#f8fafc", border="rgba(0,0,0,0.13)", field="#ffffff",
+                 accent="#1f6fd1", ok="#1f6fd1", ok_hover="#2b7be0")
+    return """
+QSint--ActionPanel { background: transparent; }
+QSint--TaskHeader { background: %(head)s; border: 1px solid %(border)s; border-bottom: none;
+    border-top-left-radius: 8px; border-top-right-radius: 8px; }
+QSint--TaskHeader QLabel, QSint--ActionLabel { background: transparent; border: none; font-weight: 600; }
+QFrame[class="separator"] { background: %(border)s; border: none; max-height: 1px; }
+QFrame[class="content"] { background: %(content)s; border: 1px solid %(border)s; border-top: none;
+    border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+QComboBox, QAbstractSpinBox, QLineEdit { background: %(field)s; border: 1px solid %(border)s;
+    border-radius: 4px; padding: 2px 5px; min-height: 20px; }
+QComboBox:focus, QAbstractSpinBox:focus, QLineEdit:focus, QComboBox:hover, QAbstractSpinBox:hover {
+    border-color: %(accent)s; }
+QAbstractSpinBox QLineEdit { background: transparent; border: none; padding: 0px; }
+QGroupBox { background: transparent; border: 1px solid %(border)s; border-radius: 6px;
+    margin-top: 1.1em; padding-top: 6px; }
+QGroupBox::title { subcontrol-origin: margin; left: 8px; top: 0px; padding: 0px 4px; background: transparent; }
+QPushButton { background: %(head)s; border: 1px solid %(border)s; border-radius: 5px; padding: 5px 14px; }
+QPushButton:hover { border-color: %(accent)s; }
+QPushButton[cadribbon="ok"] { background: %(ok)s; border: 1px solid %(ok)s; color: #ffffff; font-weight: 600; }
+QPushButton[cadribbon="ok"]:hover { background: %(ok_hover)s; }
+""" % c
+
+
+def separator():
+    sep = QtWidgets.QFrame()
+    sep.setObjectName("CadRibbonSep")
+    sep.setFixedWidth(1)
+    sep.setSizePolicy(QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Expanding)
+    return sep
+
+
+# --------------------------------------------------------------------------- #
+# widżety
+# --------------------------------------------------------------------------- #
+class CommandButton(QtWidgets.QToolButton):
+    def __init__(self, spec, icon_size, show_label, parent=None):
+        super().__init__(parent)
+        self.setObjectName("CadRibbonCmd")
+        self.label = spec["label"]
+        self.command = spec["command"]
+        self.setIcon(icon(spec["icon"]))
+        self.setIconSize(QtCore.QSize(icon_size, icon_size))
+        self.setText(self.label)
+        self.setAutoRaise(True)
+        self.setFocusPolicy(QtCore.Qt.NoFocus)
+        if show_label:
+            self.setToolButtonStyle(QtCore.Qt.ToolButtonTextUnderIcon)
+            self.setMaximumWidth(icon_size + 48)
+        else:
+            self.setToolButtonStyle(QtCore.Qt.ToolButtonIconOnly)
+        self.clicked.connect(partial(run_command, self.command))
+
+    def event(self, ev):
+        if ev.type() == QtCore.QEvent.ToolTip:
+            self.setToolTip(command_tooltip(self.label, self.command))
+        return super().event(ev)
+
+
+class RibbonGroup(QtWidgets.QWidget):
+    def __init__(self, group, commands, icon_size, show_label, parent=None):
+        super().__init__(parent)
+        box = QtWidgets.QVBoxLayout(self)
+        box.setContentsMargins(6, 2, 6, 1)
+        box.setSpacing(1)
+
+        row = QtWidgets.QHBoxLayout()
+        row.setSpacing(1)
+        self.buttons = []
+        for key in group["primary"]:
+            btn = CommandButton(commands[key], icon_size, show_label, self)
+            row.addWidget(btn, 0, QtCore.Qt.AlignTop)
+            self.buttons.append(btn)
+        box.addLayout(row)
+        box.addStretch(1)
+
+        self.menu = QtWidgets.QMenu(self)
+        self.menu.setToolTipsVisible(True)
+        self.entries = []
+        for key in group["items"]:
+            spec = commands[key]
+            act = self.menu.addAction(icon(spec["icon"]), spec["label"])
+            act.setToolTip(spec["command"])
+            act.triggered.connect(partial(run_command, spec["command"]))
+            self.entries.append((act, spec))
+        self.menu.aboutToShow.connect(self.refresh_menu)
+
+        label = QtWidgets.QToolButton(self)
+        label.setObjectName("CadRibbonGroup")
+        label.setText(group["label"] + "  ▾")
+        label.setPopupMode(QtWidgets.QToolButton.InstantPopup)
+        label.setMenu(self.menu)
+        label.setFocusPolicy(QtCore.Qt.NoFocus)
+        box.addWidget(label, 0, QtCore.Qt.AlignHCenter)
+
+    def refresh_menu(self):
+        for act, spec in self.entries:
+            active, shortcut = command_state(spec["command"])
+            act.setEnabled(active)
+            act.setText(spec["label"] + ("\t" + shortcut if shortcut else ""))
+
+    def refresh_buttons(self):
+        for btn in self.buttons:
+            active, _ = command_state(btn.command)
+            if btn.isEnabled() != active:
+                btn.setEnabled(active)
+
+
+class Ribbon(QtWidgets.QFrame):
+    def __init__(self, mw, toolbar):
+        super().__init__()
+        self.setObjectName("CadRibbonRoot")
+        self.mw = mw
+        self.toolbar = toolbar
+        self.layout_data = load_layout()
+        self.hidden_toolbars = []
+        self.ever_hidden = set()
+        self.task_style_applied = False
+        self.in_sketch = False
+        self.tab_before_sketch = None
+
+        root = QtWidgets.QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+
+        bar = QtWidgets.QFrame(self)
+        bar.setObjectName("CadRibbonBar")
+        top = QtWidgets.QHBoxLayout(bar)
+        top.setContentsMargins(4, 0, 6, 0)
+        top.setSpacing(6)
+        self.quick = []
+        for icon_name, command, label in QUICK_ACCESS:
+            if command is None:
+                top.addWidget(separator())
+                continue
+            btn = CommandButton({"label": label, "command": command, "icon": icon_name + ".svg"}, 18, False, bar)
+            btn.setObjectName("CadRibbonCmd")
+            top.addWidget(btn)
+            self.quick.append(btn)
+        top.addSpacing(4)
+        self.tabs = QtWidgets.QTabBar(bar)
+        self.tabs.setDrawBase(False)
+        self.tabs.setExpanding(False)
+        self.tabs.setFocusPolicy(QtCore.Qt.NoFocus)
+        for tab in self.layout_data["tabs"]:
+            self.tabs.setTabData(self.tabs.addTab(tab["label"]), tab["id"])
+        top.addWidget(self.tabs)
+        top.addStretch(1)
+
+        self.wb_combo = QtWidgets.QComboBox(bar)
+        self.wb_combo.setToolTip("Środowisko pracy FreeCAD (workbench)")
+        self.wb_combo.setFocusPolicy(QtCore.Qt.NoFocus)
+        self.fill_workbenches()
+        self.wb_combo.activated.connect(self.on_workbench_chosen)
+        top.addWidget(self.wb_combo)
+        root.addWidget(bar)
+
+        self.stack = QtWidgets.QStackedWidget(self)
+        root.addWidget(self.stack)
+        self.groups = []
+        self.build_pages()
+        self.tabs.currentChanged.connect(self.on_tab_changed)
+
+        self.setStyleSheet(stylesheet())
+        self.toolbar.setStyleSheet(stylesheet())
+        self.setContextMenuPolicy(QtCore.Qt.DefaultContextMenu)
+
+        self.timer = QtCore.QTimer(self)
+        self.timer.setInterval(400)
+        self.timer.timeout.connect(self.tick)
+        self.timer.start()
+
+    # ---- budowa ----------------------------------------------------------- #
+    def build_pages(self):
+        while self.stack.count():
+            page = self.stack.widget(0)
+            self.stack.removeWidget(page)
+            page.deleteLater()
+        p = params()
+        icon_size = p.GetInt("IconSize", 28)
+        show_labels = p.GetBool("ShowLabels", False)
+        commands = self.layout_data["commands"]
+        self.groups = []
+        for tab in self.layout_data["tabs"]:
+            page = QtWidgets.QWidget()
+            row = QtWidgets.QHBoxLayout(page)
+            row.setContentsMargins(4, 3, 4, 2)
+            row.setSpacing(0)
+            page_groups = []
+            for i, group in enumerate(tab["groups"]):
+                if i:
+                    row.addWidget(separator())
+                g = RibbonGroup(group, commands, icon_size, show_labels, page)
+                row.addWidget(g)
+                page_groups.append(g)
+            row.addWidget(separator())
+            row.addStretch(1)
+            self.stack.addWidget(page)
+            self.groups.append(page_groups)
+        self.stack.setCurrentIndex(max(0, self.tabs.currentIndex()))
+
+    def fill_workbenches(self):
+        self.wb_combo.blockSignals(True)
+        self.wb_combo.clear()
+        items = []
+        for name, wb in Gui.listWorkbenches().items():
+            if name == "NoneWorkbench":
+                continue
+            items.append((getattr(wb, "MenuText", name) or name, name))
+        for text, name in sorted(items, key=lambda t: t[0].lower()):
+            self.wb_combo.addItem(text, name)
+        self.sync_workbench()
+        self.wb_combo.blockSignals(False)
+
+    def sync_workbench(self):
+        wb = Gui.activeWorkbench()
+        if wb is None:
+            return
+        i = self.wb_combo.findData(workbench_name(wb))
+        if i >= 0:
+            self.wb_combo.blockSignals(True)
+            self.wb_combo.setCurrentIndex(i)
+            self.wb_combo.blockSignals(False)
+
+    # ---- zdarzenia -------------------------------------------------------- #
+    def on_tab_changed(self, index):
+        self.stack.setCurrentIndex(index)
+        self.tick()
+
+    def on_workbench_chosen(self, index):
+        name = self.wb_combo.itemData(index)
+        if name:
+            Gui.activateWorkbench(name)
+
+    def on_workbench_activated(self, *_):
+        # FreeCAD układa paski narzędzi nowego workbencha; poprawiamy to po nim.
+        QtCore.QTimer.singleShot(0, self.apply_toolbars)
+        QtCore.QTimer.singleShot(0, self.sync_workbench)
+
+    def tab_index(self, tab_id):
+        for i in range(self.tabs.count()):
+            if self.tabs.tabData(i) == tab_id:
+                return i
+        return -1
+
+    def tick(self):
+        try:
+            # niektóre workbenche (np. przy pierwszym ładowaniu) pokazują paski z opóźnieniem
+            if params().GetBool("HideToolbars", True) and any(
+                    tb.isVisible() for tb in self.native_toolbars()):
+                self.apply_toolbars()
+            self.follow_sketch_mode()
+            if not self.task_style_applied:
+                self.apply_task_style()
+            self.mark_task_ok_buttons()
+            for btn in self.quick:
+                active, _ = command_state(btn.command)
+                if btn.isEnabled() != active:
+                    btn.setEnabled(active)
+            index = self.stack.currentIndex()
+            if 0 <= index < len(self.groups):
+                for g in self.groups[index]:
+                    g.refresh_buttons()
+        except Exception as exc:  # timer nie może zalać konsoli wyjątkami
+            App.Console.PrintLog("CadRibbon: %s\n" % exc)
+
+    def follow_sketch_mode(self):
+        editing = False
+        doc = Gui.ActiveDocument
+        if doc is not None:
+            vp = doc.getInEdit()
+            obj = getattr(vp, "Object", None) if vp is not None else None
+            editing = obj is not None and obj.isDerivedFrom("Sketcher::SketchObject")
+        if editing == self.in_sketch:
+            return
+        self.in_sketch = editing
+        sketch_tab = self.tab_index("sketch")
+        if sketch_tab < 0:
+            return
+        if editing:
+            self.tab_before_sketch = self.tabs.currentIndex()
+            self.tabs.setCurrentIndex(sketch_tab)
+        elif self.tabs.currentIndex() == sketch_tab and self.tab_before_sketch is not None:
+            self.tabs.setCurrentIndex(self.tab_before_sketch)
+
+    # ---- paski narzędzi ---------------------------------------------------- #
+    def native_toolbars(self):
+        out = []
+        for tb in self.mw.findChildren(QtWidgets.QToolBar):
+            if tb.objectName() == TOOLBAR_NAME:
+                continue
+            if self.mw.toolBarArea(tb) == QtCore.Qt.NoToolBarArea:
+                continue  # np. paski w pasku stanu
+            out.append(tb)
+        return out
+
+    def apply_toolbars(self):
+        self.toolbar.show()
+        self.toolbar.toggleViewAction().setVisible(True)
+        if params().GetBool("HideToolbars", True):
+            self.hidden_toolbars = [tb for tb in self.native_toolbars() if tb.isVisible()]
+            for tb in self.hidden_toolbars:
+                tb.hide()
+                self.ever_hidden.add(tb.objectName())
+        else:
+            for tb in self.hidden_toolbars:
+                tb.show()
+            self.hidden_toolbars = []
+        self.restore_toolbar_params()
+        self.apply_task_watchers()
+
+    def task_views(self):
+        return [w for w in self.mw.findChildren(QtWidgets.QWidget)
+                if w.metaObject().className() == "Gui::TaskView::TaskView"]
+
+    def apply_task_style(self):
+        on = params().GetBool("StyleTaskPanel", True)
+        sheet = task_stylesheet() if on else ""
+        for tv in self.task_views():
+            if tv.styleSheet() != sheet:
+                tv.setStyleSheet(sheet)
+        self.task_style_applied = True
+
+    def mark_task_ok_buttons(self):
+        """Przycisk OK aktywnego okna zadań dostaje wyróżnienie (właściwość dla stylu)."""
+        if not params().GetBool("StyleTaskPanel", True) or not Gui.Control.activeDialog():
+            return
+        for tv in self.task_views():
+            for box in tv.findChildren(QtWidgets.QDialogButtonBox):
+                ok = box.button(QtWidgets.QDialogButtonBox.Ok)
+                if ok is not None and ok.property("cadribbon") != "ok":
+                    ok.setProperty("cadribbon", "ok")
+                    ok.style().unpolish(ok)
+                    ok.style().polish(ok)
+
+    def apply_task_watchers(self):
+        """Ukrywa listy komend („Narzędzia do modelowania” itp.), które workbenche
+        wstawiają do panelu zadań – dublują wstążkę starymi ikonami."""
+        if params().GetBool("HideTaskWatchers", True):
+            try:
+                Gui.Control.clearTaskWatcher()
+            except Exception:
+                pass
+
+    def restore_toolbar_params(self):
+        """FreeCAD zapisuje widoczność pasków przy zmianie workbencha i przy wyjściu.
+        Paski ukryte przez wstążkę zapisujemy z powrotem jako widoczne, żeby
+        konfiguracja bez dodatku (lub z klasycznymi paskami) pozostała nietknięta."""
+        p = App.ParamGet(TOOLBAR_PARAMS)
+        for name in self.ever_hidden:
+            if name:
+                p.SetBool(name, True)
+
+    # ---- menu kontekstowe --------------------------------------------------- #
+    def contextMenuEvent(self, ev):
+        p = params()
+        menu = QtWidgets.QMenu(self)
+        labels = menu.addAction("Podpisy pod ikonami")
+        labels.setCheckable(True)
+        labels.setChecked(p.GetBool("ShowLabels", False))
+        classic = menu.addAction("Pokaż klasyczne paski narzędzi")
+        classic.setCheckable(True)
+        classic.setChecked(not p.GetBool("HideToolbars", True))
+        watchers = menu.addAction("Podpowiedzi komend w panelu zadań")
+        watchers.setCheckable(True)
+        watchers.setChecked(not p.GetBool("HideTaskWatchers", True))
+        watchers.setToolTip("Wraca po zmianie workbencha lub ponownym uruchomieniu")
+        task_style = menu.addAction("Nowy wygląd okna zadań")
+        task_style.setCheckable(True)
+        task_style.setChecked(p.GetBool("StyleTaskPanel", True))
+        sizes = menu.addMenu("Rozmiar ikon")
+        size_actions = {}
+        for text, size in ICON_SIZES:
+            a = sizes.addAction(text)
+            a.setCheckable(True)
+            a.setChecked(p.GetInt("IconSize", 28) == size)
+            size_actions[a] = size
+        chosen = menu.exec_(ev.globalPos())
+        if chosen is labels:
+            p.SetBool("ShowLabels", labels.isChecked())
+            self.build_pages()
+        elif chosen is classic:
+            p.SetBool("HideToolbars", not classic.isChecked())
+            self.apply_toolbars()
+        elif chosen is task_style:
+            p.SetBool("StyleTaskPanel", task_style.isChecked())
+            self.apply_task_style()
+        elif chosen is watchers:
+            p.SetBool("HideTaskWatchers", not watchers.isChecked())
+            self.apply_task_watchers()
+        elif chosen in size_actions:
+            p.SetInt("IconSize", size_actions[chosen])
+            self.build_pages()
+
+
+# --------------------------------------------------------------------------- #
+# instalacja
+# --------------------------------------------------------------------------- #
+def install():
+    global _ribbon
+    if _ribbon is not None:
+        return _ribbon
+    mw = Gui.getMainWindow()
+    toolbar = QtWidgets.QToolBar("Wstążka (CadRibbon)", mw)
+    toolbar.setObjectName(TOOLBAR_NAME)
+    toolbar.setMovable(False)
+    toolbar.setFloatable(False)
+    toolbar.setAllowedAreas(QtCore.Qt.TopToolBarArea)
+    ribbon = Ribbon(mw, toolbar)
+    toolbar.addWidget(ribbon)
+    mw.addToolBarBreak(QtCore.Qt.TopToolBarArea)
+    mw.addToolBar(QtCore.Qt.TopToolBarArea, toolbar)
+    mw.workbenchActivated.connect(ribbon.on_workbench_activated)
+    QtWidgets.QApplication.instance().aboutToQuit.connect(ribbon.restore_toolbar_params)
+    ribbon.apply_toolbars()
+    _ribbon = ribbon
+    App.Console.PrintLog("CadRibbon: wstążka zainstalowana\n")
+    return ribbon
+
+
+def boot(attempt=0):
+    """Czeka, aż okno główne będzie gotowe, i instaluje wstążkę."""
+    mw = Gui.getMainWindow()
+    if mw is not None and mw.isVisible() and Gui.activeWorkbench() is not None:
+        try:
+            import cadribbon_commands
+            cadribbon_commands.register()
+            install()
+        except Exception:
+            import traceback
+            App.Console.PrintError("CadRibbon: błąd instalacji\n%s\n" % traceback.format_exc())
+        return
+    if attempt < 150:
+        QtCore.QTimer.singleShot(200, partial(boot, attempt + 1))

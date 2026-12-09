@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+# prywatna kopia konfiguracji FreeCAD
+.user.cfg.przed-cadribbon.bak

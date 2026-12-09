@@ -1,0 +1,659 @@
+{
+ "commands": {
+  "body": {
+   "label": "Nowa bryła (Body)",
+   "command": "PartDesign_Body",
+   "icon": "body_new.svg"
+  },
+  "sketch": {
+   "label": "Utwórz szkic",
+   "command": "CadRibbon_NewSketch",
+   "icon": "sketch.svg"
+  },
+  "pad": {
+   "label": "Wyciągnięcie",
+   "command": "PartDesign_Pad",
+   "icon": "pad.svg"
+  },
+  "pocket": {
+   "label": "Wycięcie",
+   "command": "PartDesign_Pocket",
+   "icon": "pocket.svg"
+  },
+  "revolve": {
+   "label": "Obrót",
+   "command": "PartDesign_Revolution",
+   "icon": "revolve.svg"
+  },
+  "groove": {
+   "label": "Rowek obrotowy",
+   "command": "PartDesign_Groove",
+   "icon": "groove.svg"
+  },
+  "loft": {
+   "label": "Przejście (Loft)",
+   "command": "PartDesign_AdditiveLoft",
+   "icon": "loft.svg"
+  },
+  "sweep": {
+   "label": "Przeciągnięcie (Sweep)",
+   "command": "PartDesign_AdditivePipe",
+   "icon": "sweep.svg"
+  },
+  "helix": {
+   "label": "Spirala",
+   "command": "PartDesign_AdditiveHelix",
+   "icon": "helix.svg"
+  },
+  "box": {
+   "label": "Prostopadłościan",
+   "command": "PartDesign_AdditiveBox",
+   "icon": "box.svg"
+  },
+  "cylinder": {
+   "label": "Walec",
+   "command": "PartDesign_AdditiveCylinder",
+   "icon": "cylinder.svg"
+  },
+  "hole": {
+   "label": "Otwór",
+   "command": "PartDesign_Hole",
+   "icon": "hole.svg"
+  },
+  "mirror": {
+   "label": "Lustro",
+   "command": "PartDesign_Mirrored",
+   "icon": "mirror.svg"
+  },
+  "pat_lin": {
+   "label": "Szyk liniowy",
+   "command": "PartDesign_LinearPattern",
+   "icon": "pattern_linear.svg"
+  },
+  "pat_pol": {
+   "label": "Szyk kołowy",
+   "command": "PartDesign_PolarPattern",
+   "icon": "pattern_polar.svg"
+  },
+  "fillet": {
+   "label": "Zaokrąglenie",
+   "command": "PartDesign_Fillet",
+   "icon": "fillet.svg"
+  },
+  "chamfer": {
+   "label": "Fazowanie",
+   "command": "PartDesign_Chamfer",
+   "icon": "chamfer.svg"
+  },
+  "shell": {
+   "label": "Skorupa",
+   "command": "PartDesign_Thickness",
+   "icon": "shell.svg"
+  },
+  "draft": {
+   "label": "Pochylenie",
+   "command": "PartDesign_Draft",
+   "icon": "draft.svg"
+  },
+  "boolean": {
+   "label": "Operacja logiczna",
+   "command": "PartDesign_Boolean",
+   "icon": "boolean.svg"
+  },
+  "transform": {
+   "label": "Przesuń / obróć",
+   "command": "Std_TransformManip",
+   "icon": "transform.svg"
+  },
+  "d_plane": {
+   "label": "Płaszczyzna pomocnicza",
+   "command": "PartDesign_Plane",
+   "icon": "datum_plane.svg"
+  },
+  "d_line": {
+   "label": "Oś pomocnicza",
+   "command": "PartDesign_Line",
+   "icon": "datum_line.svg"
+  },
+  "d_point": {
+   "label": "Punkt pomocniczy",
+   "command": "PartDesign_Point",
+   "icon": "datum_point.svg"
+  },
+  "d_cs": {
+   "label": "Lokalny układ współrz.",
+   "command": "PartDesign_CoordinateSystem",
+   "icon": "local_cs.svg"
+  },
+  "binder": {
+   "label": "Łącznik geometrii",
+   "command": "PartDesign_SubShapeBinder",
+   "icon": "binder.svg"
+  },
+  "asm_new": {
+   "label": "Nowe złożenie",
+   "command": "Assembly_CreateAssembly",
+   "icon": "assembly_new.svg"
+  },
+  "asm_insert": {
+   "label": "Wstaw komponent",
+   "command": "Assembly_Insert",
+   "icon": "insert.svg"
+  },
+  "j_fixed": {
+   "label": "Złącze stałe",
+   "command": "Assembly_CreateJointFixed",
+   "icon": "joint_fixed.svg"
+  },
+  "j_rev": {
+   "label": "Złącze obrotowe",
+   "command": "Assembly_CreateJointRevolute",
+   "icon": "joint_revolute.svg"
+  },
+  "j_slide": {
+   "label": "Złącze przesuwne",
+   "command": "Assembly_CreateJointSlider",
+   "icon": "joint_slider.svg"
+  },
+  "asm_solve": {
+   "label": "Rozwiąż złożenie",
+   "command": "Assembly_SolveAssembly",
+   "icon": "solve.svg"
+  },
+  "measure": {
+   "label": "Pomiar",
+   "command": "Std_Measure",
+   "icon": "measure.svg"
+  },
+  "section": {
+   "label": "Przekrój",
+   "command": "Part_SectionCut",
+   "icon": "section.svg"
+  },
+  "checkgeo": {
+   "label": "Sprawdź geometrię",
+   "command": "Part_CheckGeometry",
+   "icon": "check.svg"
+  },
+  "import": {
+   "label": "Importuj plik",
+   "command": "Std_Import",
+   "icon": "import.svg"
+  },
+  "image": {
+   "label": "Obraz referencyjny",
+   "command": "CadRibbon_ImagePlane",
+   "icon": "image.svg"
+  },
+  "clone": {
+   "label": "Klon bryły",
+   "command": "PartDesign_Clone",
+   "icon": "clone.svg"
+  },
+  "s_line": {
+   "label": "Linia",
+   "command": "Sketcher_CreateLine",
+   "icon": "sk_line.svg"
+  },
+  "s_poly": {
+   "label": "Polilinia",
+   "command": "Sketcher_CreatePolyline",
+   "icon": "sk_polyline.svg"
+  },
+  "s_rect": {
+   "label": "Prostokąt",
+   "command": "Sketcher_CreateRectangle",
+   "icon": "sk_rect.svg"
+  },
+  "s_circle": {
+   "label": "Okrąg",
+   "command": "Sketcher_CreateCircle",
+   "icon": "sk_circle.svg"
+  },
+  "s_arc": {
+   "label": "Łuk",
+   "command": "Sketcher_CreateArc",
+   "icon": "sk_arc.svg"
+  },
+  "s_slot": {
+   "label": "Fasolka (Slot)",
+   "command": "Sketcher_CreateSlot",
+   "icon": "sk_slot.svg"
+  },
+  "s_polygon": {
+   "label": "Wielokąt foremny",
+   "command": "Sketcher_CreateHexagon",
+   "icon": "sk_polygon.svg"
+  },
+  "s_spline": {
+   "label": "Krzywa B-spline",
+   "command": "Sketcher_CreateBSpline",
+   "icon": "sk_spline.svg"
+  },
+  "s_point": {
+   "label": "Punkt",
+   "command": "Sketcher_CreatePoint",
+   "icon": "sk_point.svg"
+  },
+  "s_ext": {
+   "label": "Rzutuj geometrię",
+   "command": "Sketcher_Projection",
+   "icon": "sk_external.svg"
+  },
+  "s_fillet": {
+   "label": "Zaokrąglenie szkicu",
+   "command": "Sketcher_CreateFillet",
+   "icon": "sk_fillet.svg"
+  },
+  "s_trim": {
+   "label": "Przytnij",
+   "command": "Sketcher_Trimming",
+   "icon": "sk_trim.svg"
+  },
+  "s_extend": {
+   "label": "Wydłuż",
+   "command": "Sketcher_Extend",
+   "icon": "sk_extend.svg"
+  },
+  "s_offset": {
+   "label": "Odsunięcie",
+   "command": "Sketcher_Offset",
+   "icon": "sk_offset.svg"
+  },
+  "s_mirror": {
+   "label": "Odbicie lustrzane",
+   "command": "Sketcher_Symmetry",
+   "icon": "sk_mirror.svg"
+  },
+  "s_constr": {
+   "label": "Linia konstrukcyjna",
+   "command": "Sketcher_ToggleConstruction",
+   "icon": "sk_construction.svg"
+  },
+  "c_dim": {
+   "label": "Wymiar",
+   "command": "Sketcher_Dimension",
+   "icon": "c_dimension.svg"
+  },
+  "c_coin": {
+   "label": "Zbieżność",
+   "command": "Sketcher_ConstrainCoincidentUnified",
+   "icon": "c_coincident.svg"
+  },
+  "c_hor": {
+   "label": "Poziomo",
+   "command": "Sketcher_ConstrainHorizontal",
+   "icon": "c_horizontal.svg"
+  },
+  "c_ver": {
+   "label": "Pionowo",
+   "command": "Sketcher_ConstrainVertical",
+   "icon": "c_vertical.svg"
+  },
+  "c_par": {
+   "label": "Równolegle",
+   "command": "Sketcher_ConstrainParallel",
+   "icon": "c_parallel.svg"
+  },
+  "c_perp": {
+   "label": "Prostopadle",
+   "command": "Sketcher_ConstrainPerpendicular",
+   "icon": "c_perpendicular.svg"
+  },
+  "c_tan": {
+   "label": "Styczność",
+   "command": "Sketcher_ConstrainTangent",
+   "icon": "c_tangent.svg"
+  },
+  "c_eq": {
+   "label": "Równość",
+   "command": "Sketcher_ConstrainEqual",
+   "icon": "c_equal.svg"
+  },
+  "c_sym": {
+   "label": "Symetria",
+   "command": "Sketcher_ConstrainSymmetric",
+   "icon": "c_symmetric.svg"
+  },
+  "c_lock": {
+   "label": "Zablokuj",
+   "command": "Sketcher_ConstrainLock",
+   "icon": "c_lock.svg"
+  },
+  "s_leave": {
+   "label": "Zakończ szkic",
+   "command": "Sketcher_LeaveSketch",
+   "icon": "sk_leave.svg"
+  },
+  "sf_fill": {
+   "label": "Wypełnienie",
+   "command": "Surface_Filling",
+   "icon": "surf_fill.svg"
+  },
+  "sf_bound": {
+   "label": "Powierzchnia z krawędzi",
+   "command": "Surface_GeomFillSurface",
+   "icon": "surf_boundary.svg"
+  },
+  "sf_sect": {
+   "label": "Powierzchnia z przekrojów",
+   "command": "Surface_Sections",
+   "icon": "surf_sections.svg"
+  },
+  "sf_blend": {
+   "label": "Krzywa przejściowa",
+   "command": "Surface_BlendCurve",
+   "icon": "surf_blend.svg"
+  },
+  "sf_extend": {
+   "label": "Wydłuż ścianę",
+   "command": "Surface_ExtendFace",
+   "icon": "surf_extend.svg"
+  },
+  "sf_offset": {
+   "label": "Odsunięcie powierzchni",
+   "command": "Part_Offset",
+   "icon": "surf_offset.svg"
+  },
+  "m_run": {
+   "label": "Uruchom makro",
+   "command": "Std_DlgMacroExecute",
+   "icon": "macro_run.svg"
+  },
+  "m_rec": {
+   "label": "Nagraj makro",
+   "command": "Std_DlgMacroRecord",
+   "icon": "macro_record.svg"
+  },
+  "sheet": {
+   "label": "Arkusz parametrów",
+   "command": "Spreadsheet_CreateSheet",
+   "icon": "spreadsheet.svg"
+  },
+  "addons": {
+   "label": "Menedżer dodatków",
+   "command": "Std_AddonMgr",
+   "icon": "addons.svg"
+  },
+  "customize": {
+   "label": "Dostosuj",
+   "command": "Std_DlgCustomize",
+   "icon": "customize.svg"
+  },
+  "prefs": {
+   "label": "Preferencje",
+   "command": "Std_DlgPreferences",
+   "icon": "prefs.svg"
+  }
+ },
+ "tabs": [
+  {
+   "id": "solid",
+   "label": "BRYŁA",
+   "note": "Modelowanie brył (PartDesign) z narzędziami złożenia i pomiaru",
+   "groups": [
+    {
+     "label": "UTWÓRZ",
+     "primary": [
+      "body",
+      "sketch",
+      "pad",
+      "pocket",
+      "revolve",
+      "hole"
+     ],
+     "items": [
+      "body",
+      "sketch",
+      "pad",
+      "pocket",
+      "revolve",
+      "groove",
+      "loft",
+      "sweep",
+      "helix",
+      "box",
+      "cylinder",
+      "hole",
+      "mirror",
+      "pat_lin",
+      "pat_pol"
+     ]
+    },
+    {
+     "label": "MODYFIKUJ",
+     "primary": [
+      "fillet",
+      "chamfer",
+      "shell",
+      "draft",
+      "boolean"
+     ],
+     "items": [
+      "fillet",
+      "chamfer",
+      "shell",
+      "draft",
+      "boolean",
+      "transform"
+     ]
+    },
+    {
+     "label": "KONSTRUKCJA",
+     "primary": [
+      "d_plane",
+      "d_line"
+     ],
+     "items": [
+      "d_plane",
+      "d_line",
+      "d_point",
+      "d_cs",
+      "binder"
+     ]
+    },
+    {
+     "label": "ZŁÓŻ",
+     "primary": [
+      "asm_new",
+      "asm_insert",
+      "j_fixed"
+     ],
+     "items": [
+      "asm_new",
+      "asm_insert",
+      "j_fixed",
+      "j_rev",
+      "j_slide",
+      "asm_solve"
+     ]
+    },
+    {
+     "label": "ZBADAJ",
+     "primary": [
+      "measure",
+      "section"
+     ],
+     "items": [
+      "measure",
+      "section",
+      "checkgeo"
+     ]
+    },
+    {
+     "label": "WSTAW",
+     "primary": [
+      "import",
+      "image"
+     ],
+     "items": [
+      "import",
+      "image",
+      "clone"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sketch",
+   "label": "SZKIC",
+   "note": "Zakładka szkicu: pojawia się w trakcie edycji szkicu (Sketcher)",
+   "groups": [
+    {
+     "label": "UTWÓRZ",
+     "primary": [
+      "s_line",
+      "s_rect",
+      "s_circle",
+      "s_arc",
+      "s_slot"
+     ],
+     "items": [
+      "s_line",
+      "s_poly",
+      "s_rect",
+      "s_circle",
+      "s_arc",
+      "s_slot",
+      "s_polygon",
+      "s_spline",
+      "s_point",
+      "s_ext"
+     ]
+    },
+    {
+     "label": "MODYFIKUJ",
+     "primary": [
+      "s_fillet",
+      "s_trim",
+      "s_offset"
+     ],
+     "items": [
+      "s_fillet",
+      "s_trim",
+      "s_extend",
+      "s_offset",
+      "s_mirror",
+      "s_constr"
+     ]
+    },
+    {
+     "label": "WIĄZANIA",
+     "primary": [
+      "c_dim",
+      "c_coin",
+      "c_hor",
+      "c_ver",
+      "c_tan",
+      "c_eq"
+     ],
+     "items": [
+      "c_dim",
+      "c_coin",
+      "c_hor",
+      "c_ver",
+      "c_par",
+      "c_perp",
+      "c_tan",
+      "c_eq",
+      "c_sym",
+      "c_lock"
+     ]
+    },
+    {
+     "label": "ZAKOŃCZ",
+     "primary": [
+      "s_leave"
+     ],
+     "items": [
+      "s_leave"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "surface",
+   "label": "POWIERZCHNIA",
+   "note": "Powierzchnie (Surface + Part)",
+   "groups": [
+    {
+     "label": "UTWÓRZ",
+     "primary": [
+      "sf_fill",
+      "sf_bound",
+      "sf_sect"
+     ],
+     "items": [
+      "sf_fill",
+      "sf_bound",
+      "sf_sect",
+      "sf_blend"
+     ]
+    },
+    {
+     "label": "MODYFIKUJ",
+     "primary": [
+      "sf_extend",
+      "sf_offset"
+     ],
+     "items": [
+      "sf_extend",
+      "sf_offset"
+     ]
+    },
+    {
+     "label": "ZBADAJ",
+     "primary": [
+      "measure",
+      "checkgeo"
+     ],
+     "items": [
+      "measure",
+      "section",
+      "checkgeo"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tools",
+   "label": "NARZĘDZIA",
+   "note": "Makra, parametry i ustawienia",
+   "groups": [
+    {
+     "label": "MAKRA",
+     "primary": [
+      "m_run",
+      "m_rec"
+     ],
+     "items": [
+      "m_run",
+      "m_rec"
+     ]
+    },
+    {
+     "label": "PARAMETRY",
+     "primary": [
+      "sheet"
+     ],
+     "items": [
+      "sheet"
+     ]
+    },
+    {
+     "label": "USTAWIENIA",
+     "primary": [
+      "addons",
+      "customize",
+      "prefs"
+     ],
+     "items": [
+      "addons",
+      "customize",
+      "prefs"
+     ]
+    }
+   ]
+  }
+ ]
+}

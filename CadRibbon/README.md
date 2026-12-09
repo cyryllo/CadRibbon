@@ -1,0 +1,26 @@
+# CadRibbon
+
+Wstążka dla FreeCAD 26.3: zakładki **BRYŁA · SZKIC · POWIERZCHNIA · NARZĘDZIA**, grupy
+(UTWÓRZ, MODYFIKUJ, KONSTRUKCJA, ZŁÓŻ, ZBADAJ, WSTAW…) z rozwijanymi listami i własne ikony
+(jasny i ciemny wariant, dobierany do motywu).
+
+## Jak działa
+- Każdy przycisk wywołuje istniejącą komendę FreeCAD (`ribbon_layout.json`).
+  Komenda z niezaładowanego workbencha (np. złożenia) ładuje go przy pierwszym kliknięciu.
+- Szybki dostęp na lewo od zakładek: Start, Nowy, Otwórz, Zapisz, Cofnij, Ponów.
+- „Utwórz szkic” (CadRibbon_NewSketch): bez okna z listą – płaszczyzny pojawiają się w widoku 3D,
+  klikasz płaszczyznę lub płaską ścianę (Esc anuluje). Brak bryły → zostaje założona.
+- Podpowiedzi komend workbenchy w panelu zadań („Narzędzia do modelowania”) są wyłączone.
+- Podczas edycji szkicu wstążka sama przechodzi na zakładkę SZKIC, po wyjściu wraca.
+- Klasyczne paski narzędzi są ukryte. Dodatek zapisuje je w konfiguracji jako widoczne,
+  więc po jego usunięciu FreeCAD wygląda tak jak wcześniej.
+- Prawy klik na wstążce: podpisy pod ikonami, klasyczne paski, rozmiar ikon.
+
+## Instalacja (Flatpak)
+    ln -s ~/Projekty/freecad_interface/CadRibbon ~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/Mod/CadRibbon
+
+Usunięcie: skasuj ten link.
+
+## Zmiana układu i ikon
+- Układ: `../mockup/build_mockup.py` (generuje `ribbon_layout.json` i makietę).
+- Ikony: `../icons/gen_icons.py` (generuje `icons/light` i `icons/dark`).
