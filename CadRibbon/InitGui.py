@@ -6,6 +6,7 @@
 def _cadribbon_start():
     try:
         import cadribbon_ui
+        cadribbon_ui.repair_toolbar_params()  # przed pierwszym workbenchem
         cadribbon_ui.boot()
     except Exception:
         import traceback

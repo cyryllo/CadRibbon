@@ -133,7 +133,8 @@ class _PlaneOverlay:
             text.string.setValue(label)
             text.justification = coin.SoText2.CENTER
             text_mat = coin.SoMaterial()
-            text_mat.diffuseColor.setValue(0.95, 0.96, 0.98)
+            import cadribbon_ui
+            text_mat.diffuseColor.setValue(*((0.95, 0.96, 0.98) if cadribbon_ui.is_dark() else (0.13, 0.18, 0.25)))
             for node in (mat, coords, face, edge_mat, style, coords_line, outline, text_pos, text_mat, font, text):
                 sep.addChild(node)
             self.root.addChild(sep)
@@ -204,14 +205,59 @@ class _PlaneOverlay:
 
 
 def _overlay_size(body):
-    """Rozmiar płaszczyzn: 60 mm dla pustej bryły, inaczej dopasowany do modelu."""
+    """Rozmiar płaszczyzn: 60 mm dla pustej bryły, inaczej ok. 1,5× model
+    (body=None: wszystkie bryły w dokumencie)."""
+    bodies = [body] if body is not None else [
+        o for o in App.ActiveDocument.Objects if o.isDerivedFrom("PartDesign::Body")]
+    size = 0.0
+    for b in bodies:
+        try:
+            if not b.Shape.isNull():
+                bb = b.Shape.BoundBox
+                # płaszczyzny wystają poza model, żeby dało się w nie kliknąć obok niego
+                size = max(size, 1.5 * bb.XMax, 1.5 * bb.YMax, 1.5 * bb.ZMax, 0.75 * bb.DiagonalLength, 20.0)
+        except Exception:
+            pass
+    return size or 60.0
+
+
+def _owner_body(obj):
+    """Bryła PartDesign, do której należy obiekt (cecha, płaszczyzna bazowa…), albo None."""
+    if obj is None:
+        return None
+    if obj.isDerivedFrom("PartDesign::Body"):
+        return obj
     try:
-        if not body.Shape.isNull():
-            bb = body.Shape.BoundBox
-            return max(bb.XMax, bb.YMax, bb.ZMax, bb.DiagonalLength * 0.5, 10.0)
+        group = obj.getParentGeoFeatureGroup()
+    except Exception:
+        group = None
+    return group if group is not None and group.isDerivedFrom("PartDesign::Body") else None
+
+
+def _activate_body(body):
+    """Aktywuje bryłę i jej komponent (Część), jak dwuklik w drzewie."""
+    view = Gui.ActiveDocument.ActiveView
+    try:
+        part = body.getParentGeoFeatureGroup()
+        if part is not None and part.isDerivedFrom("App::Part"):
+            view.setActiveObject("part", part)
     except Exception:
         pass
-    return 60.0
+    view.setActiveObject("pdbody", body)
+
+
+def _sketch_on(target):
+    """Szkic na wskazanej płaszczyźnie lub ścianie; ściana innego komponentu aktywuje jego bryłę
+    (bez tego FreeCAD odmawia: obiekt musi należeć do aktywnej bryły)."""
+    owner = _owner_body(target.Object)
+    if owner is not None and owner != _active_body():
+        _activate_body(owner)
+    Gui.Selection.clearSelection()
+    if target.SubElementNames:
+        Gui.Selection.addSelection(target.Object, target.SubElementNames[-1])
+    else:
+        Gui.Selection.addSelection(target.Object)
+    Gui.runCommand("PartDesign_NewSketch", 0)
 
 
 def _frame_isometric(view, size):
@@ -236,13 +282,13 @@ class _PlanePicker:
     active = None
 
     def __init__(self, body):
-        self.body = body
+        self.body = body  # None: kilka brył, żadna aktywna – płaszczyzna = nowy komponent
         self.done = False
         self.origin = getattr(body, "Origin", None)
         view = Gui.ActiveDocument.ActiveView
         size = _overlay_size(body)
         self.overlay = _PlaneOverlay(view, size, self.choose_plane)
-        if body.Shape.isNull():  # pusta bryła: płaszczyzny w kadrze, jak w Fusion
+        if body is not None and body.Shape.isNull():  # pusta bryła: płaszczyzny w kadrze, jak w Fusion
             try:
                 _frame_isometric(view, size)
             except Exception as exc:
@@ -254,8 +300,14 @@ class _PlanePicker:
         _PlanePicker.active = self
 
     def choose_plane(self, role):
-        if self.done or self.origin is None:
+        if self.done:
             return
+        if self.origin is None:  # żadna bryła nie była aktywna: płaszczyzna zaczyna nowy komponent
+            Gui.runCommand("CadRibbon_NewComponent", 0)
+            self.body = _active_body()
+            self.origin = getattr(self.body, "Origin", None)
+            if self.origin is None:
+                return
         plane = None
         for o in self.origin.OriginFeatures:
             if o.isDerivedFrom("App::Plane") and (getattr(o, "Role", "") == role or o.Name.startswith(role)):
@@ -271,8 +323,10 @@ class _PlanePicker:
     def _make_hint(self):
         mw = Gui.getMainWindow()
         area = mw.centralWidget()
-        label = QtWidgets.QLabel(
-            "Kliknij płaszczyznę lub płaską ścianę, na której ma powstać szkic  ·  Esc – anuluj", area)
+        text = ("Kliknij płaszczyznę lub płaską ścianę, na której ma powstać szkic  ·  Esc – anuluj"
+                if self.body is not None else
+                "Kliknij płaską ścianę komponentu albo płaszczyznę (nowy komponent)  ·  Esc – anuluj")
+        label = QtWidgets.QLabel(text, area)
         label.setStyleSheet("QLabel { background: rgba(31,111,209,0.92); color: white; border-radius: 6px;"
                             " padding: 7px 14px; font-weight: 600; }")
         label.adjustSize()
@@ -309,12 +363,7 @@ class _PlanePicker:
         if sel and _is_sketch_target(sel[-1]):
             target = sel[-1]
             self.finish()
-            Gui.Selection.clearSelection()
-            if target.SubElementNames:
-                Gui.Selection.addSelection(target.Object, target.SubElementNames[-1])
-            else:
-                Gui.Selection.addSelection(target.Object)
-            Gui.runCommand("PartDesign_NewSketch", 0)
+            _sketch_on(target)
         elif sel:
             Gui.Selection.clearSelection()  # oś, krawędź itp. – czekamy dalej
 
@@ -358,20 +407,19 @@ class NewSketchCommand:
         if App.ActiveDocument is None:
             App.newDocument()
         sel = Gui.Selection.getSelectionEx()
+        if sel and _is_sketch_target(sel[-1]):  # gotowe zaznaczenie: szkic od razu
+            _sketch_on(sel[-1])
+            return
         body = _active_body()
         if body is None:
             bodies = [o for o in App.ActiveDocument.Objects if o.isDerivedFrom("PartDesign::Body")]
             if not bodies:
-                Gui.runCommand("PartDesign_Body", 0)
+                Gui.runCommand("CadRibbon_NewComponent", 0)
                 body = _active_body()
             elif len(bodies) == 1:
-                Gui.ActiveDocument.ActiveView.setActiveObject("pdbody", bodies[0])
+                _activate_body(bodies[0])
                 body = bodies[0]
-        if body is None or (sel and _is_sketch_target(sel[-1])):
-            # kilka brył bez aktywnej albo gotowe zaznaczenie – standardowa komenda wystarczy
-            Gui.runCommand("PartDesign_NewSketch", 0)
-            return
-        _PlanePicker(body)
+        _PlanePicker(body)  # body=None: kilka brył bez aktywnej
 
 
 # --------------------------------------------------------------------------- #

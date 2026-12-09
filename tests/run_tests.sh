@@ -42,10 +42,13 @@ elif [ ! -x "$APP" ]; then
 fi
 
 # --- katalog ustawień dla jednego testu ---
-make_home() {  # make_home <katalog> <z dodatkiem: 1/0>
+make_home() {  # make_home <katalog> <z dodatkiem: 1/0> [bez konfiguracji użytkownika: 1]
+    rm -rf "$1"
     mkdir -p "$1/Mod"
-    [ -f "$USER_CFG" ] && cp "$USER_CFG" "$1/user.cfg"
-    [ -f "$CFG_DIR/system.cfg" ] && cp "$CFG_DIR/system.cfg" "$1/system.cfg"
+    if [ "${3:-0}" != 1 ]; then
+        [ -f "$USER_CFG" ] && cp "$USER_CFG" "$1/user.cfg"
+        [ -f "$CFG_DIR/system.cfg" ] && cp "$CFG_DIR/system.cfg" "$1/system.cfg"
+    fi
     rm -f "$1/Mod/CadRibbon"
     [ "$2" = 1 ] && ln -s "$REPO/CadRibbon" "$1/Mod/CadRibbon"
     return 0
@@ -84,12 +87,16 @@ PY
     if [ $? -eq 0 ]; then PASSED=$((PASSED + 1)); else FAILED=$((FAILED + 1)); fi
 }
 
-ALL="ribbon layout_commands sketch component workbench_tabs task_panel image_plane"
+ALL="ribbon layout_commands sketch component multi_body workbench_tabs task_panel image_plane light_theme"
+# testy na domyślnej konfiguracji FreeCAD (bez ustawień użytkownika)
+DEFAULT_CONFIG_TESTS="light_theme"
 SELECTED=${*:-$ALL}
 
 for t in $SELECTED; do
     home="$OUT/home-$t"
-    make_home "$home" 1
+    fresh=0
+    case " $DEFAULT_CONFIG_TESTS " in *" $t "*) fresh=1 ;; esac
+    make_home "$home" 1 "$fresh"
     run_one "$t" "test_$t.py" "$home" 1
     if [ "$t" = ribbon ]; then
         # ta sama konfiguracja, ale bez dodatku: klasyczne paski muszą wrócić

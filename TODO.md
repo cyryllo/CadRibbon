@@ -11,8 +11,13 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
       podświetlanie i klik płaszczyzn myszą, przybliżanie w trakcie wyboru (OK, 2026-12-09).
 - [x] Ekran o dużej rozdzielczości (2576 px): ikony powiększone 28 → 34 px (szybki dostęp 18 → 22 px).
 - [x] Przetestować „Obraz referencyjny” (CadRibbon_ImagePlane) – `tests/test_image_plane.py`.
-- [ ] Kilka brył w dokumencie: „Utwórz szkic” bez aktywnej bryły – czy zachowanie jest jasne.
-- [ ] Jasny motyw FreeCAD: przejrzeć wstążkę i okno zadań.
+- [x] Kilka brył: klik w ścianę dowolnego komponentu aktywuje jego bryłę; bez aktywnej bryły
+      płaszczyzna zakłada nowy komponent; płaszczyzny wystają poza model (`test_multi_body`).
+- [x] Jasny motyw FreeCAD: wstążka, lista, okno zadań, płaszczyzny – OK; podpisy płaszczyzn
+      ciemne w jasnym motywie (`test_light_theme`).
+- [ ] Po najbliższej sesji w FreeCAD z Flatpaka sprawdzić w `user.cfg`, że paski
+      (`BaseApp/MainWindow/Toolbars`) są zapisane jako widoczne – poprzednio Flatpak zapisał je
+      jako ukryte; dodano zabezpieczenie przy zamykaniu okna i naprawę przy starcie.
 
 ## Etap 2 – szybkie korzyści w stylu Fusion
 - [ ] Wyszukiwarka komend pod klawiszem S (pole już jest w makiecie): wpisz nazwę → uruchom.

@@ -52,7 +52,13 @@ już nie działa (`pgrep` łapie też własną linię poleceń, więc nie ufaj m
 - Motyw ustawia kolory arkuszem QSS, a nie paletą Qt. Ciemny motyw wykrywamy z koloru
   narysowanego paska menu.
 - FreeCAD zapamiętuje widoczność pasków (`BaseApp/MainWindow/Toolbars`). Paski ukryte
-  przez wstążkę zapisujemy z powrotem jako widoczne, przy zmianie workbencha i przy `aboutToQuit`.
+  przez wstążkę zapisujemy z powrotem jako widoczne w trzech momentach: przy zmianie workbencha,
+  przy zamknięciu okna (filtr zdarzeń pokazuje paski, zanim FreeCAD zapisze stan) i przy
+  `aboutToQuit`. Do tego przy starcie (`InitGui` → `repair_toolbar_params`) naprawiamy paski
+  z listy `HiddenToolbars`. Sam `aboutToQuit` nie wystarczał we Flatpaku: FreeCAD zapisał tam
+  paski jako ukryte.
+- `run_tests.sh` kopiuje bieżący `user.cfg` użytkownika. Jeśli ten jest już zepsuty, użyj
+  `CADRIBBON_USER_CFG=.user.cfg.przed-cadribbon.bak`.
 - Workbench może pokazać swoje paski z opóźnieniem. Cykliczny `tick()` chowa je ponownie.
 - Płaszczyzny bazowe (Origin) mają stały rozmiar na ekranie, a `fitAll` je pomija. Stąd
   własna nakładka Coin z płaszczyznami w milimetrach i ręczne ustawianie kamery bez animacji.

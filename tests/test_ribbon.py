@@ -64,6 +64,15 @@ def assembly_loaded_silently():
 def back_to_partdesign():
     check(ribbon().tabs.count() == 4, "po powrocie do Part Design zakładka złożeń znika")
     check(visible_native_toolbars() == [], "paski nadal ukryte")
+    import cadribbon_ui
+    hidden = set(cadribbon_ui.params().GetString("HiddenToolbars", "").split(";"))
+    check({"File", "Part Design Modeling Features"} <= hidden,
+          "dodatek pamięta ukrywane paski: %s" % sorted(hidden))
+    # naprawa przy starcie: pasek zapisany jako ukryty wraca do „widoczny”
+    tb = App.ParamGet(cadribbon_ui.TOOLBAR_PARAMS)
+    tb.SetBool("File", False)
+    cadribbon_ui.repair_toolbar_params()
+    check(tb.GetBool("File", False), "naprawa przy starcie przywraca zapis „widoczny”")
 
 
 run()

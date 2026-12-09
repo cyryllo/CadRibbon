@@ -53,6 +53,24 @@ GLOBAL_TOOLBARS = {"File", "Edit", "Clipboard", "Workbench", "Macro", "View", "I
                    "Structure", "Help", "Navigation"}
 
 _ribbon = None
+
+
+def remember_hidden_toolbars(names):
+    """Lista pasków ukrywanych przez wstążkę – do naprawy konfiguracji przy starcie."""
+    p = params()
+    known = set(filter(None, p.GetString("HiddenToolbars", "").split(";")))
+    merged = known | set(filter(None, names))
+    if merged != known:
+        p.SetString("HiddenToolbars", ";".join(sorted(merged)))
+
+
+def repair_toolbar_params():
+    """Przy starcie (zanim FreeCAD pokaże paski): paski, które ukrywała wstążka, muszą być
+    w konfiguracji zapisane jako widoczne – gdyby poprzednie wyjście zapisało je jako ukryte."""
+    names = filter(None, params().GetString("HiddenToolbars", "").split(";"))
+    p = App.ParamGet(TOOLBAR_PARAMS)
+    for name in names:
+        p.SetBool(name, True)
 _silent_workbench = None  # workbench aktywowany przez wstążkę „po cichu” (bez przełączania zakładki)
 
 
@@ -742,6 +760,21 @@ class Ribbon(QtWidgets.QFrame):
         for name in self.ever_hidden:
             if name:
                 p.SetBool(name, True)
+        remember_hidden_toolbars(self.ever_hidden)
+
+    def eventFilter(self, obj, ev):
+        """Zamknięcie okna: zanim FreeCAD zapisze stan pasków, pokazujemy ukryte –
+        zapisze je jako widoczne niezależnie od kolejności zapisów przy wyjściu."""
+        if obj is self.mw and ev.type() == QtCore.QEvent.Close and self.hidden_toolbars:
+            for tb in self.hidden_toolbars:
+                tb.show()
+            self.restore_toolbar_params()
+            QtCore.QTimer.singleShot(0, self.after_close_attempt)
+        return False
+
+    def after_close_attempt(self):
+        if self.mw.isVisible():  # zamknięcie anulowane (np. pytanie o zapis) – chowamy z powrotem
+            self.apply_toolbars()
 
     # ---- menu kontekstowe --------------------------------------------------- #
     def contextMenuEvent(self, ev):
@@ -804,6 +837,7 @@ def install():
     mw.addToolBar(QtCore.Qt.TopToolBarArea, toolbar)
     mw.workbenchActivated.connect(ribbon.on_workbench_activated)
     QtWidgets.QApplication.instance().aboutToQuit.connect(ribbon.restore_toolbar_params)
+    mw.installEventFilter(ribbon)
     ribbon.apply_toolbars()
     ribbon.update_workbench_tab()
     _ribbon = ribbon
