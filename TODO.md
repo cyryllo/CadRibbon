@@ -17,6 +17,8 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
       ciemne w jasnym motywie (`test_light_theme`).
 - [x] Zapis pasków po sesji z nową wersją sprawdzony: ukryte tylko Schowek, Makra, Pojedyncze widoki
       – tak jak przed instalacją dodatku (2026-12-09).
+
+## Etap 2 – szybkie korzyści w stylu Fusion
 - [x] Wyszukiwarka komend pod klawiszem S i przyciskiem na wstążce (polskie i angielskie nazwy,
       bez polskich znaków, ostatnio używane na górze) – `cadribbon_search.py`.
 - [x] Skróty jak w Fusion (decyzja: Fusion wygrywa przy konfliktach) – `cadribbon_keys.py`:
