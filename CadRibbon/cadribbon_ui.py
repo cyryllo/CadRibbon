@@ -29,7 +29,10 @@ WORKBENCH_BY_PREFIX = (
     ("Spreadsheet_", "SpreadsheetWorkbench"),
 )
 
-ICON_SIZES = (("Małe", 24), ("Średnie", 28), ("Duże", 32))
+ICON_SIZES = (("Małe", 28), ("Średnie", 34), ("Duże", 40))
+DEFAULT_ICON_SIZE = 34
+QUICK_ICON_SIZE = 22
+ICON_SIZE_PARAM = "RibbonIconSize"  # nowa nazwa: stare „IconSize” (domyślnie 28) jest pomijane
 
 # szybki dostęp na lewo od zakładek: (ikona, komenda, podpis); None = separator
 QUICK_ACCESS = (
@@ -382,7 +385,7 @@ class Ribbon(QtWidgets.QFrame):
             if command is None:
                 top.addWidget(separator())
                 continue
-            btn = CommandButton({"label": label, "command": command, "icon": icon_name + ".svg"}, 18, False, bar)
+            btn = CommandButton({"label": label, "command": command, "icon": icon_name + ".svg"}, QUICK_ICON_SIZE, False, bar)
             btn.setObjectName("CadRibbonCmd")
             top.addWidget(btn)
             self.quick.append(btn)
@@ -429,7 +432,7 @@ class Ribbon(QtWidgets.QFrame):
             self.stack.removeWidget(page)
             page.deleteLater()
         p = params()
-        icon_size = p.GetInt("IconSize", 28)
+        icon_size = p.GetInt(ICON_SIZE_PARAM, DEFAULT_ICON_SIZE)
         show_labels = p.GetBool("ShowLabels", False)
         commands = self.layout_data["commands"]
         self.groups = []
@@ -487,7 +490,7 @@ class Ribbon(QtWidgets.QFrame):
         except Exception:
             return False
         p = params()
-        icon_size = p.GetInt("IconSize", 28)
+        icon_size = p.GetInt(ICON_SIZE_PARAM, DEFAULT_ICON_SIZE)
         show_labels = p.GetBool("ShowLabels", False)
         inner = QtWidgets.QWidget()
         row = QtWidgets.QHBoxLayout(inner)
@@ -722,7 +725,7 @@ class Ribbon(QtWidgets.QFrame):
         for text, size in ICON_SIZES:
             a = sizes.addAction(text)
             a.setCheckable(True)
-            a.setChecked(p.GetInt("IconSize", 28) == size)
+            a.setChecked(p.GetInt(ICON_SIZE_PARAM, DEFAULT_ICON_SIZE) == size)
             size_actions[a] = size
         chosen = menu.exec_(ev.globalPos())
         if chosen is labels:
@@ -738,7 +741,7 @@ class Ribbon(QtWidgets.QFrame):
             p.SetBool("HideTaskWatchers", not watchers.isChecked())
             self.apply_task_watchers()
         elif chosen in size_actions:
-            p.SetInt("IconSize", size_actions[chosen])
+            p.SetInt(ICON_SIZE_PARAM, size_actions[chosen])
             self.build_pages()
 
 

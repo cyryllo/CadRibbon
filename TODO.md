@@ -9,8 +9,7 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
       warianty komendy grupowej – zapis `komenda#numer`) i klik w płaszczyznę bez wcześniejszego ruchu.
 - [x] Sprawdzić na prawdziwym ekranie to, co testowane było tylko wirtualnie:
       podświetlanie i klik płaszczyzn myszą, przybliżanie w trakcie wyboru (OK, 2026-12-09).
-- [ ] Ekran o dużej rozdzielczości (2576 px): czy ikony 28 px nie są za małe; ewentualnie
-      skalowanie wg DPI.
+- [x] Ekran o dużej rozdzielczości (2576 px): ikony powiększone 28 → 34 px (szybki dostęp 18 → 22 px).
 - [x] Przetestować „Obraz referencyjny” (CadRibbon_ImagePlane) – `tests/test_image_plane.py`.
 - [ ] Kilka brył w dokumencie: „Utwórz szkic” bez aktywnej bryły – czy zachowanie jest jasne.
 - [ ] Jasny motyw FreeCAD: przejrzeć wstążkę i okno zadań.

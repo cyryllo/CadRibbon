@@ -10,6 +10,10 @@ def installed():
     check(r.toolbar.isVisible(), "pasek wstążki jest widoczny")
     check(tab_texts()[:4] == ["BRYŁA", "SZKIC", "POWIERZCHNIA", "NARZĘDZIA"], "zakładki: %s" % tab_texts())
     check(len(r.quick) == 6, "szybki dostęp ma 6 przycisków")
+    import cadribbon_ui
+    sizes = {b.iconSize().width() for page in r.groups for g in page for b in g.buttons}
+    check(sizes == {cadribbon_ui.DEFAULT_ICON_SIZE}, "ikony wstążki mają domyślny rozmiar: %s" % sizes)
+    check(r.quick[0].iconSize().width() == cadribbon_ui.QUICK_ICON_SIZE, "ikony szybkiego dostępu 22 px")
     check(visible_native_toolbars() == [], "klasyczne paski ukryte: %s" % visible_native_toolbars())
     shot("start")
 

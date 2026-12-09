@@ -65,4 +65,4 @@ już nie działa (`pgrep` łapie też własną linię poleceń, więc nie ufaj m
 - `wb.name()` potrafi rzucić wyjątek w trakcie przełączania workbencha. Używaj `workbench_name()`.
 - `getCameraNode()` wymaga wcześniejszego `from pivy import coin`.
 - Ustawienia dodatku: `User parameter:BaseApp/Preferences/Mod/CadRibbon`
-  (`IconSize`, `ShowLabels`, `HideToolbars`, `HideTaskWatchers`, `StyleTaskPanel`).
+  (`RibbonIconSize` – domyślnie 34, `ShowLabels`, `HideToolbars`, `HideTaskWatchers`, `StyleTaskPanel`).
