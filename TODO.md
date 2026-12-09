@@ -15,9 +15,10 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
       płaszczyzna zakłada nowy komponent; płaszczyzny wystają poza model (`test_multi_body`).
 - [x] Jasny motyw FreeCAD: wstążka, lista, okno zadań, płaszczyzny – OK; podpisy płaszczyzn
       ciemne w jasnym motywie (`test_light_theme`).
-- [ ] Po najbliższej sesji w FreeCAD z Flatpaka sprawdzić w `user.cfg`, że paski
-      (`BaseApp/MainWindow/Toolbars`) są zapisane jako widoczne – poprzednio Flatpak zapisał je
-      jako ukryte; dodano zabezpieczenie przy zamykaniu okna i naprawę przy starcie.
+- [ ] Po najbliższej sesji z nową wersją (od 510b786) sprawdzić w `user.cfg`, że paski
+      (`BaseApp/MainWindow/Toolbars`) są zapisane jako widoczne. Jedna ze starszych sesji zapisała je
+      jako ukryte; sesja z 46f758b zapisała już poprawnie. Doszło zabezpieczenie przy zamykaniu
+      i naprawa przy starcie.
 
 ## Etap 2 – szybkie korzyści w stylu Fusion
 - [ ] Wyszukiwarka komend pod klawiszem S (pole już jest w makiecie): wpisz nazwę → uruchom.
