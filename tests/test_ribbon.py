@@ -13,7 +13,13 @@ def installed():
     import cadribbon_ui
     sizes = {b.iconSize().width() for page in r.groups for g in page for b in g.buttons}
     check(sizes == {cadribbon_ui.DEFAULT_ICON_SIZE}, "ikony wstążki mają domyślny rozmiar: %s" % sizes)
-    check(r.quick[0].iconSize().width() == cadribbon_ui.QUICK_ICON_SIZE, "ikony szybkiego dostępu 22 px")
+    check(r.quick[0].iconSize().width() == cadribbon_ui.QUICK_ICON_SIZE, "ikony szybkiego dostępu w rozmiarze domyślnym")
+    menu = r.groups[0][0].menu
+    menu.ensurePolished()
+    menu.adjustSize()
+    row = menu.actionGeometry(menu.actions()[0]).height()
+    check(row >= cadribbon_ui.menu_icon_size(), "lista rozwijana mieści ikonę %d px (wiersz %d px)"
+          % (cadribbon_ui.menu_icon_size(), row))
     check(visible_native_toolbars() == [], "klasyczne paski ukryte: %s" % visible_native_toolbars())
     shot("start")
 

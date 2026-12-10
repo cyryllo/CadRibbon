@@ -135,7 +135,9 @@ class CommandSearch(QtWidgets.QFrame):
         self.list.setHeaderHidden(True)
         self.list.setRootIsDecorated(False)
         self.list.setUniformRowHeights(True)
-        self.list.setIconSize(QtCore.QSize(22, 22))
+        import cadribbon_ui as R
+        size = R.menu_icon_size()
+        self.list.setIconSize(QtCore.QSize(size, size))
         self.list.setFocusPolicy(QtCore.Qt.NoFocus)
         self.list.itemActivated.connect(lambda item, col: self.run(item))
         self.list.itemClicked.connect(lambda item, col: self.run(item))

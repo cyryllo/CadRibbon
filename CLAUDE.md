@@ -87,4 +87,4 @@ już nie działa (`pgrep` łapie też własną linię poleceń, więc nie ufaj m
 - W szkicu FreeCAD ma skróty z pojedynczych liter (C zbieżność, L wymiar poziomy, T styczność,
   P równoległość, S symetria, E równość). Przy skrótach Fusion wygrywa Fusion (decyzja użytkownika), H i V zostają.
 - Ustawienia dodatku: `User parameter:BaseApp/Preferences/Mod/CadRibbon`
-  (`RibbonIconSize` – domyślnie 34, `FusionKeys`, `RecentCommands`, `HiddenToolbars`, `ShowLabels`, `HideToolbars`, `HideTaskWatchers`, `StyleTaskPanel`).
+  (`RibbonIconSize` – domyślnie 40, ikony list rozwijanych 0,7 tego rozmiaru, `FusionKeys`, `RecentCommands`, `HiddenToolbars`, `ShowLabels`, `HideToolbars`, `HideTaskWatchers`, `StyleTaskPanel`).

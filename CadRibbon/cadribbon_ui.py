@@ -30,7 +30,7 @@ WORKBENCH_BY_PREFIX = (
 )
 
 CADRIBBON_VERSION = "0.6.0"
-ICON_SIZES = (("Małe", 28), ("Średnie", 34), ("Duże", 40))
+ICON_SIZES = (("Małe", 34), ("Średnie", 40), ("Duże", 48))
 # opcje: (klucz, opis, parametr, domyślna wartość parametru, opis odwrotny do parametru, metoda po zmianie)
 OPTIONS = (
     ("keys", "Skróty jak w Fusion (S, L, C, R, E…)", "FusionKeys", True, False, None),
@@ -39,8 +39,8 @@ OPTIONS = (
     ("watchers", "Podpowiedzi komend w panelu zadań", "HideTaskWatchers", True, True, "apply_task_watchers"),
     ("task_style", "Nowy wygląd okna zadań", "StyleTaskPanel", True, False, "apply_task_style"),
 )
-DEFAULT_ICON_SIZE = 34
-QUICK_ICON_SIZE = 22
+DEFAULT_ICON_SIZE = 40
+QUICK_ICON_SIZE = 26
 ICON_SIZE_PARAM = "RibbonIconSize"  # nowa nazwa: stare „IconSize” (domyślnie 28) jest pomijane
 
 # szybki dostęp na lewo od zakładek: (ikona, komenda, podpis); None = separator
@@ -252,6 +252,7 @@ def stylesheet():
     line = "rgba(255,255,255,0.12)" if dark else "rgba(0,0,0,0.13)"
     hover = "rgba(255,255,255,0.08)" if dark else "rgba(0,0,0,0.06)"
     pressed = "rgba(255,255,255,0.16)" if dark else "rgba(0,0,0,0.12)"
+    menu_icon = menu_icon_size()
     return """
 QToolBar#CadRibbon { border: none; padding: 0px; margin: 0px; spacing: 0px; }
 #CadRibbonRoot QTabBar::tab { background: transparent; border: none; border-bottom: 2px solid transparent;
@@ -267,11 +268,17 @@ QToolBar#CadRibbon { border: none; padding: 0px; margin: 0px; spacing: 0px; }
 #CadRibbonRoot QToolButton#CadRibbonGroup:hover { background: %(hover)s; }
 #CadRibbonRoot QToolButton#CadRibbonGroup::menu-indicator { image: none; width: 0px; }
 #CadRibbonRoot QFrame#CadRibbonSep { background: %(line)s; border: none; }
+#CadRibbonRoot QMenu { icon-size: %(menu_icon)dpx; }
 #CadRibbonRoot QToolButton#CadRibbonSearchBtn { border: 1px solid %(line)s; border-radius: 6px;
     padding: 2px 10px 2px 6px; color: gray; background: transparent; }
 #CadRibbonRoot QToolButton#CadRibbonSearchBtn:hover { border-color: %(accent)s; }
 #CadRibbonRoot QFrame#CadRibbonBar { border-bottom: 1px solid %(line)s; }
-""" % dict(accent=accent, line=line, hover=hover, pressed=pressed)
+""" % dict(accent=accent, line=line, hover=hover, pressed=pressed, menu_icon=menu_icon)
+
+
+def menu_icon_size():
+    """Ikony w listach rozwijanych rosną razem z ikonami wstążki (40 px -> 28 px)."""
+    return int(round(params().GetInt(ICON_SIZE_PARAM, DEFAULT_ICON_SIZE) * 0.7))
 
 
 def task_stylesheet():
@@ -890,6 +897,7 @@ class Ribbon(QtWidgets.QFrame):
 
     def set_icon_size(self, size):
         params().SetInt(ICON_SIZE_PARAM, size)
+        self.setStyleSheet(stylesheet())  # rozmiar ikon w listach rozwijanych
         self.build_pages()
 
     def open_about(self, tab=0):
