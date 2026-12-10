@@ -280,13 +280,12 @@ def composited():
 class RadialMenu(QtWidgets.QWidget):
     RX, RY = 178, 114  # przyciski ok. 112x66 px: sąsiednie się nie stykają
     CENTER = 34  # średnica przycisku „✕”
-    HALO = 8  # zapas maski wokół przycisku (wygładzona krawędź i cień)
 
     def __init__(self, translucent=False):
         super().__init__(None, QtCore.Qt.Popup | QtCore.Qt.FramelessWindowHint | QtCore.Qt.NoDropShadowWindowHint)
         self.setObjectName("CadRibbonRadial")
-        # z kompozytorem: przezroczyste okno, krawędzie przycisków wygładzone, lekki cień; maska tylko
-        # z zapasem (klik w puste miejsce poza nią zamyka menu). Bez kompozytora: okno przycięte maską.
+        # z kompozytorem: przezroczyste okno bez maski, krawędzie przycisków wygładzone, lekki cień
+        # (klik w puste miejsce zamyka menu). Bez kompozytora: okno przycięte maską (krawędzie ząbkowane).
         self.translucent = translucent
         if translucent:
             self.setAttribute(QtCore.Qt.WA_TranslucentBackground)
@@ -384,12 +383,10 @@ class RadialMenu(QtWidgets.QWidget):
         self.resize(max(ring_w, list_w + 20), ring_h + list_h + 8)
         cx, cy = self.width() // 2, ring_h // 2
         region = QtGui.QRegion()
-        halo = self.HALO if self.translucent else 0
 
         def add_rounded(geo, r):
             outline = QtGui.QPainterPath()
-            geo = QtCore.QRectF(geo).adjusted(-halo, -halo, halo, halo)
-            outline.addRoundedRect(geo, r + halo, r + halo)  # maska z zaokrąglonymi rogami
+            outline.addRoundedRect(QtCore.QRectF(geo), r, r)  # maska z zaokrąglonymi rogami
             return region.united(QtGui.QRegion(outline.toFillPolygon().toPolygon()))
 
         for i, (b, *_rest) in enumerate(self.buttons):
@@ -403,9 +400,14 @@ class RadialMenu(QtWidgets.QWidget):
             region = add_rounded(b.geometry(), 6)
             y += b.height() + 3
         self.center.move(cx - self.CENTER // 2, cy - self.CENTER // 2)
-        center_geo = self.center.geometry().adjusted(-halo, -halo, halo, halo)
+        center_geo = self.center.geometry()
         region = region.united(QtGui.QRegion(center_geo, QtGui.QRegion.Ellipse))
-        self.setMask(region)
+        if self.translucent:
+            # bez maski: KWin rysuje wzdłuż krawędzi maski przezroczystego okna ciemną przerywaną linię;
+            # okno i tak jest przezroczyste, a klik w puste miejsce zamyka menu (mousePressEvent)
+            self.clearMask()
+        else:
+            self.setMask(region)
         screen = QtGui.QGuiApplication.screenAt(global_pos) or QtGui.QGuiApplication.primaryScreen()
         geo = screen.availableGeometry()
         x = max(geo.left(), min(global_pos.x() - cx, geo.right() - self.width()))

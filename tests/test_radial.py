@@ -310,6 +310,7 @@ def translucent_menu():
 def translucent_check():
     m = RM._menu
     check(radial_visible() and m.translucent, "menu przezroczyste (z kompozytorem)")
+    check(m.mask().isEmpty(), "przezroczyste menu bez maski (KWin rysował linię wzdłuż jej krawędzi)")
     img = m.grab().toImage()
     img.save(os.path.join(os.environ["CADRIBBON_TEST_OUT"], "radial_translucent.png"))
     geo = m.buttons[1][0].geometry()
@@ -323,7 +324,8 @@ def translucent_check():
     close_radial()
     RM.TRANSLUCENT = False
     right_click()
-    check(radial_visible() and not RM._menu.translucent, "bez kompozytora: zwykłe okno z maską")
+    check(radial_visible() and not RM._menu.translucent and not RM._menu.mask().isEmpty(),
+          "bez kompozytora: zwykłe okno z maską")
     close_radial()
     RM.TRANSLUCENT = None
 
