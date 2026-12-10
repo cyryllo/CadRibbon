@@ -29,11 +29,12 @@ WORKBENCH_BY_PREFIX = (
     ("Spreadsheet_", "SpreadsheetWorkbench"),
 )
 
-CADRIBBON_VERSION = "0.6.0"
+CADRIBBON_VERSION = "0.7.0"
 ICON_SIZES = (("Małe", 34), ("Średnie", 40), ("Duże", 48))
 # opcje: (klucz, opis, parametr, domyślna wartość parametru, opis odwrotny do parametru, metoda po zmianie)
 OPTIONS = (
     ("keys", "Skróty jak w Fusion (S, L, C, R, E…)", "FusionKeys", True, False, None),
+    ("radial", "Okrągłe menu pod prawym przyciskiem (Part Design)", "RadialMenu", True, False, None),
     ("labels", "Podpisy pod ikonami", "ShowLabels", False, False, "build_pages"),
     ("classic", "Pokaż klasyczne paski narzędzi", "HideToolbars", True, True, "apply_toolbars"),
     ("watchers", "Podpowiedzi komend w panelu zadań", "HideTaskWatchers", True, True, "apply_task_watchers"),
@@ -204,6 +205,11 @@ def run_command(name):
     base, index = split_command(name)
     if needs_component(base):
         prepare_body()
+    try:
+        import cadribbon_radial
+        cadribbon_radial.remember(name)  # „Powtórz” w menu pod prawym przyciskiem
+    except Exception:
+        pass
     Gui.runCommand(base, index)
 
 
@@ -963,6 +969,8 @@ def install():
     mw.installEventFilter(ribbon)
     import cadribbon_keys
     cadribbon_keys.install(mw)
+    import cadribbon_radial
+    cadribbon_radial.install()
     ribbon.apply_toolbars()
     ribbon.update_workbench_tab()
     ribbon.add_help_action()
