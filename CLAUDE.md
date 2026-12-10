@@ -47,6 +47,11 @@ Plan prac jest w `TODO.md`.
     przewijany (FreeCAD wstawia je na początek przy każdym oknie i sam je stamtąd usuwa); obszar przewijany
     ma maks. wysokość treści, za nim odstęp. Nie przenosimy widżetów do innych rodziców.
     Wyłączenie opcji `StyleTaskPanel` przywraca wygląd FreeCAD (`restore`).
+    Każdy dokument ma własny `Gui::TaskView::TaskPanel` (stos w jednym TaskView): bierz widoczny.
+    Ostrzeżenie o uszkodzonym kształcie (`check_shapes`, działa też bez stylu): edytowana operacja PartDesign
+    z `Shape.isValid() == False` (albo skorupa bez zmiany objętości) → czerwona etykieta nad OK/Anuluj
+    (tło malowane w `paintEvent`, bo nakładka nie rysuje tła etykiet z QSS), po zamknięciu okna komunikat
+    nad widokiem 3D. Wynik sprawdzania w pamięci wg `hashCode` kształtu.
   - `cadribbon_commands.py`: własne komendy: `CadRibbon_NewComponent` (Część z bryłą),
     `CadRibbon_NewSketch` (wybór płaszczyzny
     nakładką 3D) i `CadRibbon_ImagePlane`.
@@ -117,6 +122,8 @@ już nie działa (`pgrep` łapie też własną linię poleceń, więc nie ufaj m
 - Awarie: `python3 tests/crash_stack.py [PID]` (stos z `coredumpctl` z nazwami funkcji z bibliotek Flatpaka),
   raporty FreeCAD w `~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/CrashReports/`, a ślad Pythona
   z chwili awarii dopisuje dodatek do `<UserAppData>/CadRibbon/awaria.log` (`faulthandler` w `InitGui.py`).
+- Skorupa (`PartDesign::Thickness`) do środka na bryle z zaokrągleniami daje w 26.3 uszkodzony kształt
+  (połączenie „Arc”) albo nic nie robi („Intersection”); na zewnątrz działa. Obejście: skorupa przed zaokrągleniem.
 - Lista komend w panelu zadań to „task watchers”. Wyłączamy je przez `Gui.Control.clearTaskWatcher()`.
 - `wb.name()` potrafi rzucić wyjątek w trakcie przełączania workbencha. Używaj `workbench_name()`.
 - `getCameraNode()` wymaga wcześniejszego `from pivy import coin`.

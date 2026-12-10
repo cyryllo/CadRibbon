@@ -45,6 +45,8 @@ prawy przycisk kończy narzędzie jak dotąd. Przeciąganie prawym przyciskiem o
 <li><b>Własny układ wstążki</b> bez programowania: zakładka „Układ wstążki” w tym oknie.</li>
 <li><b>Okno zadań w stylu Fusion</b>: ikona i krótka nazwa operacji w nagłówku (np. WYCIĄGNIĘCIE),
 nasze ikony sekcji, OK i Anuluj na dole po prawej, zaraz pod parametrami.</li>
+<li><b>Ostrzeżenie o uszkodzonym kształcie</b>: gdy operacja (np. skorupa na bryle z zaokrągleniami) da zepsutą
+bryłę, nad OK pojawia się czerwony komunikat z podpowiedzią; po zatwierdzeniu – także nad widokiem 3D.</li>
 <li>Szybki dostęp (Start, Nowy, Otwórz, Zapisz, Cofnij, Ponów), jasny i ciemny motyw.</li>
 </ul>
 

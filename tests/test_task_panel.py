@@ -30,6 +30,16 @@ def titles():
     return [label.text() for _box, label in T.sections(view())]
 
 
+def warning_visible():
+    labels = [w for w in view().findChildren(QtWidgets.QLabel) if w.objectName() == "CadRibbonTaskWarning"]
+    return any(w.isVisible() for w in labels)
+
+
+def warning():
+    labels = [w for w in view().findChildren(QtWidgets.QLabel) if w.objectName() == "CadRibbonTaskWarning"]
+    return next((w for w in labels if w.isVisible()), labels[0])
+
+
 def check_layout(what):
     panel, scroll, control = parts()
     tv = view()
@@ -72,6 +82,7 @@ def styled():
     label = T.sections(tv)[0][1]
     check(label.iconSize().width() == T.HEADER_ICON and not label.icon().isNull(), "nagłówek ma naszą ikonę")
     check_layout("wyciągnięcie")
+    check(not warning_visible(), "poprawne wyciągnięcie: bez ostrzeżenia")
     shot("pad_dialog")
     st["active"] = []
 
@@ -151,6 +162,74 @@ def no_watchers():
     check(not any("modelowania" in t for t in labels), "brak ściągi komend w panelu: %s" % labels[:5])
     panel, scroll, control = parts()
     check(scroll.maximumHeight() == 16777215, "bez okna zadań obszar przewijany bez ograniczenia")
+
+
+
+@step(500)
+def broken_shell():
+    # przypadek użytkownika: walec z zaokrągloną górną krawędzią, skorupa do środka na górnej ścianie
+    doc = App.newDocument("Skorupa")
+    body = doc.addObject("PartDesign::Body", "Body")
+    Gui.ActiveDocument.ActiveView.setActiveObject("pdbody", body)
+    sk = body.newObject("Sketcher::SketchObject", "Sketch")
+    sk.AttachmentSupport = [(body.Origin.OriginFeatures[3], "")]
+    sk.MapMode = "FlatFace"
+    sk.addGeometry(Part.Circle(App.Vector(0, 0, 0), App.Vector(0, 0, 1), 15))
+    pad = body.newObject("PartDesign::Pad", "Pad")
+    pad.Profile = sk
+    pad.Length = 10
+    doc.recompute()
+    edge = [i for i, e in enumerate(pad.Shape.Edges) if abs(e.CenterOfMass.z - 10) < 1e-6 and e.Length > 1][0]
+    fillet = body.newObject("PartDesign::Fillet", "Fillet")
+    fillet.Base = (pad, ["Edge%d" % (edge + 1)])
+    fillet.Radius = 3
+    doc.recompute()
+    top = [i for i, f in enumerate(fillet.Shape.Faces)
+           if abs(f.CenterOfMass.z - 10) < 1e-6 and f.Surface.TypeId == "Part::GeomPlane"][0]
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(fillet, "Face%d" % (top + 1))
+    Gui.runCommand("PartDesign_Thickness", 0)
+
+
+@step(2500)
+def shell_warning():
+    t = objects("PartDesign::Thickness")[-1]
+    st["shell"] = t
+    check(not t.Shape.isValid(), "FreeCAD dał uszkodzoną skorupę (przypadek użytkownika)")
+    check(warning_visible() and "Skorupa" in warning().text(), "ostrzeżenie w oknie zadań: %s"
+          % (warning().text()[:60] if warning_visible() else "-"))
+    panel, scroll, control = parts()
+    y = lambda w: w.mapTo(view(), w.rect().topLeft()).y()  # noqa: E731
+    check(y(scroll) < y(warning()) < y(control), "ostrzeżenie między treścią a przyciskami")
+    img = warning().grab().toImage()
+    c = img.pixelColor(img.width() // 2, 3)
+    check(c.red() > 150 and c.green() < 80, "ostrzeżenie ma czerwone tło (%s)" % (c.name(),))
+    check(control is not None and control.isVisible(), "drugi dokument: panel z przyciskami znaleziony")
+    check_layout("skorupa (drugi dokument)")
+    shot("shell_warning")
+    t.Reversed = not t.Reversed  # na zewnątrz – FreeCAD liczy poprawnie
+    App.ActiveDocument.recompute()
+
+
+@step(1000)
+def shell_fixed():
+    check(st["shell"].Shape.isValid() and not warning_visible(), "poprawna skorupa: ostrzeżenie znika")
+    st["shell"].Reversed = not st["shell"].Reversed
+    App.ActiveDocument.recompute()
+
+
+@step(1000)
+def shell_accept_broken():
+    check(warning_visible(), "znów uszkodzona: ostrzeżenie wraca")
+    button(QtWidgets.QDialogButtonBox.Ok).click()
+
+
+@step(1200)
+def shell_banner():
+    banners = [w for w in Gui.getMainWindow().findChildren(QtWidgets.QLabel) if w.objectName() == "CadRibbonShapeBanner"]
+    check(banners and banners[0].isVisible() and "Thickness" in banners[0].text(),
+          "po zatwierdzeniu uszkodzonej skorupy komunikat nad widokiem 3D")
+    shot("shell_banner")
 
 
 run()

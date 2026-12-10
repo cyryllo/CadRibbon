@@ -87,8 +87,9 @@ def _find_layout(layout, widget):
 
 def _parts(tv):
     """(panel, obszar przewijany, przyciski OK/Anuluj, układ z nimi) albo None."""
-    panel = next((w for w in tv.findChildren(QtWidgets.QWidget)
-                  if w.metaObject().className() == "Gui::TaskView::TaskPanel"), None)
+    # każdy dokument ma własny panel (FreeCAD trzyma je na stosie) – bierzemy widoczny
+    panels = [w for w in tv.findChildren(QtWidgets.QWidget) if w.metaObject().className() == "Gui::TaskView::TaskPanel"]
+    panel = next((w for w in panels if w.isVisibleTo(tv)), panels[0] if panels else None)
     if panel is None:
         return None
     scroll = next((w for w in panel.findChildren(QtWidgets.QScrollArea) if w.parentWidget() is panel), None)
@@ -216,11 +217,170 @@ def _run_scheduled():
         update(R._ribbon.task_views())
 
 
+# --------------------------------------------------------------------------- #
+# ostrzeżenie o uszkodzonym kształcie (FreeCAD potrafi po cichu zostawić zepsutą bryłę)
+# --------------------------------------------------------------------------- #
+HINTS = {
+    "PartDesign::Thickness": "Skorupa dała uszkodzony kształt. FreeCAD nie radzi sobie ze skorupą do środka na bryle "
+                             "z zaokrągleniami: zrób skorupę przed zaokrągleniem, zmniejsz grubość albo skieruj ją "
+                             "na zewnątrz (odznacz „Stwórz grubość do wewnątrz”).",
+    "PartDesign::Fillet": "Zaokrąglenie dało uszkodzony kształt. Zmniejsz promień: nie może być większy niż ścianka "
+                          "ani sąsiednie ściany.",
+    "PartDesign::Chamfer": "Fazowanie dało uszkodzony kształt. Zmniejsz rozmiar fazy: nie może być większy niż ścianka "
+                           "ani sąsiednie ściany.",
+}
+GENERIC_HINT = "Operacja dała uszkodzony kształt (ograniczenie FreeCAD). Zmień parametry albo kolejność operacji."
+NOOP_THICKNESS = ("Skorupa nie zmieniła bryły: FreeCAD nie potrafił jej policzyć. Zrób skorupę przed zaokrągleniem "
+                  "albo zmień parametry.")
+
+_health = {}  # (dokument, obiekt) -> (hashCode kształtu, komunikat) – sprawdzanie bywa kosztowne
+_warn_labels = {}  # id(panelu) -> QLabel (tworzony raz, potem tylko chowany)
+_last_edited = None  # (dokument, obiekt) edytowany w otwartym oknie zadań
+_banner = None
+_banner_token = 0
+
+
+def shape_problem(obj):
+    """Komunikat, jeśli operacja dała uszkodzony kształt (albo skorupa nic nie zmieniła); None, gdy w porządku."""
+    try:
+        if not obj.isDerivedFrom("PartDesign::Feature"):
+            return None
+        shape = obj.Shape
+        if shape.isNull():
+            return None
+        key = (obj.Document.Name, obj.Name)
+        stamp = (shape.hashCode(), round(shape.Volume, 6))
+        cached = _health.get(key)
+        if cached is not None and cached[0] == stamp:
+            return cached[1]
+        message = None
+        if not shape.isValid():
+            message = HINTS.get(obj.TypeId, GENERIC_HINT)
+        elif obj.TypeId == "PartDesign::Thickness":
+            base = getattr(obj, "BaseFeature", None)
+            if base is not None and not base.Shape.isNull() and \
+                    abs(shape.Volume - base.Shape.Volume) <= 1e-6 * max(1.0, abs(base.Shape.Volume)):
+                message = NOOP_THICKNESS
+        _health[key] = (stamp, message)
+        return message
+    except Exception as exc:
+        App.Console.PrintLog("CadRibbon: sprawdzanie kształtu: %s\n" % exc)
+        return None
+
+
+def edited_object():
+    gdoc = Gui.ActiveDocument
+    vp = gdoc.getInEdit() if gdoc is not None else None
+    return getattr(vp, "Object", None) if vp is not None else None
+
+
+class WarningLabel(QtWidgets.QLabel):
+    """Czerwony komunikat. Tło malowane ręcznie: w trybie nakładki (Overlay) FreeCAD nie rysuje tła
+    zwykłych etykiet z arkusza stylów, więc biały tekst ginąłby na tle modelu."""
+
+    COLOR = QtGui.QColor("#b3261e")
+
+    def paintEvent(self, ev):
+        painter = QtGui.QPainter(self)
+        painter.setRenderHint(QtGui.QPainter.Antialiasing)
+        painter.setPen(QtCore.Qt.NoPen)
+        painter.setBrush(self.COLOR)
+        painter.drawRoundedRect(QtCore.QRectF(self.rect()), 6, 6)
+        painter.end()
+        super().paintEvent(ev)
+
+
+def _warn_label(panel):
+    label = _warn_labels.get(id(panel))
+    if label is None or not isValid(label):
+        label = WarningLabel(panel)
+        label.setObjectName("CadRibbonTaskWarning")
+        label.setWordWrap(True)
+        label.setStyleSheet("#CadRibbonTaskWarning { background: transparent; color: white;"
+                            " padding: 7px 10px; font-weight: 600; }")
+        label.hide()
+        _warn_labels[id(panel)] = label
+    return label
+
+
+def _place_warning(panel, scroll, control, message):
+    label = _warn_label(panel)
+    if not message:
+        if label.isVisible():
+            label.hide()
+        return
+    anchor = control if control is not None else scroll
+    layout = _find_layout(panel.layout(), anchor)
+    if layout is not None:
+        index = layout.indexOf(label)
+        target = layout.indexOf(anchor)
+        if index < 0 or index != target - 1:
+            if index >= 0:
+                layout.removeWidget(label)
+            layout.insertWidget(layout.indexOf(anchor), label)  # tuż nad OK/Anuluj
+    text = "⚠ " + message
+    if label.text() != text:
+        label.setText(text)
+    if not label.isVisible():
+        label.show()
+
+
+def show_view_banner(message, seconds=12):
+    """Komunikat nad widokiem 3D po zatwierdzeniu operacji z uszkodzonym kształtem (etykieta tworzona raz)."""
+    global _banner, _banner_token
+    area = Gui.getMainWindow().centralWidget()
+    if _banner is None or not isValid(_banner):
+        _banner = QtWidgets.QLabel(area)
+        _banner.setObjectName("CadRibbonShapeBanner")
+        _banner.setWordWrap(True)
+        _banner.setStyleSheet("#CadRibbonShapeBanner { background: rgba(179,38,30,0.95); color: white;"
+                              " border-radius: 6px; padding: 8px 14px; font-weight: 600; }")
+    _banner.setText("⚠ " + message)
+    _banner.setFixedWidth(min(640, max(320, area.width() - 40)))
+    _banner.adjustSize()
+    _banner.move(max(10, (area.width() - _banner.width()) // 2), 14)
+    _banner.show()
+    _banner.raise_()
+    _banner_token += 1
+    token = _banner_token
+    QtCore.QTimer.singleShot(seconds * 1000, lambda: _banner is not None and _banner_token == token and _banner.hide())
+
+
+def check_shapes(task_views):
+    """W oknie zadań: ostrzeżenie nad przyciskami; po zamknięciu okna: komunikat nad widokiem 3D."""
+    global _last_edited
+    dialog = Gui.Control.activeDialog()
+    obj = edited_object() if dialog else None
+    message = shape_problem(obj) if obj is not None else None
+    if obj is not None:
+        _last_edited = (obj.Document.Name, obj.Name)
+    elif not dialog and _last_edited is not None:
+        doc_name, name = _last_edited
+        _last_edited = None
+        try:
+            done = App.getDocument(doc_name).getObject(name)
+        except Exception:
+            done = None
+        problem = shape_problem(done) if done is not None else None
+        if problem:
+            show_view_banner("%s: %s" % (done.Label, problem))
+    for tv in task_views:
+        parts = _parts(tv)
+        if parts is None or parts[1] is None:
+            continue
+        panel, scroll, control = parts
+        _place_warning(panel, scroll, control, message if dialog else None)
+
+
 def update(task_views):
     """Wołane cyklicznie i po zmianach w panelu."""
+    if enabled():
+        _style(task_views)
+    check_shapes(task_views)  # po przestawieniu przycisków: ostrzeżenie ląduje tuż nad nimi
+
+
+def _style(task_views):
     global _watcher
-    if not enabled():
-        return
     for tv in task_views:
         parts = _parts(tv)
         if parts is None:

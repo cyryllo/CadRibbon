@@ -26,6 +26,8 @@ Wstążka dla FreeCAD 26.3: zakładki **BRYŁA · SZKIC · POWIERZCHNIA · NARZ�
   klikasz płaszczyznę lub płaską ścianę (Esc anuluje). Brak bryły → zostaje założona.
 - Okno zadań w stylu Fusion (`cadribbon_task.py`): ikona i krótka nazwa operacji w nagłówku, nasze ikony
   sekcji, tytuły wielkimi literami, OK i Anuluj na dole po prawej pod parametrami (opcja „Nowy wygląd okna zadań”).
+- Ostrzeżenie o uszkodzonym kształcie: czerwony komunikat nad OK (i po zatwierdzeniu nad widokiem 3D), gdy
+  operacja da zepsutą bryłę albo skorupa nic nie zmieni – z podpowiedzią, co zrobić.
 - Podpowiedzi komend workbenchy w panelu zadań („Narzędzia do modelowania”) są wyłączone.
 - Podczas edycji szkicu wstążka sama przechodzi na zakładkę SZKIC, po wyjściu wraca.
 - Inne workbenche (CAM, Draft, FEM, TechDraw…) dostają własną zakładkę zbudowaną z ich pasków
