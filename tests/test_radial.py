@@ -161,6 +161,42 @@ def edge_menu():
     check(radial_visible() and RM._menu.context == "edge", "krawędź pod kursorem: menu krawędzi (%s)" % RM._menu.context)
     check(ring_labels()[1:3] == ["Zaokrąglenie", "Fazowanie"], "menu krawędzi: %s" % ring_labels())
     close_radial()
+    Gui.Selection.clearSelection()
+    right_click(at(App.Vector(10, 10, 10)))  # narożnik
+
+
+@step(500)
+def vertex_menu():
+    check(radial_visible() and RM._menu.context == "vertex", "narożnik pod kursorem: menu narożnika (%s)"
+          % RM._menu.context)
+    check(ring_labels()[1:3] == ["Zaokrąglij narożnik", "Fazuj narożnik"], "menu narożnika: %s" % ring_labels())
+    shot("vertex")
+    item(RM.CORNER_FILLET).click()
+
+
+@step(1500)
+def corner_fillet():
+    fillet = objects("PartDesign::Fillet")
+    check(len(fillet) == 1, "„Zaokrąglij narożnik” otworzył zaokrąglenie")
+    if fillet:
+        subs = fillet[0].Base[1] if fillet[0].Base else []
+        check(len(subs) == 3 and all(x.startswith("Edge") for x in subs), "zaokrąglenie narożnika: 3 krawędzie %s" % subs)
+    press_task(QtWidgets.QDialogButtonBox.Ok)
+
+
+@step(1200)
+def plane_context():
+    check(not Gui.Control.activeDialog(), "zaokrąglenie narożnika zatwierdzone")
+    body = Gui.ActiveDocument.ActiveView.getActiveObject("pdbody")
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(body.Origin.OriginFeatures[3])  # płaszczyzna XY zaznaczona w drzewie
+    right_click()
+    check(radial_visible() and RM._menu.context == "plane", "płaszczyzna: menu płaszczyzny (%s)" % RM._menu.context)
+    check(ring_labels()[1] == "Szkic na płaszczyźnie", "menu płaszczyzny: %s" % ring_labels())
+    b = item(RM.EDIT)
+    check(b is not None and not b.isEnabled(), "płaszczyzny bazowej nie da się edytować – „Edytuj” wyszarzone")
+    close_radial()
+    Gui.Selection.clearSelection()
     # izolacja: zaznaczony pierwszy komponent, drugi znika
     R.run_command("CadRibbon_NewComponent")
     R.run_command("PartDesign_CompPrimitiveAdditive#1")
@@ -183,6 +219,9 @@ def isolate_click():
 
 @step(600)
 def isolated():
+    cyl = objects("PartDesign::AdditiveCylinder")[0]
+    kinds = sorted({RM._kind(cyl, "Face%d" % (i + 1)) for i in range(len(cyl.Shape.Faces))})
+    check(kinds == ["face", "face_curved"], "walec: ściany płaskie i zakrzywiona rozpoznane (%s)" % kinds)
     other = App.ActiveDocument.getObject("Part001")
     check(not other.ViewObject.Visibility, "izolacja ukryła drugi komponent")
     check(App.ActiveDocument.getObject("Part").ViewObject.Visibility, "zaznaczony komponent widoczny")

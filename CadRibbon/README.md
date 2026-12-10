@@ -14,7 +14,7 @@ Wstążka dla FreeCAD 26.3: zakładki **BRYŁA · SZKIC · POWIERZCHNIA · NARZ�
 - Szybki dostęp na lewo od zakładek: Start, Nowy, Otwórz, Zapisz, Cofnij, Ponów.
 - Wyszukiwarka komend: klawisz S albo „Szukaj komendy” na wstążce; Enter uruchamia.
 - Okrągłe menu pod prawym przyciskiem w widoku 3D (każdy workbench): komendy zależne od elementu pod
-  kursorem (ściana, krawędź, szkic, bryła, puste miejsce), „Powtórz” ostatnią i lista pod okręgiem
+  kursorem (płaska/zakrzywiona ściana, krawędź, narożnik, płaszczyzna, oś, punkt, szkic, bryła, puste miejsce), „Powtórz” ostatnią i lista pod okręgiem
   (Szukaj komendy, Ukryj zaznaczone, Izoluj / Zakończ izolację, Dopasuj widok, Menu FreeCAD…).
   W szkicu bez aktywnego narzędzia: okrągłe menu szkicu; podczas rysowania prawy przycisk kończy
   narzędzie. Przeciąganie prawym przyciskiem działa jak dotąd; podczas operacji prawy przycisk działa jak w FreeCAD.

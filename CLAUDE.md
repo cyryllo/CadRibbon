@@ -31,6 +31,10 @@ Plan prac jest w `TODO.md`.
     Odtworzony klik („Menu FreeCAD…”) otwiera je dwa razy (drugie puszczenie dociera w pętli pierwszego menu):
     drugie zamykamy (`_one_menu_only`). W szkicu po prawej leży nakładka panelu zadań: prawdziwe kliki
     w testach celuj w środek widoku. `getObjectInfo` zwraca `SubName` względem `ParentObject` (komponentu).
+    Element pod kursorem: najpierw podświetlenie FreeCAD (`getPreselection`), potem próbki wokół kursora
+    z pierwszeństwem wierzchołek > krawędź > ściana (sam piksel przy narożniku trafia w krawędź; promień
+    w `getObjectInfo` nic nie zmienia). Ścieżki zaznaczenia w 26.x mają nazwy topologiczne
+    (`Body.Box.;Vertex7;:M(…);FUS;…,V.Vertex7`): dziel je przez `split_sub`, nie przez ostatnią kropkę.
     Z kompozytorem (Wayland zawsze, X11 gdy jest właściciel `_NET_WM_CM_S0`) okno jest przezroczyste
     (wygładzone rogi, cień) i **bez maski**: KWin rysuje ciemną przerywaną linię wzdłuż krawędzi maski
     przezroczystego okna (zgłoszone przez użytkownika 2026-12-10); bez kompozytora (Xvfb) zwykła maska,

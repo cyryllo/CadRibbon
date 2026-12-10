@@ -26,6 +26,8 @@ SEARCH = "@search"
 EDIT = "@edit"
 ACTIVATE = "@activate"
 ISOLATE = "@isolate"
+CORNER_FILLET = "@corner_fillet"
+CORNER_CHAMFER = "@corner_chamfer"
 UNISOLATE = "@unisolate"
 
 # okrąg: pozycja N to zawsze „Powtórz”; dalej 7 pozycji zgodnie z ruchem wskazówek zegara (NE … NW)
@@ -37,11 +39,32 @@ RING = {
     "face": (("sketch.svg", "Szkic na ścianie", "CadRibbon_NewSketch"), ("pad.svg", "Wyciągnij ścianę", "PartDesign_Pad"),
              ("shell.svg", "Skorupa", "PartDesign_Thickness"), ("measure.svg", "Pomiar", "Std_Measure"),
              ("draft.svg", "Pochylenie", "PartDesign_Draft"), ("pocket.svg", "Wycięcie", "PartDesign_Pocket"),
-             ("datum_plane.svg", "Płaszczyzna", "PartDesign_Plane")),
+             ("datum_plane.svg", "Płaszczyzna odsunięta", "PartDesign_Plane")),
+    # ściana zakrzywiona (walec, zaokrąglenie…): szkicu na niej nie zrobisz
+    "face_curved": (("fillet.svg", "Zaokrąglij krawędzie ściany", "PartDesign_Fillet"),
+                    ("chamfer.svg", "Fazuj krawędzie ściany", "PartDesign_Chamfer"),
+                    ("datum_line.svg", "Oś (np. walca)", "PartDesign_Line"), ("measure.svg", "Pomiar", "Std_Measure"),
+                    ("datum_plane.svg", "Płaszczyzna styczna", "PartDesign_Plane"), ("shell.svg", "Skorupa", "PartDesign_Thickness"),
+                    ("draft.svg", "Pochylenie", "PartDesign_Draft")),
     "edge": (("fillet.svg", "Zaokrąglenie", "PartDesign_Fillet"), ("chamfer.svg", "Fazowanie", "PartDesign_Chamfer"),
-             ("datum_line.svg", "Oś pomocnicza", "PartDesign_Line"), ("measure.svg", "Pomiar", "Std_Measure"),
-             ("datum_point.svg", "Punkt pomocniczy", "PartDesign_Point"), ("sketch.svg", "Utwórz szkic", "CadRibbon_NewSketch"),
-             ("transform.svg", "Przesuń / obróć", "Std_TransformManip")),
+             ("datum_line.svg", "Oś na krawędzi", "PartDesign_Line"), ("measure.svg", "Pomiar", "Std_Measure"),
+             ("datum_point.svg", "Punkt na krawędzi", "PartDesign_Point"),
+             ("datum_plane.svg", "Płaszczyzna prostopadła", "PartDesign_Plane")),
+    # narożnik (wierzchołek): zaokrąglenie/fazowanie wszystkich krawędzi, które się w nim schodzą
+    "vertex": (("fillet.svg", "Zaokrąglij narożnik", CORNER_FILLET), ("chamfer.svg", "Fazuj narożnik", CORNER_CHAMFER),
+               ("datum_point.svg", "Punkt w narożniku", "PartDesign_Point"), ("measure.svg", "Pomiar", "Std_Measure"),
+               ("local_cs.svg", "Układ współrzędnych", "PartDesign_CoordinateSystem")),
+    # płaszczyzna bazowa lub pomocnicza
+    "plane": (("sketch.svg", "Szkic na płaszczyźnie", "CadRibbon_NewSketch"),
+              ("datum_plane.svg", "Płaszczyzna odsunięta", "PartDesign_Plane"),
+              ("datum_line.svg", "Oś na płaszczyźnie", "PartDesign_Line"), ("measure.svg", "Pomiar", "Std_Measure"),
+              ("datum_point.svg", "Punkt na płaszczyźnie", "PartDesign_Point"), ("prefs.svg", "Edytuj płaszczyznę", EDIT)),
+    "axis": (("datum_plane.svg", "Płaszczyzna przez oś", "PartDesign_Plane"),
+             ("datum_line.svg", "Oś odsunięta", "PartDesign_Line"), ("datum_point.svg", "Punkt na osi", "PartDesign_Point"),
+             ("measure.svg", "Pomiar", "Std_Measure"), ("prefs.svg", "Edytuj oś", EDIT)),
+    "point": (("datum_plane.svg", "Płaszczyzna przez punkt", "PartDesign_Plane"),
+              ("datum_line.svg", "Oś przez punkt", "PartDesign_Line"), ("datum_point.svg", "Punkt odsunięty", "PartDesign_Point"),
+              ("local_cs.svg", "Układ współrzędnych", "PartDesign_CoordinateSystem"), ("prefs.svg", "Edytuj punkt", EDIT)),
     "sketch": (("sketch.svg", "Edytuj szkic", EDIT), ("pad.svg", "Wyciągnięcie", "PartDesign_Pad"),
                ("revolve.svg", "Obrót", "PartDesign_Revolution"), ("hole.svg", "Otwór", "PartDesign_Hole"),
                ("groove.svg", "Rowek obrotowy", "PartDesign_Groove"), ("pocket.svg", "Wycięcie", "PartDesign_Pocket"),
@@ -132,41 +155,119 @@ def radial_allowed():
 # --------------------------------------------------------------------------- #
 # kontekst: co jest pod kursorem
 # --------------------------------------------------------------------------- #
+def _element_shape(obj, element):
+    try:
+        return obj.Shape.getElement(element)
+    except Exception:
+        return None
+
+
 def _kind(obj, sub):
+    """obj: obiekt-liść (właściciel elementu), sub: ścieżka kończąca się elementem (Face3, Edge1, Vertex2)."""
     last = (sub or "").rstrip(".").split(".")[-1]
-    if obj is not None and obj.isDerivedFrom("Sketcher::SketchObject"):
+    if obj is None:
+        return "none"
+    if obj.isDerivedFrom("Sketcher::SketchObject"):
         return "sketch"
-    if last.startswith("Face"):
-        return "face"
+    if obj.isDerivedFrom("App::Plane") or obj.isDerivedFrom("PartDesign::Plane"):
+        return "plane"
+    if obj.isDerivedFrom("App::Line") or obj.isDerivedFrom("PartDesign::Line"):
+        return "axis"
+    if obj.isDerivedFrom("App::Point") or obj.isDerivedFrom("PartDesign::Point"):
+        return "point"
+    if last.startswith("Vertex"):
+        return "vertex"
     if last.startswith("Edge"):
         return "edge"
-    if obj is not None and (obj.isDerivedFrom("PartDesign::Body") or obj.isDerivedFrom("App::Part")):
+    if last.startswith("Face"):
+        face = _element_shape(obj, last)
+        planar = face is not None and getattr(face.Surface, "TypeId", "") == "Part::GeomPlane"
+        return "face" if planar or face is None else "face_curved"
+    if obj.isDerivedFrom("PartDesign::Body") or obj.isDerivedFrom("App::Part"):
         return "body"
     return "none"
 
 
-def context_at(vp, pos):
-    """Rodzaj kontekstu dla menu; element pod kursorem zostaje zaznaczony (jak w Fusion)."""
-    view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
-    info = None
-    if view is not None:
+def split_sub(sub):
+    """„Body.Box.Face3” -> („Body.Box.”, „Face3”). FreeCAD 26 dokleja nazwę topologiczną:
+    „Body.Box.;Vertex7;:M(…);FUS;:H…,V.Vertex7” – ścieżka obiektów kończy się przed pierwszym „;”."""
+    sub = sub or ""
+    element = sub.rsplit(".", 1)[-1]
+    if ";" in sub:
+        return sub[:sub.index(";")], element
+    path, _, _ = sub.rpartition(".")
+    return (path + "." if path else ""), element
+
+
+def _leaf(top, sub):
+    """Obiekt-liść ścieżki „Body.Box.Face3” liczonej od obiektu top."""
+    path, _element = split_sub(sub)
+    if not path:
+        return top
+    try:
+        return top.getSubObject(path, retType=1) or top
+    except Exception:
+        return top
+
+
+RANK = {"Vertex": 0, "Edge": 1, "Face": 2}
+PICK_OFFSETS = [(0, 0)] + [(round(r * dx), round(r * dy)) for r in (3, 6)
+                           for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (.7, .7), (-.7, .7), (.7, -.7), (-.7, -.7))]
+
+
+def pick(view, vp, pos):
+    """Element pod kursorem jak przy podświetleniu FreeCAD: najpierw podświetlenie (to widzi użytkownik),
+    potem próbki wokół kursora (promień ok. 6 px) z pierwszeństwem wierzchołek > krawędź > ściana –
+    sam piksel pod kursorem przy narożniku trafia zwykle w krawędź albo ścianę.
+    Zwraca (dokument, obiekt najwyższy, ścieżka, obiekt-liść) albo None."""
+    pre = Gui.Selection.getPreselection()
+    try:
+        if pre is not None and pre.ObjectName and pre.SubElementNames and pre.SubElementNames[0]:
+            doc = App.getDocument(pre.DocumentName)
+            top = doc.getObject(pre.ObjectName)
+            sub = pre.SubElementNames[0]
+            if top is not None:
+                return doc, top, sub, _leaf(top, sub)
+    except Exception:
+        pass
+    best = None
+    for dx, dy in PICK_OFFSETS:
         try:
-            info = view.getObjectInfo((int(pos.x()), int(vp.height() - pos.y())))
+            info = view.getObjectInfo((int(pos.x()) + dx, int(vp.height() - pos.y()) - dy))
         except Exception:
             info = None
-    if info and info.get("Object"):
-        doc = App.getDocument(info["Document"])
-        obj = doc.getObject(info["Object"])  # obiekt-liść (np. prostopadłościan)
-        element = info.get("Component") or ""  # np. Face3
-        kind = _kind(obj, element)
-        # SubName jest względem ParentObject (np. komponentu): „Body.Box001.Face3”
-        parent = info.get("ParentObject")
-        top, sub = (parent.Name, info.get("SubName", "")) if parent is not None and info.get("SubName") \
-            else (obj.Name, element)
-        already = any(s.Object == obj for s in Gui.Selection.getSelectionEx())
+        if not info or not info.get("Object"):
+            continue
+        element = info.get("Component") or ""
+        rank = next((v for k, v in RANK.items() if element.startswith(k)), 3)
+        if best is None or rank < best[0]:
+            best = (rank, info)
+        if rank == 0:
+            break
+    if best is None:
+        return None
+    info = best[1]
+    doc = App.getDocument(info["Document"])
+    leaf = doc.getObject(info["Object"])
+    parent = info.get("ParentObject")
+    if parent is not None and info.get("SubName"):
+        return doc, parent, info["SubName"], leaf  # SubName jest względem ParentObject (np. komponentu)
+    return doc, leaf, info.get("Component") or "", leaf
+
+
+def context_at(vp, pos):
+    """Rodzaj kontekstu dla menu; element pod kursorem zostaje zaznaczony (jak w Fusion).
+    Jeśli był już zaznaczony (np. kilka krawędzi), zaznaczenie zostaje."""
+    view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
+    hit = pick(view, vp, pos) if view is not None else None
+    if hit is not None:
+        doc, top, sub, leaf = hit
+        kind = _kind(leaf, sub)
+        already = any(s.Object.Name == top.Name and sub in s.SubElementNames
+                      for s in Gui.Selection.getSelectionEx("", 0))
         if not already:
             Gui.Selection.clearSelection()
-            Gui.Selection.addSelection(doc.Name, top, sub)
+            Gui.Selection.addSelection(doc.Name, top.Name, sub)
         return kind
     sel = Gui.Selection.getSelectionEx()
     if sel:
@@ -214,6 +315,35 @@ def unisolate():
     _isolated = []
 
 
+def corner_edges():
+    """Zaznaczone wierzchołki -> krawędzie, które się w nich schodzą (zaokrąglenie/fazowanie narożnika)."""
+    import Part
+    picked = []
+    for s in Gui.Selection.getSelectionEx("", 0):
+        for sub in s.SubElementNames:
+            prefix, element = split_sub(sub)
+            if not element.startswith("Vertex"):
+                picked.append((s.DocumentName, s.ObjectName, sub))
+                continue
+            leaf = _leaf(s.Object, sub)
+            shape = leaf.Shape
+            vertex = shape.getElement(element)
+            edges = shape.ancestorsOfType(vertex, Part.Edge)
+            for i, edge in enumerate(shape.Edges):
+                if any(edge.isSame(e) for e in edges):
+                    picked.append((s.DocumentName, s.ObjectName, "%sEdge%d" % (prefix, i + 1)))
+    Gui.Selection.clearSelection()
+    for doc_name, obj_name, sub in picked:
+        Gui.Selection.addSelection(doc_name, obj_name, sub)
+
+
+def editable_selection():
+    """„Edytuj” tylko dla obiektów z własnym oknem (szkic, elementy pomocnicze), nie dla płaszczyzn bazowych."""
+    sel = Gui.Selection.getSelectionEx()
+    return bool(sel) and (sel[0].Object.isDerivedFrom("Part::Datum")
+                          or sel[0].Object.isDerivedFrom("Sketcher::SketchObject"))
+
+
 def run_action(action):
     import cadribbon_ui as R
     if action == SEARCH:
@@ -221,6 +351,9 @@ def run_action(action):
         cadribbon_search.open_search()
     elif action == EDIT:
         Gui.runCommand("Std_Edit", 0)
+    elif action in (CORNER_FILLET, CORNER_CHAMFER):
+        corner_edges()
+        R.run_command("PartDesign_Fillet" if action == CORNER_FILLET else "PartDesign_Chamfer")
     elif action == ACTIVATE:
         import cadribbon_commands as C
         for s in Gui.Selection.getSelectionEx():
@@ -354,7 +487,10 @@ class RadialMenu(QtWidgets.QWidget):
                 b.setEnabled(last_command is not None)
             else:
                 b.setText(label)
-                b.setEnabled(action.startswith("@") or R.command_state(action)[0])
+                if action == EDIT:
+                    b.setEnabled(editable_selection())
+                else:
+                    b.setEnabled(action.startswith("@") or R.command_state(action)[0])
             b.clicked.connect(lambda *_, a=(last_command if action == REPEAT else action): self.choose(a))
             b.adjustSize()
             self._shadow(b)
