@@ -350,6 +350,8 @@ def translucent_check():
     m = RM._menu
     check(radial_visible() and m.translucent, "menu przezroczyste (z kompozytorem)")
     check(m.mask().isEmpty(), "przezroczyste menu bez maski (KWin rysował linię wzdłuż jej krawędzi)")
+    check(not any(b.graphicsEffect() for b in m.ring_pool + m.list_pool), "przyciski bez QGraphicsEffect (wywracały FreeCAD)")
+    st["pool"] = list(m.ring_pool)
     img = m.grab().toImage()
     img.save(os.path.join(os.environ["CADRIBBON_TEST_OUT"], "radial_translucent.png"))
     geo = m.buttons[1][0].geometry()
@@ -360,6 +362,9 @@ def translucent_check():
     check(any(0 < a < 255 for a in corner), "róg przycisku wygładzony: %s" % corner)
     c = m.center.geometry()
     check(c.width() == c.height() == RM.RadialMenu.CENTER, "przycisk ✕ jest okrągły (%dx%d)" % (c.width(), c.height()))
+    close_radial()
+    right_click()
+    check(RM._menu.ring_pool[:len(st["pool"])] == st["pool"], "kolejne otwarcie używa tych samych przycisków (bez deleteLater)")
     close_radial()
     RM.TRANSLUCENT = False
     right_click()

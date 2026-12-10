@@ -14,6 +14,7 @@ Podczas operacji i z klawiszami modyfikującymi prawy przycisk działa bez zmian
 
 import math
 import time
+from functools import partial
 
 import FreeCAD as App
 import FreeCADGui as Gui
@@ -422,8 +423,9 @@ class RadialMenu(QtWidgets.QWidget):
         self.translucent = translucent
         if translucent:
             self.setAttribute(QtCore.Qt.WA_TranslucentBackground)
-        self.buttons = []  # (przycisk, ikona, podpis, akcja) – okrąg
-        self.list_buttons = []  # (przycisk, podpis, akcja) – lista pod okręgiem
+        self.buttons = []  # (przycisk, ikona, podpis, akcja) – okrąg, bieżące menu
+        self.list_buttons = []  # (przycisk, podpis, akcja) – lista pod okręgiem, bieżące menu
+        self.ring_pool, self.list_pool = [], []  # wszystkie utworzone przyciski (ukryte, gdy zbędne)
         self.center = QtWidgets.QToolButton(self)
         self.center.setObjectName("CadRibbonRadialCenter")
         self.center.setText("✕")
@@ -451,36 +453,65 @@ class RadialMenu(QtWidgets.QWidget):
             "#CadRibbonRadialCenter:hover { border: 2px solid %(accent)s; }"
             % dict(bg=bg, fg=fg, border=border, accent=accent, r=self.CENTER // 2))
 
-    def _shadow(self, widget):
+    def paintEvent(self, ev):
+        """Przezroczyste okno: miękki cień pod przyciskami malowany tutaj (bez QGraphicsEffect –
+        efekty tworzone w Pythonie i usuwane razem z przyciskami wywracały FreeCAD w PySide)."""
         if not self.translucent:
-            return
-        effect = QtWidgets.QGraphicsDropShadowEffect(widget)
-        effect.setBlurRadius(10)
-        effect.setOffset(0, 2)
-        effect.setColor(QtGui.QColor(0, 0, 0, 110))
-        widget.setGraphicsEffect(effect)
+            return super().paintEvent(ev)
+        painter = QtGui.QPainter(self)
+        painter.setRenderHint(QtGui.QPainter.Antialiasing)
+        painter.setPen(QtCore.Qt.NoPen)
+        shapes = [(b.geometry(), 9) for b, *_ in self.buttons] + [(b.geometry(), 6) for b, *_ in self.list_buttons]
+        shapes.append((self.center.geometry(), self.CENTER // 2))
+        for k in range(1, 6):
+            painter.setBrush(QtGui.QColor(0, 0, 0, 26 - 4 * k))
+            for geo, r in shapes:
+                painter.drawRoundedRect(QtCore.QRectF(geo).adjusted(-k, -k + 2, k, k + 2), r + k, r + k)
+        painter.end()
 
     def mousePressEvent(self, ev):
         self.close()  # klik w puste miejsce między przyciskami
         ev.accept()
 
-    def _clear(self):
-        for b, *_ in self.buttons + self.list_buttons:
-            b.deleteLater()
-        self.buttons, self.list_buttons = [], []
-
-    def popup_at(self, global_pos, viewport, pos_in_viewport, context="none"):
-        import cadribbon_ui as R
-        self.viewport, self.pos_in_viewport, self.context = viewport, pos_in_viewport, context
-        self.apply_style()
-        self._clear()
-        ring = [("redo.svg", "Powtórz", REPEAT)] + list(RING.get(context, RING["none"]))
-        for icon_file, label, action in ring:
+    # Przyciski powstają raz i są używane ponownie (bez deleteLater przy każdym otwarciu).
+    def _ring_button(self, i):
+        while len(self.ring_pool) <= i:
             b = QtWidgets.QToolButton(self)
             b.setObjectName("CadRibbonRadialBtn")
             b.setToolButtonStyle(QtCore.Qt.ToolButtonTextUnderIcon)
             b.setIconSize(QtCore.QSize(32, 32))
             b.setFocusPolicy(QtCore.Qt.NoFocus)
+            b.clicked.connect(partial(self._ring_clicked, len(self.ring_pool)))
+            self.ring_pool.append(b)
+        return self.ring_pool[i]
+
+    def _list_button(self, i):
+        while len(self.list_pool) <= i:
+            b = QtWidgets.QPushButton(self)
+            b.setObjectName("CadRibbonRadialItem")
+            b.setFocusPolicy(QtCore.Qt.NoFocus)
+            b.setFlat(True)
+            b.clicked.connect(partial(self._list_clicked, len(self.list_pool)))
+            self.list_pool.append(b)
+        return self.list_pool[i]
+
+    def _ring_clicked(self, i, *_):
+        if i < len(self.buttons):
+            action = self.buttons[i][3]
+            self.choose(last_command if action == REPEAT else action)
+
+    def _list_clicked(self, i, *_):
+        if i < len(self.list_buttons):
+            self.choose(self.list_buttons[i][2])
+
+    def popup_at(self, global_pos, viewport, pos_in_viewport, context="none"):
+        import cadribbon_ui as R
+        self.viewport, self.pos_in_viewport, self.context = viewport, pos_in_viewport, context
+        self.apply_style()
+        self.buttons, self.list_buttons = [], []
+        ring = [("redo.svg", "Powtórz", REPEAT)] + list(RING.get(context, RING["none"]))
+        for i, (icon_file, label, action) in enumerate(ring):
+            b = self._ring_button(i)
             b.setIcon(R.icon(icon_file))
             if action == REPEAT:
                 b.setText("Powtórz\n%s" % _label(last_command) if last_command else "Powtórz")
@@ -491,27 +522,26 @@ class RadialMenu(QtWidgets.QWidget):
                     b.setEnabled(editable_selection())
                 else:
                     b.setEnabled(action.startswith("@") or R.command_state(action)[0])
-            b.clicked.connect(lambda *_, a=(last_command if action == REPEAT else action): self.choose(a))
             b.adjustSize()
-            self._shadow(b)
             b.show()
             self.buttons.append((b, icon_file, label, action))
+        for b in self.ring_pool[len(ring):]:
+            b.hide()
         entries = LIST_SKETCH if context == "in_sketch" else LIST_MODEL
-        for label, action, key in entries:
+        for i, (label, action, key) in enumerate(entries):
             if action == ISOLATE and _isolated:
                 label, action = "Zakończ izolację", UNISOLATE
-            b = QtWidgets.QPushButton(("%s    %s" % (label, key)) if key else label, self)
-            b.setObjectName("CadRibbonRadialItem")
-            b.setFocusPolicy(QtCore.Qt.NoFocus)
-            b.setFlat(True)
+            b = self._list_button(i)
+            b.setText(("%s    %s" % (label, key)) if key else label)
+            b.setEnabled(True)
             if not action.startswith("@"):
                 b.setEnabled(R.command_state(action)[0])
             if action == ISOLATE:
                 b.setEnabled(bool(Gui.Selection.getSelectionEx()))
-            b.clicked.connect(lambda *_, a=action: self.choose(a))
-            self._shadow(b)
             b.show()
             self.list_buttons.append((b, label, action))
+        for b in self.list_pool[len(entries):]:
+            b.hide()
 
         list_w = max([b.sizeHint().width() for b, *_ in self.list_buttons] + [190])
         list_h = sum(b.sizeHint().height() + 3 for b, *_ in self.list_buttons)
@@ -561,13 +591,17 @@ class RadialMenu(QtWidgets.QWidget):
             QtCore.QTimer.singleShot(0, lambda: run_action(action))
 
 
+_menus = {}  # tryb przezroczysty -> okno menu (trwałe; żadnego deleteLater na obiektach z Pythona)
+
+
 def _show_menu(vp, pos, gpos, context):
     global _menu
     translucent = composited()
-    if _menu is None or _menu.translucent != translucent:
-        if _menu is not None:
-            _menu.deleteLater()
-        _menu = RadialMenu(translucent)
+    if translucent not in _menus:
+        _menus[translucent] = RadialMenu(translucent)
+    if _menu is not None and _menu is not _menus[translucent] and _menu.isVisible():
+        _menu.close()
+    _menu = _menus[translucent]
     _menu.popup_at(gpos, vp, pos, context)
 
 

@@ -110,6 +110,13 @@ już nie działa (`pgrep` łapie też własną linię poleceń, więc nie ufaj m
   wywala FreeCAD (segfault). Pływający dok (`setFloating`) działa, ale w trybie nakładki (Overlay) nie wraca
   na miejsce i jego położenie ustala menedżer okien. Nakładka rysuje doki przezroczyście, więc tło karty
   z arkusza stylów się nie pokazuje (sprawdzone 2026-12-10).
+- **Nie usuwaj (`deleteLater`) obiektów QtWidgets stworzonych w Pythonie w kodzie wołanym często** i nie dawaj
+  widżetom `QGraphicsEffect` z Pythona. U użytkownika (Flatpak, PySide 6.11) FreeCAD padł w
+  `QObject::event → destruktor wrappera → Shiboken::Object::destroy` po otwarciach okrągłego menu, które
+  co raz usuwało przyciski z cieniem. Teraz przyciski są tworzone raz (pula), a cień maluje `paintEvent`.
+- Awarie: `python3 tests/crash_stack.py [PID]` (stos z `coredumpctl` z nazwami funkcji z bibliotek Flatpaka),
+  raporty FreeCAD w `~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/CrashReports/`, a ślad Pythona
+  z chwili awarii dopisuje dodatek do `<UserAppData>/CadRibbon/awaria.log` (`faulthandler` w `InitGui.py`).
 - Lista komend w panelu zadań to „task watchers”. Wyłączamy je przez `Gui.Control.clearTaskWatcher()`.
 - `wb.name()` potrafi rzucić wyjątek w trakcie przełączania workbencha. Używaj `workbench_name()`.
 - `getCameraNode()` wymaga wcześniejszego `from pivy import coin`.

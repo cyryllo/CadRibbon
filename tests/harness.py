@@ -119,6 +119,11 @@ def real_click(widget, pos, button=1):
     return real_input("click", g.x(), g.y(), button)
 
 
+def real_move(widget, pos):
+    g = widget.mapToGlobal(pos)
+    return real_input("move", g.x(), g.y())
+
+
 def real_drag(widget, pos, dx, dy, button=1):
     g = widget.mapToGlobal(pos)
     return real_input("drag", g.x(), g.y(), dx, dy, button)
