@@ -1,14 +1,19 @@
 # -*- coding: utf-8 -*-
 """Okrągłe menu pod prawym przyciskiem w widoku 3D (jak „marking menu” w Fusion 360).
 
-Prawy klik bez ruchu myszy w widoku 3D otwiera 8 najczęstszych komend wokół kursora,
-na górze „Powtórz: <ostatnia komenda>”, na dole „Menu FreeCAD…” (zwykłe menu kontekstowe).
+Prawy klik bez ruchu myszy otwiera wokół kursora komendy zależne od tego, co jest pod kursorem
+(ściana, krawędź, szkic, bryła albo puste miejsce), na górze „Powtórz: <ostatnia komenda>”,
+a pod okręgiem listę (Szukaj komendy, Ukryj, Izoluj, Dopasuj widok, Menu FreeCAD…).
+Element pod kursorem zostaje zaznaczony, żeby komendy działały na nim.
+
 Przeciąganie prawym przyciskiem działa jak w FreeCAD: wstrzymane wciśnięcie jest oddawane
-nawigacji, gdy tylko mysz się poruszy. W szkicu, podczas operacji i z klawiszami modyfikującymi
-prawy przycisk działa bez zmian.
+nawigacji, gdy tylko mysz się poruszy. W edycji szkicu prawy przycisk należy do FreeCAD (kończy
+rysowanie); tylko gdy FreeCAD chce pokazać swoje menu, zastępuje je okrągłe menu szkicu.
+Podczas operacji i z klawiszami modyfikującymi prawy przycisk działa bez zmian.
 """
 
 import math
+import time
 
 import FreeCAD as App
 import FreeCADGui as Gui
@@ -17,22 +22,52 @@ from PySide import QtCore, QtGui, QtWidgets
 DRAG_PX = 6
 FREECAD_MENU = "@freecad_menu"
 REPEAT = "@repeat"
+SEARCH = "@search"
+EDIT = "@edit"
+ACTIVATE = "@activate"
+ISOLATE = "@isolate"
+UNISOLATE = "@unisolate"
 
-# pozycje zgodnie z ruchem wskazówek zegara od góry: (ikona, podpis, komenda)
-ITEMS = (
-    ("redo.svg", "Powtórz", REPEAT),
-    ("sketch.svg", "Utwórz szkic", "CadRibbon_NewSketch"),
-    ("pad.svg", "Wyciągnięcie", "PartDesign_Pad"),
-    ("hole.svg", "Otwór", "PartDesign_Hole"),
-    ("help.svg", "Menu FreeCAD…", FREECAD_MENU),
-    ("transform.svg", "Przesuń / obróć", "Std_TransformManip"),
-    ("pocket.svg", "Wycięcie", "PartDesign_Pocket"),
-    ("fillet.svg", "Zaokrąglenie", "PartDesign_Fillet"),
-)
+# okrąg: pozycja N to zawsze „Powtórz”; dalej 7 pozycji zgodnie z ruchem wskazówek zegara (NE … NW)
+RING = {
+    "none": (("sketch.svg", "Utwórz szkic", "CadRibbon_NewSketch"), ("pad.svg", "Wyciągnięcie", "PartDesign_Pad"),
+             ("hole.svg", "Otwór", "PartDesign_Hole"), ("measure.svg", "Pomiar", "Std_Measure"),
+             ("transform.svg", "Przesuń / obróć", "Std_TransformManip"), ("pocket.svg", "Wycięcie", "PartDesign_Pocket"),
+             ("fillet.svg", "Zaokrąglenie", "PartDesign_Fillet")),
+    "face": (("sketch.svg", "Szkic na ścianie", "CadRibbon_NewSketch"), ("pad.svg", "Wyciągnij ścianę", "PartDesign_Pad"),
+             ("shell.svg", "Skorupa", "PartDesign_Thickness"), ("measure.svg", "Pomiar", "Std_Measure"),
+             ("draft.svg", "Pochylenie", "PartDesign_Draft"), ("pocket.svg", "Wycięcie", "PartDesign_Pocket"),
+             ("datum_plane.svg", "Płaszczyzna", "PartDesign_Plane")),
+    "edge": (("fillet.svg", "Zaokrąglenie", "PartDesign_Fillet"), ("chamfer.svg", "Fazowanie", "PartDesign_Chamfer"),
+             ("datum_line.svg", "Oś pomocnicza", "PartDesign_Line"), ("measure.svg", "Pomiar", "Std_Measure"),
+             ("datum_point.svg", "Punkt pomocniczy", "PartDesign_Point"), ("sketch.svg", "Utwórz szkic", "CadRibbon_NewSketch"),
+             ("transform.svg", "Przesuń / obróć", "Std_TransformManip")),
+    "sketch": (("sketch.svg", "Edytuj szkic", EDIT), ("pad.svg", "Wyciągnięcie", "PartDesign_Pad"),
+               ("revolve.svg", "Obrót", "PartDesign_Revolution"), ("hole.svg", "Otwór", "PartDesign_Hole"),
+               ("groove.svg", "Rowek obrotowy", "PartDesign_Groove"), ("pocket.svg", "Wycięcie", "PartDesign_Pocket"),
+               ("loft.svg", "Przejście", "PartDesign_AdditiveLoft")),
+    "body": (("body.svg", "Aktywuj bryłę", ACTIVATE), ("sketch.svg", "Utwórz szkic", "CadRibbon_NewSketch"),
+             ("mirror.svg", "Lustro", "PartDesign_Mirrored"), ("measure.svg", "Pomiar", "Std_Measure"),
+             ("pattern_linear.svg", "Szyk liniowy", "PartDesign_LinearPattern"),
+             ("pattern_polar.svg", "Szyk kołowy", "PartDesign_PolarPattern"),
+             ("transform.svg", "Przesuń / obróć", "Std_TransformManip")),
+    "in_sketch": (("sk_line.svg", "Linia", "Sketcher_CreateLine"), ("sk_rect.svg", "Prostokąt", "Sketcher_CreateRectangle"),
+                  ("sk_circle.svg", "Okrąg", "Sketcher_CreateCircle"), ("c_dimension.svg", "Wymiar", "Sketcher_Dimension"),
+                  ("sk_trim.svg", "Przytnij", "Sketcher_Trimming"), ("sk_arc.svg", "Łuk", "Sketcher_CreateArc"),
+                  ("sk_leave.svg", "Zakończ szkic", "Sketcher_LeaveSketch")),
+}
+# lista pod okręgiem
+LIST_MODEL = (("Szukaj komendy…", SEARCH, "S"), ("Ukryj zaznaczone", "Std_HideSelection", ""),
+              ("Izoluj zaznaczone", ISOLATE, ""), ("Dopasuj widok", "Std_ViewFitAll", ""),
+              ("Menu FreeCAD…", FREECAD_MENU, ""))
+LIST_SKETCH = (("Zbieżność", "Sketcher_ConstrainCoincidentUnified", ""), ("Poziomo / pionowo", "Sketcher_ConstrainHorVer", ""),
+               ("Styczność", "Sketcher_ConstrainTangent", ""), ("Linia konstrukcyjna", "Sketcher_ToggleConstruction", "X"),
+               ("Szukaj komendy…", SEARCH, "S"), ("Menu FreeCAD…", FREECAD_MENU, ""))
 
 _router = None
 _menu = None
 last_command = None  # ostatnia komenda uruchomiona z dodatku (dla „Powtórz”)
+_isolated = []  # obiekty ukryte przez „Izoluj”
 
 
 def params():
@@ -70,12 +105,19 @@ def _is_3d_viewport(obj):
     return False
 
 
+def _editing_sketch():
+    gdoc = Gui.ActiveDocument
+    vp = gdoc.getInEdit() if gdoc is not None else None
+    obj = getattr(vp, "Object", None) if vp is not None else None
+    return obj is not None and obj.isDerivedFrom("Sketcher::SketchObject")
+
+
 def radial_block_reason():
-    """Dlaczego okrągłe menu nie może się teraz otworzyć (None = może). W każdym workbenchu –
+    """Dlaczego okrągłe menu nie może się teraz otworzyć (None = może). Działa w każdym workbenchu –
     FreeCAD sam przełącza workbench (np. na Złożenie lub Sketcher), a wstążka wygląda tak samo."""
     if not params().GetBool("RadialMenu", True):
         return "wyłączone w ustawieniach"
-    if Gui.Control.activeDialog():
+    if Gui.Control.activeDialog() and not _editing_sketch():
         return "trwa operacja (okno zadań)"
     gdoc = Gui.ActiveDocument
     if gdoc is not None and gdoc.getInEdit() is not None:
@@ -87,22 +129,126 @@ def radial_allowed():
     return radial_block_reason() is None
 
 
+# --------------------------------------------------------------------------- #
+# kontekst: co jest pod kursorem
+# --------------------------------------------------------------------------- #
+def _kind(obj, sub):
+    last = (sub or "").rstrip(".").split(".")[-1]
+    if obj is not None and obj.isDerivedFrom("Sketcher::SketchObject"):
+        return "sketch"
+    if last.startswith("Face"):
+        return "face"
+    if last.startswith("Edge"):
+        return "edge"
+    if obj is not None and (obj.isDerivedFrom("PartDesign::Body") or obj.isDerivedFrom("App::Part")):
+        return "body"
+    return "none"
+
+
+def context_at(vp, pos):
+    """Rodzaj kontekstu dla menu; element pod kursorem zostaje zaznaczony (jak w Fusion)."""
+    view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
+    info = None
+    if view is not None:
+        try:
+            info = view.getObjectInfo((int(pos.x()), int(vp.height() - pos.y())))
+        except Exception:
+            info = None
+    if info and info.get("Object"):
+        doc = App.getDocument(info["Document"])
+        obj = doc.getObject(info["Object"])  # obiekt-liść (np. prostopadłościan)
+        element = info.get("Component") or ""  # np. Face3
+        kind = _kind(obj, element)
+        # SubName jest względem ParentObject (np. komponentu): „Body.Box001.Face3”
+        parent = info.get("ParentObject")
+        top, sub = (parent.Name, info.get("SubName", "")) if parent is not None and info.get("SubName") \
+            else (obj.Name, element)
+        already = any(s.Object == obj for s in Gui.Selection.getSelectionEx())
+        if not already:
+            Gui.Selection.clearSelection()
+            Gui.Selection.addSelection(doc.Name, top, sub)
+        return kind
+    sel = Gui.Selection.getSelectionEx()
+    if sel:
+        s = sel[0]
+        return _kind(s.Object, s.SubElementNames[0] if s.SubElementNames else "")
+    return "none"
+
+
+# --------------------------------------------------------------------------- #
+# akcje specjalne
+# --------------------------------------------------------------------------- #
+def isolate():
+    """Pokazuje tylko zaznaczone (i obiekty, które je zawierają); resztę ukrywa do „Zakończ izolację”."""
+    global _isolated
+    doc = App.ActiveDocument
+    sel = [s.Object for s in Gui.Selection.getSelectionEx()]
+    if doc is None or not sel:
+        return
+    keep = set()
+    for obj in sel:
+        keep.add(obj.Name)
+        for parent in obj.InListRecursive:
+            keep.add(parent.Name)
+        body = obj.getParentGeoFeatureGroup() if hasattr(obj, "getParentGeoFeatureGroup") else None
+        while body is not None:
+            keep.add(body.Name)
+            body = body.getParentGeoFeatureGroup()
+    hidden = []
+    for obj in doc.Objects:
+        vo = obj.ViewObject
+        if obj.Name in keep or vo is None or not vo.Visibility or obj.InList:
+            continue  # ukrywamy tylko obiekty najwyższego poziomu (komponenty, bryły luzem)
+        vo.Visibility = False
+        hidden.append(obj.Name)
+    _isolated = [(doc.Name, n) for n in hidden]
+
+
+def unisolate():
+    global _isolated
+    for doc_name, name in _isolated:
+        try:
+            App.getDocument(doc_name).getObject(name).ViewObject.Visibility = True
+        except Exception:
+            pass
+    _isolated = []
+
+
+def run_action(action):
+    import cadribbon_ui as R
+    if action == SEARCH:
+        import cadribbon_search
+        cadribbon_search.open_search()
+    elif action == EDIT:
+        Gui.runCommand("Std_Edit", 0)
+    elif action == ACTIVATE:
+        import cadribbon_commands as C
+        for s in Gui.Selection.getSelectionEx():
+            body = s.Object if s.Object.isDerivedFrom("PartDesign::Body") else None
+            if body is None and s.Object.isDerivedFrom("App::Part"):
+                body = next((o for o in s.Object.Group if o.isDerivedFrom("PartDesign::Body")), None)
+            if body is not None:
+                C._activate_body(body)
+                break
+    elif action == ISOLATE:
+        isolate()
+    elif action == UNISOLATE:
+        unisolate()
+    else:
+        R.run_command(action)
+
+
+# --------------------------------------------------------------------------- #
+# okno menu
+# --------------------------------------------------------------------------- #
 class RadialMenu(QtWidgets.QWidget):
     RX, RY = 178, 114  # przyciski ok. 112x66 px: sąsiednie się nie stykają
 
     def __init__(self):
         super().__init__(None, QtCore.Qt.Popup | QtCore.Qt.FramelessWindowHint)
         self.setObjectName("CadRibbonRadial")
-        self.resize(2 * self.RX + 150, 2 * self.RY + 120)
-        self.buttons = []
-        for icon_file, label, command in ITEMS:
-            b = QtWidgets.QToolButton(self)
-            b.setObjectName("CadRibbonRadialBtn")
-            b.setToolButtonStyle(QtCore.Qt.ToolButtonTextUnderIcon)
-            b.setIconSize(QtCore.QSize(32, 32))
-            b.setFocusPolicy(QtCore.Qt.NoFocus)
-            b.clicked.connect(lambda *_, c=command: self.choose(c))
-            self.buttons.append((b, icon_file, label, command))
+        self.buttons = []  # (przycisk, ikona, podpis, akcja) – okrąg
+        self.list_buttons = []  # (przycisk, podpis, akcja) – lista pod okręgiem
         self.center = QtWidgets.QToolButton(self)
         self.center.setObjectName("CadRibbonRadialCenter")
         self.center.setText("✕")
@@ -110,6 +256,7 @@ class RadialMenu(QtWidgets.QWidget):
         self.center.clicked.connect(self.close)
         self.viewport = None
         self.pos_in_viewport = None
+        self.context = "none"
 
     def apply_style(self):
         import cadribbon_ui as R
@@ -117,37 +264,82 @@ class RadialMenu(QtWidgets.QWidget):
         bg, fg, border = ("#2f353d", "#e5e9ee", "#4a525c") if dark else ("#ffffff", "#1d2733", "#c9d2dc")
         accent = "#5ea6f5" if dark else "#1f6fd1"
         self.setStyleSheet(
-            "#CadRibbonRadialBtn { background: %s; color: %s; border: 1px solid %s; border-radius: 9px;"
+            "#CadRibbonRadialBtn { background: %(bg)s; color: %(fg)s; border: 1px solid %(border)s; border-radius: 9px;"
             " padding: 4px 8px; font-size: 9pt; min-width: 92px; }"
-            "#CadRibbonRadialBtn:hover { border: 2px solid %s; }"
-            "#CadRibbonRadialBtn:disabled { color: gray; }"
-            "#CadRibbonRadialCenter { background: %s; color: %s; border: 1px solid %s; border-radius: 16px;"
-            " min-width: 32px; min-height: 32px; font-size: 11pt; }" % (bg, fg, border, accent, bg, fg, border))
+            "#CadRibbonRadialBtn:hover, #CadRibbonRadialItem:hover { border: 2px solid %(accent)s; }"
+            "#CadRibbonRadialBtn:disabled, #CadRibbonRadialItem:disabled { color: gray; }"
+            "#CadRibbonRadialItem { background: %(bg)s; color: %(fg)s; border: 1px solid %(border)s; border-radius: 6px;"
+            " padding: 4px 10px; font-size: 9pt; text-align: left; }"
+            "#CadRibbonRadialCenter { background: %(bg)s; color: %(fg)s; border: 1px solid %(border)s; border-radius: 16px;"
+            " min-width: 32px; min-height: 32px; font-size: 11pt; }"
+            % dict(bg=bg, fg=fg, border=border, accent=accent))
 
-    def popup_at(self, global_pos, viewport, pos_in_viewport):
+    def _clear(self):
+        for b, *_ in self.buttons + self.list_buttons:
+            b.deleteLater()
+        self.buttons, self.list_buttons = [], []
+
+    def popup_at(self, global_pos, viewport, pos_in_viewport, context="none"):
         import cadribbon_ui as R
-        self.viewport, self.pos_in_viewport = viewport, pos_in_viewport
+        self.viewport, self.pos_in_viewport, self.context = viewport, pos_in_viewport, context
         self.apply_style()
-        for b, icon_file, label, command in self.buttons:
-            if command == REPEAT:
-                b.setIcon(R.icon(icon_file))
+        self._clear()
+        ring = [("redo.svg", "Powtórz", REPEAT)] + list(RING.get(context, RING["none"]))
+        for icon_file, label, action in ring:
+            b = QtWidgets.QToolButton(self)
+            b.setObjectName("CadRibbonRadialBtn")
+            b.setToolButtonStyle(QtCore.Qt.ToolButtonTextUnderIcon)
+            b.setIconSize(QtCore.QSize(32, 32))
+            b.setFocusPolicy(QtCore.Qt.NoFocus)
+            b.setIcon(R.icon(icon_file))
+            if action == REPEAT:
                 b.setText("Powtórz\n%s" % _label(last_command) if last_command else "Powtórz")
                 b.setEnabled(last_command is not None)
             else:
-                b.setIcon(R.icon(icon_file))
                 b.setText(label)
-                b.setEnabled(command == FREECAD_MENU or R.command_state(command)[0])
+                b.setEnabled(action.startswith("@") or R.command_state(action)[0])
+            b.clicked.connect(lambda *_, a=(last_command if action == REPEAT else action): self.choose(a))
             b.adjustSize()
-        cx, cy = self.width() // 2, self.height() // 2
+            b.show()
+            self.buttons.append((b, icon_file, label, action))
+        entries = LIST_SKETCH if context == "in_sketch" else LIST_MODEL
+        for label, action, key in entries:
+            if action == ISOLATE and _isolated:
+                label, action = "Zakończ izolację", UNISOLATE
+            b = QtWidgets.QPushButton(("%s    %s" % (label, key)) if key else label, self)
+            b.setObjectName("CadRibbonRadialItem")
+            b.setFocusPolicy(QtCore.Qt.NoFocus)
+            b.setFlat(True)
+            if not action.startswith("@"):
+                b.setEnabled(R.command_state(action)[0])
+            if action == ISOLATE:
+                b.setEnabled(bool(Gui.Selection.getSelectionEx()))
+            b.clicked.connect(lambda *_, a=action: self.choose(a))
+            b.show()
+            self.list_buttons.append((b, label, action))
+
+        list_w = max([b.sizeHint().width() for b, *_ in self.list_buttons] + [190])
+        list_h = sum(b.sizeHint().height() + 2 for b, *_ in self.list_buttons)
+        ring_w, ring_h = 2 * self.RX + 150, 2 * self.RY + 120
+        self.resize(max(ring_w, list_w + 20), ring_h + list_h + 8)
+        cx, cy = self.width() // 2, ring_h // 2
         region = QtGui.QRegion()
+
+        def add_rounded(geo, r):
+            outline = QtGui.QPainterPath()
+            outline.addRoundedRect(QtCore.QRectF(geo), r, r)  # maska z zaokrąglonymi rogami
+            return region.united(QtGui.QRegion(outline.toFillPolygon().toPolygon()))
+
         for i, (b, *_rest) in enumerate(self.buttons):
             a = math.radians(-90 + i * 360 / len(self.buttons))
-            x = int(cx + self.RX * math.cos(a) - b.width() / 2)
-            y = int(cy + self.RY * math.sin(a) - b.height() / 2)
-            b.move(x, y)
-            outline = QtGui.QPainterPath()
-            outline.addRoundedRect(QtCore.QRectF(b.geometry()), 9, 9)  # maska z zaokrąglonymi rogami
-            region = region.united(QtGui.QRegion(outline.toFillPolygon().toPolygon()))
+            b.move(int(cx + self.RX * math.cos(a) - b.width() / 2), int(cy + self.RY * math.sin(a) - b.height() / 2))
+            region = add_rounded(b.geometry(), 9)
+        y = ring_h - 6
+        for b, *_rest in self.list_buttons:
+            b.resize(list_w, b.sizeHint().height())
+            b.move(cx - list_w // 2, y)
+            region = add_rounded(b.geometry(), 6)
+            y += b.height() + 2
         self.center.adjustSize()
         self.center.move(cx - self.center.width() // 2, cy - self.center.height() // 2)
         region = region.united(QtGui.QRegion(self.center.geometry(), QtGui.QRegion.Ellipse))
@@ -160,25 +352,32 @@ class RadialMenu(QtWidgets.QWidget):
         self.show()
         self.raise_()
 
-    def choose(self, command):
+    def choose(self, action):
         self.close()
-        if command == FREECAD_MENU:
+        if action == FREECAD_MENU:
             QtCore.QTimer.singleShot(0, lambda: _router and _router.freecad_menu(self.viewport, self.pos_in_viewport))
             return
-        if command == REPEAT:
-            command = last_command
-        if command:
-            import cadribbon_ui as R
-            QtCore.QTimer.singleShot(0, lambda: R.run_command(command))
+        if action:
+            QtCore.QTimer.singleShot(0, lambda: run_action(action))
+
+
+def _show_menu(vp, pos, gpos, context):
+    global _menu
+    if _menu is None:
+        _menu = RadialMenu()
+    _menu.popup_at(gpos, vp, pos, context)
 
 
 class RightClickRouter(QtCore.QObject):
-    """Wstrzymuje prawe wciśnięcie w widoku 3D: bez ruchu -> okrągłe menu, z ruchem -> nawigacja FreeCAD."""
+    """Model: wstrzymuje prawe wciśnięcie (bez ruchu -> okrągłe menu, z ruchem -> nawigacja FreeCAD).
+    Szkic: przepuszcza klik do FreeCAD, a jego menu kontekstowe zastępuje okrągłym menu szkicu."""
 
     def __init__(self):
         super().__init__()
         self.held = None  # (viewport, pozycja, pozycja globalna)
         self.passthrough = False
+        self.sketch_armed = None  # (czas, viewport, pozycja, pokazane) – prawy klik w szkicu
+        self.replay = None  # (czas, liczba pokazanych menu) – odtwarzanie kliku dla „Menu FreeCAD…”
 
     def _send(self, vp, etype, pos, buttons):
         ev = QtGui.QMouseEvent(etype, pos, vp.mapToGlobal(pos), QtCore.Qt.RightButton, buttons, QtCore.Qt.NoModifier)
@@ -189,25 +388,51 @@ class RightClickRouter(QtCore.QObject):
             self.passthrough = False
 
     def freecad_menu(self, vp, pos):
-        """Zwykłe menu kontekstowe FreeCAD: odtworzenie prawego kliku, a gdy to nie wystarczy –
-        zdarzenie menu kontekstowego (zależy od stylu nawigacji i kompilacji FreeCAD)."""
+        """Zwykłe menu kontekstowe FreeCAD: odtworzenie prawego kliku (FreeCAD otwiera menu przy puszczeniu
+        przycisku, czasem asynchronicznie – nie dokładamy drugiego sposobu, żeby nie otworzyć menu dwa razy)."""
         if vp is None:
             return
+        self.replay = (time.monotonic(), 0)
+        self.sketch_armed = None  # to menu ma zostać – nie podmieniamy go okrągłym menu szkicu
         self._send(vp, QtCore.QEvent.MouseButtonPress, pos, QtCore.Qt.RightButton)
         self._send(vp, QtCore.QEvent.MouseButtonRelease, pos, QtCore.Qt.NoButton)
-        if QtWidgets.QApplication.activePopupWidget() is None:
-            point = pos.toPoint() if hasattr(pos, "toPoint") else pos
-            ev = QtGui.QContextMenuEvent(QtGui.QContextMenuEvent.Mouse, point, vp.mapToGlobal(point))
-            self.passthrough = True
-            try:
-                QtWidgets.QApplication.sendEvent(vp, ev)
-            finally:
-                self.passthrough = False
+
+    def _substitute_sketch_menu(self, menu):
+        """Menu kontekstowe FreeCAD w szkicu (żadne narzędzie nie jest aktywne) -> okrągłe menu szkicu.
+        FreeCAD potrafi po jednym kliknięciu otworzyć dwa menu (szkicu i widoku) – zamykamy każde
+        w krótkim oknie czasu, a okrągłe menu pokazujemy raz."""
+        t, vp, pos, shown = self.sketch_armed
+        QtCore.QTimer.singleShot(0, menu.close)
+        if not shown:
+            self.sketch_armed = (t, vp, pos, True)
+            gpos = QtGui.QCursor.pos()
+            QtCore.QTimer.singleShot(0, lambda: _show_menu(vp, pos, gpos, "in_sketch"))
+
+    def _one_menu_only(self, menu):
+        """Odtworzone puszczenie przycisku trafia do FreeCAD dwa razy (drugi raz już w pętli pierwszego
+        menu), więc FreeCAD otwiera dwa identyczne menu jedno na drugim – drugie zamykamy od razu."""
+        t, shown = self.replay
+        if time.monotonic() - t > 1.5:
+            self.replay = None
+            return
+        if isinstance(menu.parentWidget(), QtWidgets.QMenu):
+            return  # podmenu
+        self.replay = (t, shown + 1)
+        if shown:
+            QtCore.QTimer.singleShot(0, menu.close)
 
     def eventFilter(self, obj, ev):
+        etype = ev.type()
+        if etype == QtCore.QEvent.Show and self.replay and isinstance(obj, QtWidgets.QMenu):
+            self._one_menu_only(obj)
         if self.passthrough:
             return False
-        etype = ev.type()
+        if etype == QtCore.QEvent.Show and isinstance(obj, QtWidgets.QMenu) and self.sketch_armed:
+            if time.monotonic() - self.sketch_armed[0] < 1.5:
+                self._substitute_sketch_menu(obj)
+            else:
+                self.sketch_armed = None
+            return False
         if etype not in (QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease, QtCore.QEvent.MouseMove,
                          QtCore.QEvent.ContextMenu):
             return False
@@ -222,7 +447,10 @@ class RightClickRouter(QtCore.QObject):
                 if reason is None:
                     self.held = (obj, ev.position(), ev.globalPosition().toPoint())
                     return True  # wstrzymane – zdecydujemy przy ruchu albo puszczeniu
-                App.Console.PrintLog("CadRibbon: okrągłe menu pominięte – %s\n" % reason)
+                if _editing_sketch() and params().GetBool("RadialMenu", True):
+                    self.sketch_armed = (time.monotonic(), obj, ev.position(), False)  # FreeCAD decyduje
+                else:
+                    App.Console.PrintLog("CadRibbon: okrągłe menu pominięte – %s\n" % reason)
             return False
         if self.held is None or self.held[0] is not obj:
             return False
@@ -234,10 +462,12 @@ class RightClickRouter(QtCore.QObject):
             return False
         if etype == QtCore.QEvent.MouseButtonRelease and ev.button() == QtCore.Qt.RightButton:
             self.held = None
-            global _menu
-            if _menu is None:
-                _menu = RadialMenu()
-            _menu.popup_at(gpos, vp, pos)
+            try:
+                context = context_at(vp, pos)
+            except Exception as exc:
+                App.Console.PrintLog("CadRibbon: kontekst menu: %s\n" % exc)
+                context = "none"
+            _show_menu(vp, pos, gpos, context)
             return True
         return False
 

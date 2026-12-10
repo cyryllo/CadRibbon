@@ -35,8 +35,11 @@ i elementy pomocnicze nie wymagają wcześniejszego tworzenia bryły.</li>
 <li><b>Szkic bez okna z listą</b>: płaszczyzny XY/XZ/YZ w widoku 3D albo klik w płaską ścianę
 dowolnego komponentu.</li>
 <li><b>Wyszukiwarka komend</b> pod klawiszem <b>S</b> i <b>skróty Fusion</b> (zakładka „Skróty”).</li>
-<li><b>Okrągłe menu pod prawym przyciskiem</b> w widoku 3D: najczęstsze komendy, „Powtórz”
-ostatnią i dostęp do zwykłego menu FreeCAD. Przeciąganie prawym przyciskiem działa jak dotąd.</li>
+<li><b>Okrągłe menu pod prawym przyciskiem</b> w widoku 3D: komendy zależne od tego, co jest pod kursorem
+(ściana, krawędź, szkic, bryła albo puste miejsce), „Powtórz” ostatnią, a pod okręgiem lista: Szukaj komendy,
+Ukryj zaznaczone, Izoluj (i Zakończ izolację), Dopasuj widok, Menu FreeCAD…. W szkicu, gdy żadne narzędzie
+nie jest aktywne: linia, prostokąt, okrąg, łuk, przytnij, wymiar, wiązania i Zakończ szkic; podczas rysowania
+prawy przycisk kończy narzędzie jak dotąd. Przeciąganie prawym przyciskiem obraca widok jak dotąd.</li>
 <li><b>Zakładki innych workbenchy</b> (CAM, Draft, FEM, TechDraw…) budowane z ich pasków narzędzi.</li>
 <li><b>Własny układ wstążki</b> bez programowania: zakładka „Układ wstążki” w tym oknie.</li>
 <li>Szybki dostęp (Start, Nowy, Otwórz, Zapisz, Cofnij, Ponów), odświeżone okno zadań,

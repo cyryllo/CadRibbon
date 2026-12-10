@@ -1,7 +1,10 @@
-# Okrągłe menu pod prawym przyciskiem: prawy klik -> menu (nie menu FreeCAD), „Powtórz”, przeciąganie
-# prawym przyciskiem bez menu, „Menu FreeCAD…”, brak menu w szkicu i po wyłączeniu opcji.
+# Okrągłe menu pod prawym przyciskiem: prawdziwy klik i przeciąganie (XTest), „Powtórz”, menu zależne od
+# kontekstu (ściana, krawędź, puste miejsce), lista pod okręgiem (Izoluj / Zakończ izolację, Menu FreeCAD…),
+# okrągłe menu szkicu zamiast menu FreeCAD, aktywne narzędzie szkicu nadal kończone prawym klikiem,
+# inny workbench, wyłączenie opcji.
 import os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E401,E702
-from harness import App, Gui, QtCore, QtWidgets, check, objects, real_click, real_drag, ribbon, run, shot, step  # noqa: E402
+from harness import (App, Gui, QtCore, QtWidgets, check, objects, real_click, real_drag, ribbon,  # noqa: E402
+                     run, screen_point, shot, step)
 from PySide6 import QtTest  # noqa: E402
 import cadribbon_radial as RM  # noqa: E402
 import cadribbon_ui as R  # noqa: E402
@@ -14,31 +17,41 @@ def vp():
     return Gui.ActiveDocument.ActiveView.graphicsView().viewport()
 
 
-def center():
+def empty_spot():
     v = vp()
-    return QtCore.QPoint(v.width() // 2, v.height() // 2 + 60)
+    return QtCore.QPoint(v.width() - 60, v.height() - 60)  # róg widoku – poza modelem
+
+
+def at(vector):
+    return screen_point(vector).toPoint()
 
 
 def right_click(pos=None):
     v = vp()
-    pos = pos or center()
+    pos = pos or empty_spot()
     QtTest.QTest.mousePress(v, Qt.RightButton, Qt.NoModifier, pos)
     QtTest.QTest.mouseRelease(v, Qt.RightButton, Qt.NoModifier, pos)
     QtWidgets.QApplication.processEvents()
 
 
-def close_popup_later(state):
-    """Menu FreeCAD blokuje (exec) do zamknięcia – zamykamy je chwilę później i notujemy, że było."""
+def close_popup_later(state, delay=400):
+    """Menu FreeCAD blokuje (exec) do zamknięcia – zamykamy je chwilę później i notujemy, co było."""
     def close():
         popup = QtWidgets.QApplication.activePopupWidget()
         state["freecad_menu"] = isinstance(popup, QtWidgets.QMenu) and popup is not RM._menu
-        if popup is not None:
+        state["radial"] = popup is RM._menu
+        if popup is not None and popup is not RM._menu:
             popup.close()
-    QtCore.QTimer.singleShot(400, close)
+    QtCore.QTimer.singleShot(delay, close)
 
 
 def radial_visible():
     return RM._menu is not None and RM._menu.isVisible()
+
+
+def close_radial():
+    if radial_visible():
+        RM._menu.close()
 
 
 def press_task(button):
@@ -51,27 +64,37 @@ def press_task(button):
     return False
 
 
-def button(command):
-    for b, _icon, _label, cmd in RM._menu.buttons:
-        if cmd == command:
+def ring_labels():
+    return [label for _b, _i, label, _a in RM._menu.buttons]
+
+
+def item(action):
+    for b, _icon, _label, a in RM._menu.buttons:
+        if a == action:
+            return b
+    for b, _label, a in RM._menu.list_buttons:
+        if a == action:
             return b
     return None
 
 
 @step(500)
-def make_box():
+def make_boxes():
     R.run_command("PartDesign_CompPrimitiveAdditive#0")
 
 
 @step(1200)
 def accept_box():
     check(press_task(QtWidgets.QDialogButtonBox.Ok), "prostopadłościan zatwierdzony")
+    Gui.ActiveDocument.ActiveView.viewIsometric()
 
 
-@step(800)
+@step(1500)
 def real_right_click():
+    Gui.ActiveDocument.ActiveView.fitAll()
+    QtWidgets.QApplication.processEvents()
     # prawdziwy klik przez serwer X: Qt dorabia zdarzenie „menu kontekstowe” (jak u użytkownika)
-    st["real"] = real_click(vp(), center(), 3)
+    st["real"] = real_click(vp(), empty_spot(), 3)
 
 
 @step(1200)
@@ -80,9 +103,8 @@ def real_right_click_result():
         popup = QtWidgets.QApplication.activePopupWidget()
         check(radial_visible() and popup is RM._menu,
               "prawdziwy prawy klik otwiera okrągłe menu, a nie menu FreeCAD (aktywne: %s)" % (popup,))
-        if popup is not None:
-            popup.close()
-        st["real_drag"] = real_drag(vp(), center(), 60, 30, 3)
+        close_radial()
+        st["real_drag"] = real_drag(vp(), empty_spot() - QtCore.QPoint(200, 150), 60, 30, 3)
 
 
 @step(1200)
@@ -92,24 +114,20 @@ def real_drag_result():
         popup = QtWidgets.QApplication.activePopupWidget()
         if popup is not None:
             popup.close()
-
-
-@step(400)
-def open_radial():
     right_click()
 
 
 @step(500)
-def radial_shown():
-    check(radial_visible(), "prawy klik otwiera okrągłe menu")
-    popup = QtWidgets.QApplication.activePopupWidget()
-    check(popup is RM._menu, "nie otworzyło się menu FreeCAD (aktywne: %s)" % (popup,))
-    repeat = button(RM.REPEAT)
-    rects = [b.geometry() for b, *_ in RM._menu.buttons]
+def empty_context():
+    check(radial_visible() and RM._menu.context == "none", "puste miejsce: menu ogólne (%s)"
+          % (RM._menu.context if RM._menu else None))
+    rects = [b.geometry() for b, *_ in RM._menu.buttons + RM._menu.list_buttons]
     overlaps = [(i, j) for i in range(len(rects)) for j in range(i + 1, len(rects)) if rects[i].intersects(rects[j])]
-    check(not overlaps, "przyciski okrągłego menu nie nachodzą na siebie: %s" % overlaps)
-    check(repeat is not None and "Prostopad" in repeat.text() and repeat.isEnabled(),
-          "„Powtórz” wskazuje ostatnią komendę: %s" % (repeat.text() if repeat else None))
+    check(not overlaps, "przyciski i lista nie nachodzą na siebie: %s" % overlaps)
+    labels = [label for _b, label, _a in RM._menu.list_buttons]
+    check("Szukaj komendy…" in labels and "Menu FreeCAD…" in labels, "lista pod okręgiem: %s" % labels)
+    repeat = RM._menu.buttons[0][0]
+    check("Prostopad" in repeat.text() and repeat.isEnabled(), "„Powtórz” wskazuje ostatnią komendę: %s" % repeat.text())
     shot("radial")
     repeat.click()
 
@@ -118,35 +136,81 @@ def radial_shown():
 def repeated():
     check(len(objects("PartDesign::AdditiveBox")) == 2, "„Powtórz” utworzył drugi prostopadłościan")
     press_task(QtWidgets.QDialogButtonBox.Ok)
+    Gui.Selection.clearSelection()
 
 
 @step(800)
-def right_drag():
-    v = vp()
-    p = center()
-    QtTest.QTest.mousePress(v, Qt.RightButton, Qt.NoModifier, p)
-    for dx in (5, 12, 25, 40):
-        QtTest.QTest.mouseMove(v, p + QtCore.QPoint(dx, dx // 2))
-    QtTest.QTest.mouseRelease(v, Qt.RightButton, Qt.NoModifier, p + QtCore.QPoint(40, 20))
-    QtWidgets.QApplication.processEvents()
-    check(not radial_visible(), "przeciąganie prawym przyciskiem nie otwiera okrągłego menu")
-    popup = QtWidgets.QApplication.activePopupWidget()
-    if popup is not None:
-        popup.close()
+def face_context():
+    right_click(at(App.Vector(3, 3, 10)))  # górna ściana prostopadłościanu 10x10x10
+
+
+@step(500)
+def face_menu():
+    check(radial_visible() and RM._menu.context == "face", "ściana pod kursorem: menu ściany (%s)" % RM._menu.context)
+    check("Szkic na ścianie" in ring_labels(), "menu ściany ma „Szkic na ścianie”: %s" % ring_labels())
+    sel = Gui.Selection.getSelectionEx("", 0)
+    check(sel and any("Face" in s for x in sel for s in x.SubElementNames), "ściana pod kursorem została zaznaczona")
+    shot("face")
+    close_radial()
+    Gui.Selection.clearSelection()
+    right_click(at(App.Vector(10, 5, 10)))  # krawędź górna od strony +X
+
+
+@step(500)
+def edge_menu():
+    check(radial_visible() and RM._menu.context == "edge", "krawędź pod kursorem: menu krawędzi (%s)" % RM._menu.context)
+    check(ring_labels()[1:3] == ["Zaokrąglenie", "Fazowanie"], "menu krawędzi: %s" % ring_labels())
+    close_radial()
+    # izolacja: zaznaczony pierwszy komponent, drugi znika
+    R.run_command("CadRibbon_NewComponent")
+    R.run_command("PartDesign_CompPrimitiveAdditive#1")
+
+
+@step(1200)
+def isolate():
+    press_task(QtWidgets.QDialogButtonBox.Ok)
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(App.ActiveDocument.getObject("Part"))
     right_click()
 
 
 @step(500)
-def freecad_menu():
-    check(radial_visible(), "okrągłe menu ponownie")
+def isolate_click():
+    b = item(RM.ISOLATE)
+    check(b is not None and b.isEnabled(), "„Izoluj zaznaczone” dostępne przy zaznaczeniu")
+    b.click()
+
+
+@step(600)
+def isolated():
+    other = App.ActiveDocument.getObject("Part001")
+    check(not other.ViewObject.Visibility, "izolacja ukryła drugi komponent")
+    check(App.ActiveDocument.getObject("Part").ViewObject.Visibility, "zaznaczony komponent widoczny")
+    Gui.Selection.clearSelection()
+    right_click()
+
+
+@step(500)
+def unisolate():
+    b = item(RM.UNISOLATE)
+    check(b is not None and "Zakończ izolację" in b.text(), "lista proponuje „Zakończ izolację”")
+    b.click()
+
+
+@step(600)
+def unisolated():
+    check(App.ActiveDocument.getObject("Part001").ViewObject.Visibility, "„Zakończ izolację” przywróciło komponent")
     st["menu"] = {}
+    right_click()
     close_popup_later(st["menu"])
-    button(RM.FREECAD_MENU).click()
+    item(RM.FREECAD_MENU).click()
 
 
 @step(1200)
 def freecad_menu_shown():
     check(st["menu"].get("freecad_menu"), "„Menu FreeCAD…” otwiera zwykłe menu FreeCAD")
+    left = [m for m in QtWidgets.QApplication.topLevelWidgets() if isinstance(m, QtWidgets.QMenu) and m.isVisible()]
+    check(not left, "po zamknięciu menu FreeCAD nie otwiera się ono drugi raz: %s" % left)
     body = Gui.ActiveDocument.ActiveView.getActiveObject("pdbody")
     sk = body.newObject("Sketcher::SketchObject", "Szkic")
     sk.AttachmentSupport = [(body.Origin.OriginFeatures[3], "")]
@@ -156,11 +220,73 @@ def freecad_menu_shown():
 
 
 @step(1500)
-def in_sketch():
-    state = {}
-    close_popup_later(state)
+def sketch_no_tool():
+    st["sk"] = {}
+    close_popup_later(st["sk"], 500)
+    right_click(empty_spot())
+
+
+@step(900)
+def sketch_radial():
+    check(not st["sk"].get("freecad_menu") and radial_visible() and RM._menu.context == "in_sketch",
+          "w szkicu (bez narzędzia) zamiast menu FreeCAD okrągłe menu szkicu (%s)"
+          % (RM._menu.context if RM._menu else None))
+    check("Linia" in ring_labels() and "Zakończ szkic" in ring_labels(), "menu szkicu: %s" % ring_labels())
+    others = [m for m in QtWidgets.QApplication.topLevelWidgets() if isinstance(m, QtWidgets.QMenu) and m.isVisible()]
+    check(not others, "żadne menu FreeCAD nie zostało otwarte za okrągłym menu: %s" % others)
+    shot("sketch")
+    close_radial()
+    # środek dołu widoku: po prawej leży nakładka panelu zadań szkicu
+    st["sk_real"] = real_click(vp(), QtCore.QPoint(vp().width() // 2, vp().height() - 90), 3)
+
+
+@step(1200)
+def sketch_real_click():
+    if st["sk_real"]:
+        others = [m for m in QtWidgets.QApplication.topLevelWidgets() if isinstance(m, QtWidgets.QMenu) and m.isVisible()]
+        check(radial_visible() and RM._menu.context == "in_sketch" and not others,
+              "prawdziwy prawy klik w szkicu: tylko okrągłe menu szkicu (inne menu: %s)" % others)
+        st["sk_menu"] = {}
+        close_popup_later(st["sk_menu"], 500)
+        item(RM.FREECAD_MENU).click()
+
+
+@step(1200)
+def sketch_freecad_menu():
+    if st["sk_real"]:
+        check(st["sk_menu"].get("freecad_menu"), "„Menu FreeCAD…” w szkicu otwiera menu FreeCAD (nie jest podmieniane)")
+    close_radial()
+    Gui.runCommand("Sketcher_CreateLine", 0)  # aktywne narzędzie: prawy klik ma je zakończyć
+    st["tool"] = {}
+
+
+@step(600)
+def sketch_with_tool():
+    close_popup_later(st["tool"], 500)
+    right_click(empty_spot())
+
+
+@step(900)
+def tool_ended():
+    check(not radial_visible(), "z aktywnym narzędziem prawy klik nie otwiera okrągłego menu")
+    check(not st["tool"].get("freecad_menu"), "prawy klik z aktywnym narzędziem tylko je kończy")
+    Gui.ActiveDocument.resetEdit()
+
+
+@step(1000)
+def sketch_context():
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(App.ActiveDocument.getObject("Szkic"))  # zaznaczony w drzewie
     right_click()
-    check(not radial_visible(), "w szkicu prawy przycisk działa jak w FreeCAD")
+    check(radial_visible() and RM._menu.context == "sketch", "zaznaczony szkic: menu szkicu (%s)" % RM._menu.context)
+    b = item(RM.EDIT)
+    check(b is not None and b.isEnabled(), "jest „Edytuj szkic”")
+    b.click()
+
+
+@step(1200)
+def sketch_edited():
+    check(RM._editing_sketch(), "„Edytuj szkic” otworzył szkic do edycji")
     Gui.ActiveDocument.resetEdit()
 
 
@@ -169,8 +295,7 @@ def other_workbench():
     Gui.activateWorkbench("AssemblyWorkbench")  # FreeCAD potrafi przełączyć workbench „po cichu”
     right_click()
     check(radial_visible(), "okrągłe menu działa też po przełączeniu na Złożenie")
-    if RM._menu is not None:
-        RM._menu.close()
+    close_radial()
     Gui.activateWorkbench("PartDesignWorkbench")
 
 

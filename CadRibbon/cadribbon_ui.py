@@ -29,7 +29,7 @@ WORKBENCH_BY_PREFIX = (
     ("Spreadsheet_", "SpreadsheetWorkbench"),
 )
 
-CADRIBBON_VERSION = "0.7.0"
+CADRIBBON_VERSION = "0.8.0"
 ICON_SIZES = (("Małe", 34), ("Średnie", 40), ("Duże", 48))
 # opcje: (klucz, opis, parametr, domyślna wartość parametru, opis odwrotny do parametru, metoda po zmianie)
 OPTIONS = (
