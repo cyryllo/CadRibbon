@@ -24,7 +24,8 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
 - [x] Skróty jak w Fusion (decyzja: Fusion wygrywa przy konfliktach) – `cadribbon_keys.py`:
       szkic L C R D T O X P, E = zakończ i wyciągnij; Part Design E H F M I; S wszędzie.
       Bez zmiany ustawień skrótów FreeCAD; wyłączane prawym klikiem.
-- [ ] Po wejściu w szkic: automatyczny widok prostopadły do szkicu (jeśli FreeCAD tego nie robi).
+- [x] Po wejściu w szkic widok jest prostopadły do szkicu – FreeCAD robi to sam, także dla szkicu
+      z nakładki płaszczyzn; pilnuje tego `test_sketch`.
 
 - [ ] Okno „O wstążce / Skróty” obok ustawień (prawy klik na wstążce i pozycja w menu Pomoc):
       - ściąga skrótów: szkic / Part Design / wszędzie, z aktualnym stanem (włączone/wyłączone),

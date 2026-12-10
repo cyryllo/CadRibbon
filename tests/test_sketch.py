@@ -69,6 +69,8 @@ def sketch_on_xy():
     check(any(n.startswith("XY_Plane") for n in names), "szkic leży na płaszczyźnie XY: %s" % names)
     vp = Gui.ActiveDocument.getInEdit()
     check(vp is not None and vp.Object == sk, "szkic otwarty do edycji")
+    view_dir = Gui.ActiveDocument.ActiveView.getViewDirection()
+    check(abs(view_dir.normalize().z) > 0.99, "widok prostopadły do szkicu na XY: %s" % view_dir)
     check(C._PlanePicker.active is None, "wybór płaszczyzny zakończony")
     sg = Gui.ActiveDocument.ActiveView.getSceneGraph()
     check(sg.findChild(state["root"]) < 0, "nakładka usunięta ze sceny")
