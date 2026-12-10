@@ -1,9 +1,11 @@
 # Changelog
 
+## 0.15.1 – 2026-12-10
+- `U` opens command search everywhere (U has no FreeCAD shortcut or key sequence).
+
 ## 0.15.0 – 2026-12-10
 - Single-key shortcuts limited to keys FreeCAD does not use: `R D O X` in a sketch, `E H F M I` in Part Design.
-  `L C T P E S` in a sketch and the `S` search key were removed; command search is on the ribbon and in the
-  radial menu.
+  `L C T P E S` in a sketch and the `S` search key were removed.
 - Warning in the task panel also when FreeCAD cannot compute an operation (not only for invalid shapes).
 - User guide (English and Polish) with screenshots, developer notes.
 

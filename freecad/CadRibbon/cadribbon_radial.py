@@ -85,12 +85,12 @@ RING = {
                   ("sk_leave.svg", tr("Zakończ szkic"), "Sketcher_LeaveSketch")),
 }
 # lista pod okręgiem
-LIST_MODEL = ((tr("Szukaj komendy…"), SEARCH, ""), (tr("Ukryj zaznaczone"), "Std_HideSelection", ""),
+LIST_MODEL = ((tr("Szukaj komendy…"), SEARCH, "U"), (tr("Ukryj zaznaczone"), "Std_HideSelection", ""),
               (tr("Izoluj zaznaczone"), ISOLATE, ""), (tr("Dopasuj widok"), "Std_ViewFitAll", ""),
               (tr("Menu FreeCAD…"), FREECAD_MENU, ""))
 LIST_SKETCH = ((tr("Zbieżność"), "Sketcher_ConstrainCoincidentUnified", ""), (tr("Poziomo / pionowo"), "Sketcher_ConstrainHorVer", ""),
                (tr("Styczność"), "Sketcher_ConstrainTangent", ""), (tr("Linia konstrukcyjna"), "Sketcher_ToggleConstruction", "X"),
-               (tr("Szukaj komendy…"), SEARCH, ""), (tr("Menu FreeCAD…"), FREECAD_MENU, ""))
+               (tr("Szukaj komendy…"), SEARCH, "U"), (tr("Menu FreeCAD…"), FREECAD_MENU, ""))
 
 _router = None
 _menu = None

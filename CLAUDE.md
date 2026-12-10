@@ -157,6 +157,7 @@ już nie działa (`pgrep` łapie też własną linię poleceń, więc nie ufaj m
 - W szkicu FreeCAD ma skróty z pojedynczych liter (C zbieżność, L wymiar poziomy, T styczność,
   P równoległość, S symetria, E równość, H, V…), a poza szkicem sekwencje (S, B / S, F / S, G; V, …; T, …).
   Dodatek przechwytuje **tylko klawisze bez kolizji** (decyzja użytkownika 2026-12-10, zmiana z „wygrywa
-  Fusion”): w szkicu R, D, O, X, w Part Design E, H, F, M, I. Wolne we wszystkich kontekstach są tylko J i U.
+  Fusion”): w szkicu R, D, O, X, w Part Design E, H, F, M, I, wszędzie U = wyszukiwarka (U i J to jedyne litery
+  bez skrótu i sekwencji w FreeCAD; użytkownik wybrał U).
 - Ustawienia dodatku: `User parameter:BaseApp/Preferences/Mod/CadRibbon`
   (`RibbonIconSize` – domyślnie 40, ikony list rozwijanych 0,7 tego rozmiaru, `FusionKeys`, `RecentCommands`, `HiddenToolbars`, `ShowLabels`, `HideToolbars`, `HideTaskWatchers`, `StyleTaskPanel`, `RadialMenu`, `ShowTimeline`).

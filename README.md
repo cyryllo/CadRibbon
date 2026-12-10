@@ -29,7 +29,7 @@ has no equivalent (new component, sketch-plane picker, image plane).
 - **Radial menu** on a right click in the 3D view (no drag): commands for whatever is under the cursor —
   face, edge, corner, plane, axis, sketch, body or empty space — plus repeat-last and a short list (search,
   hide, isolate, fit, FreeCAD menu). In sketch edit it offers sketch tools; right-drag still navigates.
-- **Command search** over all FreeCAD commands (ribbon button or radial menu).
+- **Command search** (`U`) over all FreeCAD commands (also a ribbon button and the radial menu).
 - **New sketch without a dialog**: planes appear in the 3D view, click one (or a planar face).
 - **Task panel** restyled: operation icon and short title, OK/Cancel at the bottom, and a red warning when an
   operation produces an invalid shape (with a hint, e.g. "shell before fillet").
@@ -43,6 +43,7 @@ Only keys that FreeCAD 26.3 does not already use in the same context — CadRibb
 |---|---|
 | Sketch edit | `R` rectangle, `D` dimension (same as FreeCAD), `O` offset, `X` toggle construction |
 | Part Design | `E` extrude (pad), `H` hole, `F` fillet, `M` move/rotate, `I` measure |
+| Everywhere | `U` command search |
 
 FreeCAD's own single-letter sketch shortcuts (`C` coincident, `L` horizontal distance, `T` tangent, …) and key
 sequences (`G, L` line, `S, B` selection back, …) keep working. CadRibbon does not change your FreeCAD shortcut

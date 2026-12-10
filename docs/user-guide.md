@@ -130,7 +130,7 @@ example FreeCAD cannot shell inwards a solid that already has fillets (shell bef
 confirm anyway, the message is shown above the 3D view for a few seconds and the timeline marks the feature.
 
 ## Command search
-Click **Search commands** on the ribbon (or in the radial menu) and type part of a name — English or Polish,
+Press **U** or click **Search commands** on the ribbon (or in the radial menu) and type part of a name — English or Polish,
 with or without accents. `↑ ↓` select, `Enter` runs, `Esc` closes. Recently used commands come first.
 
 ## Keyboard shortcuts
@@ -140,6 +140,7 @@ CadRibbon adds single-key shortcuts only where FreeCAD 26.3 has none in the same
 |---|---|
 | Sketch edit | `R` rectangle, `D` dimension (same as FreeCAD), `O` offset, `X` toggle construction |
 | Part Design | `E` extrude (pad), `H` hole, `F` fillet, `M` move/rotate, `I` measure |
+| Everywhere | `U` command search |
 
 FreeCAD's own shortcuts keep working (in a sketch `C` coincident, `L` horizontal distance, `G, L` line, …).
 Shortcuts are ignored while you type in a field. Turn them off in Settings → *Single-key CAD shortcuts*.

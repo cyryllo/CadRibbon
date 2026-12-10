@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # SPDX-FileCopyrightText: 2026 Cyryl Sochacki
-"""Wyszukiwarka komend (przycisk na wstążce i w okrągłym menu): wpisz nazwę, Enter uruchamia.
+"""Wyszukiwarka komend (klawisz U, przycisk na wstążce i w okrągłym menu): wpisz nazwę, Enter uruchamia.
 
 Przeszukuje komendy wstążki (polskie nazwy, własne ikony) i wszystkie zarejestrowane
 komendy FreeCAD; dopasowuje też nazwy angielskie, identyfikatory i tekst bez polskich znaków.

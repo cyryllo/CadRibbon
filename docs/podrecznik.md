@@ -129,7 +129,7 @@ np. FreeCAD nie potrafi zrobić skorupy do środka na bryle z zaokrągleniami (z
 Jeśli mimo to zatwierdzisz, komunikat pokaże się na kilka sekund nad widokiem 3D, a oś czasu oznaczy operację.
 
 ## Wyszukiwarka komend
-Kliknij **Szukaj komendy** na wstążce (albo w okrągłym menu) i wpisz fragment nazwy – po polsku lub angielsku,
+Naciśnij **U** albo kliknij **Szukaj komendy** na wstążce (albo w okrągłym menu) i wpisz fragment nazwy – po polsku lub angielsku,
 z polskimi znakami albo bez. `↑ ↓` wybór, `Enter` uruchamia, `Esc` zamyka. Ostatnio używane są na początku.
 
 ## Skróty klawiszowe
@@ -139,6 +139,7 @@ Dodatek dodaje skróty jednoklawiszowe tylko tam, gdzie FreeCAD 26.3 nie ma wła
 |---|---|
 | Edycja szkicu | `R` prostokąt, `D` wymiar (to samo co w FreeCAD), `O` odsunięcie, `X` linia konstrukcyjna |
 | Part Design | `E` wyciągnięcie, `H` otwór, `F` zaokrąglenie, `M` przesuń / obróć, `I` pomiar |
+| Wszędzie | `U` wyszukiwarka komend |
 
 Skróty FreeCAD działają jak zwykle (w szkicu `C` zbieżność, `L` wymiar poziomy, `G, L` linia…). Podczas
 wpisywania w pola skróty są pomijane. Wyłączysz je w Ustawieniach → *Skróty jak w Fusion*. Podpowiedzi przycisków

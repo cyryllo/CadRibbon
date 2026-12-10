@@ -48,15 +48,15 @@ def key(k):
 def s_not_ours():
     App.newDocument("T")
     check(key(Qt.Key_S) is None and not popup_visible(), "S nie jest przechwytywane (sekwencje FreeCAD S, B / S, F)")
-    check(set(K.SKETCH_KEYS) == set("RDOX") and set(K.MODEL_KEYS) == set("EHFMI") and not K.OTHER_KEYS,
+    check(set(K.SKETCH_KEYS) == set("RDOXU") and set(K.MODEL_KEYS) == set("EHFMIU") and set(K.OTHER_KEYS) == {"U"},
           "tylko klawisze bez kolizji z FreeCAD: szkic %s, Part Design %s" % (sorted(K.SKETCH_KEYS), sorted(K.MODEL_KEYS)))
-    check(ribbon().search_btn.isVisible(), "przycisk „Szukaj komendy” na wstążce")
-    ribbon().search_btn.click()
+    check(ribbon().search_btn.isVisible() and "U" in ribbon().search_btn.text(), "przycisk „Szukaj komendy  U” na wstążce")
+    check(key(Qt.Key_U) == K.SEARCH, "U otwiera wyszukiwarkę")
 
 
 @step(800)
 def search_results():
-    check(popup_visible(), "przycisk otwiera wyszukiwarkę")
+    check(popup_visible(), "wyszukiwarka otwarta klawiszem U")
     shot("search_empty")
     r = search("walec")
     check(r and r[0] == "Walec", "„walec” → Walec na pierwszym miejscu: %s" % r[:3])
@@ -118,6 +118,8 @@ def sketch_keys():
         check(K.in_sketch_edit() and key(k) is None, "%s w szkicu zostaje przy FreeCAD (dodatek nie przechwytuje)" % name)
         QtTest.QTest.keyClick(viewport(), Qt.Key_Escape)
     check(not popup_visible(), "S w szkicu nie otwiera wyszukiwarki")
+    check(key(Qt.Key_U) == K.SEARCH and popup_visible(), "U w szkicu otwiera wyszukiwarkę")
+    SR._popup.close()
 
 
 @step(800)

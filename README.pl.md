@@ -23,7 +23,7 @@ Wstążka dla FreeCAD 26.3: zakładki **BRYŁA · SZKIC · POWIERZCHNIA · NARZ�
 - „Nowy komponent” (CadRibbon_NewComponent): Część (App::Part) z bryłą w środku, od razu aktywna –
   odpowiednik „New Component” z Fusion.
 - Szybki dostęp na lewo od zakładek: Start, Nowy, Otwórz, Zapisz, Cofnij, Ponów.
-- Wyszukiwarka komend: „Szukaj komendy” na wstążce albo w okrągłym menu; Enter uruchamia.
+- Wyszukiwarka komend: klawisz U, „Szukaj komendy” na wstążce albo w okrągłym menu; Enter uruchamia.
 - Okrągłe menu pod prawym przyciskiem w widoku 3D (każdy workbench): komendy zależne od elementu pod
   kursorem (płaska/zakrzywiona ściana, krawędź, narożnik, płaszczyzna, oś, punkt, szkic, bryła, puste miejsce), „Powtórz” ostatnią i lista pod okręgiem
   (Szukaj komendy, Ukryj zaznaczone, Izoluj / Zakończ izolację, Dopasuj widok, Menu FreeCAD…).
@@ -31,7 +31,8 @@ Wstążka dla FreeCAD 26.3: zakładki **BRYŁA · SZKIC · POWIERZCHNIA · NARZ�
   narzędzie. Przeciąganie prawym przyciskiem działa jak dotąd; podczas operacji prawy przycisk działa jak w FreeCAD.
 - Okno „ustawienia, skróty i informacje”: przycisk „?” na wstążce, prawy klik lub menu Pomoc.
 - Skróty jak w Fusion, tylko te bez kolizji ze skrótami FreeCAD: w szkicu R prostokąt, D wymiar, O odsunięcie,
-  X linia konstrukcyjna; w Part Design E wyciągnięcie, H otwór, F zaokrąglenie, M przesuń, I pomiar.
+  X linia konstrukcyjna; w Part Design E wyciągnięcie, H otwór, F zaokrąglenie, M przesuń, I pomiar;
+  wszędzie U wyszukiwarka komend.
   Litery zajęte przez FreeCAD (w szkicu C, L, T, P, E, S; S, B / S, F wszędzie) zostają przy FreeCAD.
   Nie działają przy wpisywaniu w pola; wyłączane w ustawieniach.
 - „Utwórz szkic” (CadRibbon_NewSketch): bez okna z listą – płaszczyzny pojawiają się w widoku 3D,

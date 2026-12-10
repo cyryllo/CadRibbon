@@ -37,7 +37,7 @@ Konstrukcja, Złóż, Zbadaj, Wstaw) – pełna lista pod nazwą grupy, własne 
 i elementy pomocnicze nie wymagają wcześniejszego tworzenia bryły.</li>
 <li><b>Szkic bez okna z listą</b>: płaszczyzny XY/XZ/YZ w widoku 3D albo klik w płaską ścianę
 dowolnego komponentu.</li>
-<li><b>Wyszukiwarka komend</b> (przycisk na wstążce i w okrągłym menu) oraz <b>skróty jednoklawiszowe</b> jak w Fusion –
+<li><b>Wyszukiwarka komend</b> pod klawiszem <b>U</b> (oraz przycisk na wstążce i w okrągłym menu) oraz <b>skróty jednoklawiszowe</b> jak w Fusion –
 tylko te, które nie kolidują ze skrótami FreeCAD (zakładka „Skróty”).</li>
 <li><b>Okrągłe menu pod prawym przyciskiem</b> w widoku 3D: komendy zależne od tego, co jest pod kursorem
 (płaska lub zakrzywiona ściana, krawędź, narożnik, płaszczyzna, oś, punkt, szkic, bryła albo puste miejsce;
@@ -86,7 +86,7 @@ Inspect, Insert) – the full list opens under the group name; clear, consistent
 not need a body created first.</li>
 <li><b>Sketch without a dialog</b>: XY/XZ/YZ planes appear in the 3D view, or click a planar face of any
 component.</li>
-<li><b>Command search</b> (ribbon button and radial menu) and <b>single-key shortcuts</b> – only keys that do not
+<li><b>Command search</b> on the <b>U</b> key (also a ribbon button and the radial menu) and <b>single-key shortcuts</b> – only keys that do not
 clash with FreeCAD's own shortcuts (see the “Shortcuts” tab).</li>
 <li><b>Radial menu on the right mouse button</b> in the 3D view: commands for whatever is under the cursor
 (planar or curved face, edge, corner, plane, axis, point, sketch, body or empty space; e.g. on a corner:
@@ -123,6 +123,7 @@ def _labels():
     out = {}
     for spec in R.load_layout()["commands"].values():
         out.setdefault(spec["command"], tr(spec["label"]))
+    out[K.SEARCH] = tr("Wyszukiwarka komend")
     return out
 
 
@@ -205,6 +206,7 @@ class AboutDialog(QtWidgets.QDialog):
         sections = (
             (tr("W szkicu"), K.SKETCH_KEYS, OVERRIDDEN["sketch"]),
             (tr("Poza szkicem – Part Design"), K.MODEL_KEYS, OVERRIDDEN["model"]),
+            (tr("Pozostałe workbenche (CAM, Draft…)"), K.OTHER_KEYS, {}),
         )
         for title, keys, overridden in sections:
             label = QtWidgets.QLabel("<b>%s</b>" % title)

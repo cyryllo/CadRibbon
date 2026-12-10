@@ -14,8 +14,12 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
+SEARCH = "@search"
+
+# U = wyszukiwarka komend wszędzie: jedyna (obok J) litera bez skrótu ani sekwencji w FreeCAD 26.3
 # w trakcie edycji szkicu (pozostałe litery należą do FreeCAD: C zbieżność, L/I wymiar, T styczność, H/V…)
 SKETCH_KEYS = {
+    "U": SEARCH,
     "R": "Sketcher_CreateRectangle",
     "D": "Sketcher_Dimension",
     "O": "Sketcher_Offset",
@@ -28,9 +32,10 @@ MODEL_KEYS = {
     "F": "PartDesign_Fillet",
     "M": "Std_TransformManip",
     "I": "Std_Measure",
+    "U": SEARCH,
 }
-# pozostałe workbenche: bez skrótów dodatku
-OTHER_KEYS = {}
+# pozostałe workbenche: tylko wyszukiwarka
+OTHER_KEYS = {"U": SEARCH}
 MODEL_WORKBENCHES = {"PartDesignWorkbench", "SketcherWorkbench"}
 
 _router = None
@@ -120,6 +125,10 @@ class KeyRouter(QtCore.QObject):
 
     def run(self, action):
         self.last = action
+        if action == SEARCH:
+            from . import cadribbon_search
+            cadribbon_search.open_search()
+            return
         from . import cadribbon_ui
         cadribbon_ui.run_command(action)
 

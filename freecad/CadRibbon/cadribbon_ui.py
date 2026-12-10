@@ -33,11 +33,11 @@ WORKBENCH_BY_PREFIX = (
     ("Spreadsheet_", "SpreadsheetWorkbench"),
 )
 
-CADRIBBON_VERSION = "0.15.0"
+CADRIBBON_VERSION = "0.15.1"
 ICON_SIZES = ((tr("Małe"), 34), (tr("Średnie"), 40), (tr("Duże"), 48))
 # opcje: (klucz, opis, parametr, domyślna wartość parametru, opis odwrotny do parametru, metoda po zmianie)
 OPTIONS = (
-    ("keys", tr("Skróty jak w Fusion (E, H, F, M, I; w szkicu R, D, O, X)"), "FusionKeys", True, False, None),
+    ("keys", tr("Skróty jak w Fusion (E, H, F, M, I; w szkicu R, D, O, X; U szukaj)"), "FusionKeys", True, False, None),
     ("radial", tr("Okrągłe menu pod prawym przyciskiem w widoku 3D"), "RadialMenu", True, False, None),
     ("labels", tr("Podpisy pod ikonami"), "ShowLabels", False, False, "build_pages"),
     ("classic", tr("Pokaż klasyczne paski narzędzi"), "HideToolbars", True, True, "apply_toolbars"),
@@ -604,9 +604,9 @@ class Ribbon(QtWidgets.QFrame):
         self.search_btn = QtWidgets.QToolButton(bar)
         self.search_btn.setObjectName("CadRibbonSearchBtn")
         self.search_btn.setIcon(icon("search.svg"))
-        self.search_btn.setText(tr("Szukaj komendy"))
+        self.search_btn.setText(tr("Szukaj komendy        U"))
         self.search_btn.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
-        self.search_btn.setToolTip(tr("Wyszukiwarka komend"))
+        self.search_btn.setToolTip(tr("Wyszukiwarka komend (klawisz U)"))
         self.search_btn.setFocusPolicy(QtCore.Qt.NoFocus)
         self.search_btn.clicked.connect(self.open_search)
         top.addWidget(self.search_btn)

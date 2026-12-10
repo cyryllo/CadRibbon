@@ -2,7 +2,7 @@
 <package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
   <name>CadRibbon</name>
   <description>Ribbon interface for FreeCAD that replaces the classic toolbars: SOLID, SKETCH, SURFACE and TOOLS tabs with grouped drop-down commands and a consistent icon set, plus a history timeline, a context-sensitive radial menu, command search and a cleaner task panel.</description>
-  <version>0.15.0</version>
+  <version>0.15.1</version>
   <date>2026-12-10</date>
   <maintainer email="cyrylsochacki@gmail.com">Cyryl Sochacki</maintainer>
   <author email="cyrylsochacki@gmail.com">Cyryl Sochacki</author>
