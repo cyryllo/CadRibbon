@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 # Domyślny (jasny) wygląd FreeCAD – uruchamiany bez konfiguracji użytkownika:
 # wstążka rozpoznaje jasny motyw i używa jasnych ikon; zrzuty do przeglądu wyglądu.
 import os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E401,E702

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 # „Utwórz szkic”: nakładka płaszczyzn w 3D (przybliżanie, podświetlenie, klik myszą),
 # szkic na ścianie bryły, anulowanie klawiszem Esc.
 import os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E401,E702

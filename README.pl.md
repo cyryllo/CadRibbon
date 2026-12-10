@@ -1,11 +1,13 @@
 # CadRibbon
 
+*English version: [README.md](README.md)*
+
 Wstążka dla FreeCAD 26.3: zakładki **BRYŁA · SZKIC · POWIERZCHNIA · NARZĘDZIA**, grupy
 (UTWÓRZ, MODYFIKUJ, KONSTRUKCJA, ZŁÓŻ, ZBADAJ, WSTAW…) z rozwijanymi listami i własne ikony
 (jasny i ciemny wariant, dobierany do motywu).
 
 ## Jak działa
-- Każdy przycisk wywołuje istniejącą komendę FreeCAD (`ribbon_layout.json`).
+- Każdy przycisk wywołuje istniejącą komendę FreeCAD (`freecad/CadRibbon/ribbon_layout.json`).
   Komenda z niezaładowanego workbencha (np. złożenia) ładuje go przy pierwszym kliknięciu.
 - Bryły proste i elementy pomocnicze bez aktywnej bryły: najpierw powstaje komponent (albo
   aktywuje się jedyna bryła w dokumencie), więc przyciski nie są wyszarzone.
@@ -40,13 +42,21 @@ Wstążka dla FreeCAD 26.3: zakładki **BRYŁA · SZKIC · POWIERZCHNIA · NARZ�
   więc po jego usunięciu FreeCAD wygląda tak jak wcześniej.
 - Prawy klik na wstążce: podpisy pod ikonami, klasyczne paski, rozmiar ikon.
 
-## Instalacja (Flatpak)
-    ln -s ~/Projekty/freecad_interface/CadRibbon ~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/Mod/CadRibbon
+## Instalacja
+- Menedżer dodatków FreeCAD: Ustawienia → Własne repozytoria → adres repozytorium, gałąź `main`
+  (do czasu wpisu w oficjalnym indeksie).
+- Ręcznie (np. Flatpak, wersja deweloperska): link do całego katalogu repozytorium:
 
-Usunięcie: skasuj ten link.
+      ln -s ~/Projekty/freecad_interface ~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/Mod/CadRibbon
+
+Usunięcie: odinstaluj w Menedżerze dodatków albo skasuj ten link. Klasyczne paski wracają same.
 
 ## Zmiana układu i ikon
 - Bez kodu: okno „?” → zakładka „Układ wstążki” (dodawanie dowolnych komend FreeCAD, kolejność,
   przycisk / tylko lista, grupy, przywracanie domyślnego). Zapis w `<dane FreeCAD>/CadRibbon/`.
-- Układ: `../mockup/build_mockup.py` (generuje `ribbon_layout.json` i makietę).
-- Ikony: `../icons/build_icons.py` (styl „Bryła 3D”; generuje `icons/light`, `icons/dark` i `workbench_icons.json`).
+- Układ: `mockup/build_mockup.py` (generuje `ribbon_layout.json` i makietę).
+- Ikony: `icons/build_icons.py` (styl „Bryła 3D”; generuje `freecad/CadRibbon/icons/light`, `…/dark` i `workbench_icons.json`).
+
+## Licencja
+LGPL-2.1-or-later (jak FreeCAD) – pełny tekst w pliku `LICENSE`. Dodatek nie jest związany z Autodesk;
+z programów komercyjnych bierze tylko ogólny układ pracy, bez ich ikon i grafiki.

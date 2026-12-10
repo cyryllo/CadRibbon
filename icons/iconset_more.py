@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 """Pozostałe ikony zestawu v2 (styl „Bryła 3D”): wstążka, szkic, powierzchnie, narzędzia, CAM, złożenia.
 Kształty i role jak w iconkit.py."""
 

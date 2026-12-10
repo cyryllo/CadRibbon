@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 # Każda komenda z ribbon_layout.json i szybkiego dostępu istnieje w tej wersji FreeCAD
 # (łapie zmiany nazw komend po aktualizacji FreeCAD).
 import json, os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E401,E702

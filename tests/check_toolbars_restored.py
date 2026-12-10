@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 # Uruchamiane BEZ dodatku na konfiguracji po test_ribbon: klasyczne paski muszą wrócić
 # (dodatek nie może zostawić ich ukrytych w ustawieniach użytkownika).
 import os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E401,E702

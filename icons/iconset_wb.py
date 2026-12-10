@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 """Ikony zakładek TechDraw, Draft i FEM (styl „Bryła 3D”, te same role co reszta zestawu).
 
 TechDraw: arkusz rysunku (biały, z ramką i tabelką) + to, co na nim powstaje.
@@ -337,5 +339,10 @@ def wb_icons(I):
                      [pline(pts(3.5, 3, 3.5, 20.5, 21, 20.5), "edge.thick"),
                       pline(pts(5.5, 17, 9, 11, 12.5, 14, 16, 6.5, 20, 9), "accent")])
 
-    # skróty do wspólnych ikon (dla mapy komend zostają nazwy istniejących)
+    # ============================ LOGO DODATKU ===============================
+    I["logo"] = ("CadRibbon", "create",
+                 [path("M2 2.5 H22 V9.5 H2 Z", "file"), line(2, 6.2, 22, 6.2, "edge.thin")]
+                 + [poly([(x, 3.6), (x + 4.4, 3.6), (x + 4.4, 5.2), (x, 5.2)], "accent.fill") for x in (3.4, 9.8, 16.2)]
+                 + [poly([(x, 7.1), (x + 2.2, 7.1), (x + 2.2, 8.6), (x, 8.6)], "datum.flat") for x in (3.4, 6.6, 9.8, 13, 16.2)]
+                 + box(0, 0, 0, 7, 7, 5.5, "add", (12, 15.6)))
     return I

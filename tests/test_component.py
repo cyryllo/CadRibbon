@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 # „Nowy komponent”: Część z bryłą, aktywna; szkice trafiają do właściwego komponentu;
 # zaznaczenie nie staje się bazą nowej bryły; „Nowa bryła” dodaje bryłę do aktywnego komponentu.
 import os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E401,E702

@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 """Ikony CAM (wersja 2): ten sam rzut izometryczny co Part Design.
 Wspólny język: szary blok (półfabrykat), stalowe narzędzie (frez / wiertło / frez V),
 fioletowa ścieżka narzędzia na powierzchni bloku, czerwony materiał usunięty."""

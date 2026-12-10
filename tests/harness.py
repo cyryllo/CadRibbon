@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 """Wspólna część testów CadRibbon uruchamianych wewnątrz FreeCAD (patrz run_tests.sh).
 
 Test to skrypt z krokami (@step), które wykonują się kolejno w pętli zdarzeń Qt.

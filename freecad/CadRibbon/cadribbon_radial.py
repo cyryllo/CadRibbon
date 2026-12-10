@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 """Okrągłe menu pod prawym przyciskiem w widoku 3D (jak „marking menu” w Fusion 360).
 
 Prawy klik bez ruchu myszy otwiera wokół kursora komendy zależne od tego, co jest pod kursorem

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 """Buduje ikony dodatku (styl B „Bryła 3D”, motyw jasny i ciemny) oraz mapę ikon
 dla zakładek CAM i złożeń.
 

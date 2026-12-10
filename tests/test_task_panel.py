@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 # Okno zadań: styl jak w Fusion (nasze ikony i tytuły sekcji, OK/Anuluj na dole pod treścią),
 # wyróżniony OK, OK i Anuluj działają (bez wywrotki), szkic, wyłączenie opcji przywraca wygląd FreeCAD,
 # wyłączona ściąga komend.

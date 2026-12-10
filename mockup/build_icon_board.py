@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 """Plansza „Zestaw ikon – styl B” do makiety (canvas): wszystkie ikony z icons/iconkit.py w grupach,
 w jasnym i ciemnym motywie, plus przykładowe paski wstążki.
 

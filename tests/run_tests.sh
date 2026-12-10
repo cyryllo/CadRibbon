@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: LGPL-2.1-or-later
 # Testy CadRibbon w prawdziwym FreeCAD 26.3, na wirtualnym ekranie (Xvfb),
 # każdy z osobnym katalogiem ustawień – konfiguracja użytkownika nie jest zmieniana.
 #

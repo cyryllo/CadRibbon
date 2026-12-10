@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 """Buduje makietę (canvas) wstążki + zapisuje układ wstążki jako ribbon_layout.json.
 
 Układ (zakładki -> grupy -> komendy FreeCAD) jest jedynym źródłem prawdy:

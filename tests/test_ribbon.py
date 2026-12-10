@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 # Wstążka: instalacja, ukryte paski, automatyczna zakładka SZKIC, ciche ładowanie złożeń.
 import os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E401,E702
 from harness import App, Gui, check, objects, ribbon, run, shot, step, tab_texts, visible_native_toolbars  # noqa: E402

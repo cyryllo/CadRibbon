@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 """Zestaw ikon CadRibbon (wersja 2): każda ikona opisana raz jako kształty z rolami,
 styl (A „Kontur”, B „Bryła 3D”, C „Kafelek”) i motyw (light/dark) decydują o wyglądzie.
 

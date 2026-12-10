@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 # Edytor układu wstążki (zakładka „Układ wstążki”): dodanie dowolnej komendy FreeCAD, kolejność,
 # przycisk/tylko lista, usunięcie, nowa grupa, zmiana nazwy, zapis do pliku użytkownika, przywrócenie.
 import json, os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E401,E702

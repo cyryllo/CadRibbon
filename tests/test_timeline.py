@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 # Oś czasu: pasek na dole, historia bryły po kolei, znacznik za Tip; przeciąganie znacznika i przyciski
 # cofają / przywracają historię; operacja dodana przy cofniętym znaczniku trafia w środek; dwuklik = edycja;
 # menu (wyłącz operację); oznaczenie błędu; wyłączenie opcji; pasek nie jest chowany jak klasyczne paski.

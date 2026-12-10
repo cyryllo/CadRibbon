@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 # Okrągłe menu pod prawym przyciskiem: prawdziwy klik i przeciąganie (XTest), „Powtórz”, menu zależne od
 # kontekstu (ściana, krawędź, puste miejsce), lista pod okręgiem (Izoluj / Zakończ izolację, Menu FreeCAD…),
 # okrągłe menu szkicu zamiast menu FreeCAD, aktywne narzędzie szkicu nadal kończone prawym klikiem,

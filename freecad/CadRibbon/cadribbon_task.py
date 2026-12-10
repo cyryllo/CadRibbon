@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 """Panel zadań (parametry operacji) w stylu Fusion 360, bez wyjmowania go z doku „Zadania”.
 
 - nagłówek pierwszej sekcji: ikona i krótka nazwa operacji ze wstążki („WYCIĄGNIĘCIE”),

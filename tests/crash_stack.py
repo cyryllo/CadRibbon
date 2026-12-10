@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 """Ślad stosu ostatniej awarii FreeCAD z nazwami funkcji (bez symboli debugowania).
 
 Użycie: python3 tests/crash_stack.py [PID]

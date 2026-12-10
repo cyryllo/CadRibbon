@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 """Oś czasu (historia bryły) na dole okna, jak w Fusion 360.
 
 Operacje aktywnej bryły po kolei (szkice, operacje, elementy pomocnicze). Znacznik stoi za ostatnią

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: 2026 Cyryl Sochacki
 """Prawdziwe zdarzenia myszy przez serwer X (rozszerzenie XTest) – jak fizyczna mysz.
 Qt dorabia do nich zdarzenia, których nie ma przy symulacji w Qt (np. QContextMenuEvent).
 
