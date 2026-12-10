@@ -268,12 +268,12 @@ def _frame_isometric(view, size):
     rot = coin.SbRotation(*ISO_ROTATION)
     cam.orientation.setValue(rot)
     d = rot.multVec(coin.SbVec3f(0, 0, -1))
-    target = size * 0.45
+    target = size * 0.4
     dist = size * 10.0
     cam.position.setValue(target - d[0] * dist, target - d[1] * dist, target - d[2] * dist)
     cam.focalDistance.setValue(dist)
     if hasattr(cam, "height"):
-        cam.height.setValue(size * 2.6)
+        cam.height.setValue(size * 3.7)  # płaszczyzny ok. połowy widoku (2.6 było za blisko)
 
 
 class _PlanePicker:
