@@ -27,12 +27,9 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
 - [x] Po wejściu w szkic widok jest prostopadły do szkicu – FreeCAD robi to sam, także dla szkicu
       z nakładki płaszczyzn; pilnuje tego `test_sketch`.
 
-- [ ] Okno „O wstążce / Skróty” obok ustawień (prawy klik na wstążce i pozycja w menu Pomoc):
-      - ściąga skrótów: szkic / Part Design / wszędzie, z aktualnym stanem (włączone/wyłączone),
-      - o dodatku: po co powstał (układ i nawyki z Fusion 360 w FreeCAD), co oferuje
-        (wstążka, komponenty, szkic z wyborem płaszczyzny w 3D, wyszukiwarka S, skróty,
-        zakładki innych workbenchy), czego nie zmienia (komendy i pliki FreeCAD, konfiguracja),
-      - jak wyłączyć poszczególne funkcje i jak odinstalować; wersja dodatku.
+- [x] Okno „CadRibbon – ustawienia, skróty i informacje” (`cadribbon_about.py`): zakładki O dodatku
+      (po co, co oferuje, czego nie zmienia, odinstalowanie, wersja), Skróty (ściąga + co zastępują)
+      i Ustawienia; otwierane przyciskiem „?”, prawym klikiem na wstążce i z menu Pomoc.
 
 ## Etap 3 – większe funkcje
 - [ ] Oś czasu (timeline) na dole okna: operacje bryły po kolei, klik = edycja,
@@ -42,7 +39,7 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
 
 ## Etap 4 – dopracowanie
 - [ ] Własne ikony dla najczęściej używanych workbenchy (CAM, TechDraw).
-- [ ] Okno ustawień wstążki (zamiast samego prawego kliku): rozmiar ikon, podpisy, opcje.
+- [x] Okno ustawień wstążki – zakładka „Ustawienia” w oknie CadRibbon.
 - [ ] Edycja układu wstążki bez kodu (dodaj/usuń komendę z grupy).
 - [ ] Pakiet dla Addon Managera (`package.xml`), wersja angielska nazw – jeśli dodatek ma być
       udostępniony innym.

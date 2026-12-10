@@ -87,7 +87,7 @@ PY
     if [ $? -eq 0 ]; then PASSED=$((PASSED + 1)); else FAILED=$((FAILED + 1)); fi
 }
 
-ALL="ribbon layout_commands sketch component multi_body search_keys workbench_tabs task_panel image_plane light_theme"
+ALL="ribbon layout_commands sketch component multi_body search_keys about workbench_tabs task_panel image_plane light_theme"
 # testy na domyślnej konfiguracji FreeCAD (bez ustawień użytkownika)
 DEFAULT_CONFIG_TESTS="light_theme"
 SELECTED=${*:-$ALL}

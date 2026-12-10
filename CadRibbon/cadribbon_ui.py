@@ -29,7 +29,16 @@ WORKBENCH_BY_PREFIX = (
     ("Spreadsheet_", "SpreadsheetWorkbench"),
 )
 
+CADRIBBON_VERSION = "0.6.0"
 ICON_SIZES = (("Małe", 28), ("Średnie", 34), ("Duże", 40))
+# opcje: (klucz, opis, parametr, domyślna wartość parametru, opis odwrotny do parametru, metoda po zmianie)
+OPTIONS = (
+    ("keys", "Skróty jak w Fusion (S, L, C, R, E…)", "FusionKeys", True, False, None),
+    ("labels", "Podpisy pod ikonami", "ShowLabels", False, False, "build_pages"),
+    ("classic", "Pokaż klasyczne paski narzędzi", "HideToolbars", True, True, "apply_toolbars"),
+    ("watchers", "Podpowiedzi komend w panelu zadań", "HideTaskWatchers", True, True, "apply_task_watchers"),
+    ("task_style", "Nowy wygląd okna zadań", "StyleTaskPanel", True, False, "apply_task_style"),
+)
 DEFAULT_ICON_SIZE = 34
 QUICK_ICON_SIZE = 22
 ICON_SIZE_PARAM = "RibbonIconSize"  # nowa nazwa: stare „IconSize” (domyślnie 28) jest pomijane
@@ -53,6 +62,24 @@ GLOBAL_TOOLBARS = {"File", "Edit", "Clipboard", "Workbench", "Macro", "View", "I
                    "Structure", "Help", "Navigation"}
 
 _ribbon = None
+
+
+def option_checked(key):
+    """Czy opcja (w sensie opisu w menu) jest włączona."""
+    for k, _label, param, default, inverted, _apply in OPTIONS:
+        if k == key:
+            value = params().GetBool(param, default)
+            return (not value) if inverted else value
+    raise KeyError(key)
+
+
+def help_menu(mw):
+    """Menu Pomoc FreeCAD (nazwa obiektu jest nietłumaczona); w razie czego ostatnie menu."""
+    menus = [a.menu() for a in mw.menuBar().actions() if a.menu() is not None]
+    for m in menus:
+        if m.objectName().replace("&", "").lower() == "help":
+            return m
+    return menus[-1] if menus else None
 
 
 def remember_hidden_toolbars(names):
@@ -474,6 +501,15 @@ class Ribbon(QtWidgets.QFrame):
         self.search_btn.setFocusPolicy(QtCore.Qt.NoFocus)
         self.search_btn.clicked.connect(self.open_search)
         top.addWidget(self.search_btn)
+        self.help_btn = QtWidgets.QToolButton(bar)
+        self.help_btn.setObjectName("CadRibbonCmd")
+        self.help_btn.setIcon(icon("help.svg"))
+        self.help_btn.setIconSize(QtCore.QSize(QUICK_ICON_SIZE, QUICK_ICON_SIZE))
+        self.help_btn.setAutoRaise(True)
+        self.help_btn.setFocusPolicy(QtCore.Qt.NoFocus)
+        self.help_btn.setToolTip("Ustawienia, skróty i informacje o wstążce")
+        self.help_btn.clicked.connect(lambda *_: self.open_about())
+        top.addWidget(self.help_btn)
         self.wb_combo = QtWidgets.QComboBox(bar)
         self.wb_combo.setToolTip("Środowisko pracy FreeCAD (workbench)")
         self.wb_combo.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -667,6 +703,7 @@ class Ribbon(QtWidgets.QFrame):
         QtCore.QTimer.singleShot(0, self.apply_toolbars)
         QtCore.QTimer.singleShot(0, self.sync_workbench)
         QtCore.QTimer.singleShot(0, self.update_workbench_tab)
+        QtCore.QTimer.singleShot(0, self.add_help_action)
 
     def tab_index(self, tab_id):
         for i in range(self.tabs.count()):
@@ -798,50 +835,58 @@ class Ribbon(QtWidgets.QFrame):
             self.apply_toolbars()
 
     # ---- menu kontekstowe --------------------------------------------------- #
+    def set_option(self, key, checked):
+        """Zmiana opcji z menu lub okna ustawień: zapis i natychmiastowe zastosowanie."""
+        for k, _label, param, default, inverted, apply in OPTIONS:
+            if k == key:
+                params().SetBool(param, (not checked) if inverted else checked)
+                if apply:
+                    getattr(self, apply)()
+                return
+
+    def set_icon_size(self, size):
+        params().SetInt(ICON_SIZE_PARAM, size)
+        self.build_pages()
+
+    def open_about(self, tab=0):
+        import cadribbon_about
+        cadribbon_about.open_dialog(tab)
+
     def contextMenuEvent(self, ev):
-        p = params()
         menu = QtWidgets.QMenu(self)
-        labels = menu.addAction("Podpisy pod ikonami")
-        labels.setCheckable(True)
-        labels.setChecked(p.GetBool("ShowLabels", False))
-        classic = menu.addAction("Pokaż klasyczne paski narzędzi")
-        classic.setCheckable(True)
-        classic.setChecked(not p.GetBool("HideToolbars", True))
-        watchers = menu.addAction("Podpowiedzi komend w panelu zadań")
-        watchers.setCheckable(True)
-        watchers.setChecked(not p.GetBool("HideTaskWatchers", True))
-        watchers.setToolTip("Wraca po zmianie workbencha lub ponownym uruchomieniu")
-        fusion_keys = menu.addAction("Skróty jak w Fusion (S, L, C, R, E…)")
-        fusion_keys.setCheckable(True)
-        fusion_keys.setChecked(p.GetBool("FusionKeys", True))
-        task_style = menu.addAction("Nowy wygląd okna zadań")
-        task_style.setCheckable(True)
-        task_style.setChecked(p.GetBool("StyleTaskPanel", True))
+        actions = {}
+        for key, label, *_ in OPTIONS:
+            a = menu.addAction(label)
+            a.setCheckable(True)
+            a.setChecked(option_checked(key))
+            actions[a] = key
         sizes = menu.addMenu("Rozmiar ikon")
         size_actions = {}
         for text, size in ICON_SIZES:
             a = sizes.addAction(text)
             a.setCheckable(True)
-            a.setChecked(p.GetInt(ICON_SIZE_PARAM, DEFAULT_ICON_SIZE) == size)
+            a.setChecked(params().GetInt(ICON_SIZE_PARAM, DEFAULT_ICON_SIZE) == size)
             size_actions[a] = size
+        menu.addSeparator()
+        about = menu.addAction(icon("help.svg"), "Ustawienia, skróty i informacje…")
         chosen = menu.exec_(ev.globalPos())
-        if chosen is labels:
-            p.SetBool("ShowLabels", labels.isChecked())
-            self.build_pages()
-        elif chosen is classic:
-            p.SetBool("HideToolbars", not classic.isChecked())
-            self.apply_toolbars()
-        elif chosen is fusion_keys:
-            p.SetBool("FusionKeys", fusion_keys.isChecked())
-        elif chosen is task_style:
-            p.SetBool("StyleTaskPanel", task_style.isChecked())
-            self.apply_task_style()
-        elif chosen is watchers:
-            p.SetBool("HideTaskWatchers", not watchers.isChecked())
-            self.apply_task_watchers()
+        if chosen in actions:
+            self.set_option(actions[chosen], chosen.isChecked())
         elif chosen in size_actions:
-            p.SetInt(ICON_SIZE_PARAM, size_actions[chosen])
-            self.build_pages()
+            self.set_icon_size(size_actions[chosen])
+        elif chosen is about:
+            self.open_about()
+
+    # ---- menu Pomoc --------------------------------------------------------- #
+    def add_help_action(self):
+        """Pozycja w menu Pomoc (FreeCAD przebudowuje menu przy zmianie workbencha)."""
+        menu = help_menu(self.mw)
+        if menu is None or any(a.objectName() == "CadRibbonAbout" for a in menu.actions()):
+            return
+        menu.addSeparator()
+        act = menu.addAction(icon("help.svg"), "CadRibbon: ustawienia, skróty i informacje…")
+        act.setObjectName("CadRibbonAbout")
+        act.triggered.connect(lambda *_: self.open_about())
 
 
 # --------------------------------------------------------------------------- #
@@ -868,6 +913,7 @@ def install():
     cadribbon_keys.install(mw)
     ribbon.apply_toolbars()
     ribbon.update_workbench_tab()
+    ribbon.add_help_action()
     _ribbon = ribbon
     App.Console.PrintLog("CadRibbon: wstążka zainstalowana\n")
     return ribbon

@@ -18,6 +18,9 @@ Plan prac jest w `TODO.md`.
   - `cadribbon_ui.py`: wstążka, szybki dostęp, zakładki innych workbenchy,
     ukrywanie pasków, styl okna zadań, menu pod prawym klikiem.
   - `cadribbon_search.py`: wyszukiwarka komend (S).
+  - `cadribbon_about.py`: okno O dodatku / Skróty / Ustawienia (przycisk „?”, menu Pomoc).
+    Opcje są w `OPTIONS` w `cadribbon_ui.py`, z których korzysta też menu prawego kliku.
+    Zmieniając funkcje dodatku, zaktualizuj teksty w `ABOUT_HTML` i podbij `CADRIBBON_VERSION`.
   - `cadribbon_keys.py`: skróty Fusion. Filtr zdarzeń aplikacji przechwytuje `ShortcutOverride` i
     `KeyPress`, zanim zadziała skrót FreeCAD. Nie zmienia skrótów w konfiguracji.
   - `cadribbon_commands.py`: własne komendy: `CadRibbon_NewComponent` (Część z bryłą),

@@ -13,6 +13,7 @@ Wstążka dla FreeCAD 26.3: zakładki **BRYŁA · SZKIC · POWIERZCHNIA · NARZ�
   odpowiednik „New Component” z Fusion.
 - Szybki dostęp na lewo od zakładek: Start, Nowy, Otwórz, Zapisz, Cofnij, Ponów.
 - Wyszukiwarka komend: klawisz S albo „Szukaj komendy” na wstążce; Enter uruchamia.
+- Okno „ustawienia, skróty i informacje”: przycisk „?” na wstążce, prawy klik lub menu Pomoc.
 - Skróty jak w Fusion: w szkicu L linia, C okrąg, R prostokąt, D wymiar, T przytnij, O odsunięcie,
   X konstrukcyjna, P rzutuj, E zakończ i wyciągnij; w Part Design E wyciągnięcie, H otwór,
   F zaokrąglenie, M przesuń, I pomiar. Nie działają przy wpisywaniu w pola; wyłączane prawym klikiem.
