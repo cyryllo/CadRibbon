@@ -34,4 +34,4 @@ Usunięcie: skasuj ten link.
 
 ## Zmiana układu i ikon
 - Układ: `../mockup/build_mockup.py` (generuje `ribbon_layout.json` i makietę).
-- Ikony: `../icons/gen_icons.py` (generuje `icons/light` i `icons/dark`).
+- Ikony: `../icons/build_icons.py` (styl „Bryła 3D”; generuje `icons/light`, `icons/dark` i `workbench_icons.json`).

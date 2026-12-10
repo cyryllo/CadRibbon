@@ -19,6 +19,15 @@ def all_commands_exist():
             path = os.path.join(cadribbon_ui.HERE, "icons", variant, spec["icon"])
             if not os.path.exists(path):
                 check(False, "brak ikony %s" % path)
+    # każdy plik ikony musi się wczytać w Qt (zepsuty XML daje pusty przycisk z samym tekstem)
+    from PySide import QtGui
+    broken = []
+    for variant in ("light", "dark"):
+        folder = os.path.join(cadribbon_ui.HERE, "icons", variant)
+        for name in os.listdir(folder):
+            if QtGui.QIcon(os.path.join(folder, name)).pixmap(34, 34).isNull():
+                broken.append("%s/%s" % (variant, name))
+    check(not broken, "wszystkie ikony wczytują się w Qt; niewczytane: %s" % broken[:10])
 
 
 @step(500)

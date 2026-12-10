@@ -87,16 +87,16 @@ def make_icons():
     o = (12, 12.5)
     I["pad"] = ("Wyciągnięcie", "create",
                 [pline([P(0, 8, 0, o), P(8, 8, 0, o), P(8, 0, 0, o)], "sketch")] + box(0, 0, 0, 8, 8, 6, "add", o)
-                + [arrow(*P(4, 4, 6, o), P(4, 4, 6, o)[0], 1.2, "accent")])
-    o = (12, 10.5)
-    x0, x1, z0 = 3, 7.5, 2.2
+                + [arrow(*P(4, 4, 6, o), P(4, 4, 6, o)[0], 1.2, "accent.over", 2.8)])
+    o = (12, 10.2)
+    x0, x1, z0 = 2.0, 9.0, 1.2
     I["pocket"] = ("Wycięcie", "modify",
-                   box(0, 0, 0, 10.5, 10.5, 5, "body", o)
+                   box(0, 0, 0, 11, 11, 5, "body", o)
                    + [poly([P(x0, x0, z0, o), P(x1, x0, z0, o), P(x1, x1, z0, o), P(x0, x1, z0, o)], "cut.top"),
                       poly([P(x0, x0, z0, o), P(x0, x1, z0, o), P(x0, x1, 5, o), P(x0, x0, 5, o)], "cut.right"),
                       poly([P(x0, x0, z0, o), P(x1, x0, z0, o), P(x1, x0, 5, o), P(x0, x0, 5, o)], "cut.left"),
                       poly([P(x0, x0, 5, o), P(x1, x0, 5, o), P(x1, x1, 5, o), P(x0, x1, 5, o)], "cut.rim"),
-                      arrow(P(5.2, 5.2, 5, o)[0], 0.8, *P(5.2, 5.2, 3.6, o), "cut")])
+                      arrow(P(5.5, 5.5, 5, o)[0], 0.6, *P(5.5, 5.5, 2.4, o), "cut.arrow", 2.8)])
     I["revolve"] = ("Obrót", "create",
                     [path("M2 6.5 A5.2 2 0 0 1 12.4 6.5 V17.5 A5.2 2 0 0 1 2 17.5 Z", "add.ghost"),
                      poly([(7.2, 6.5), (12.4, 6.5), (12.4, 17.5), (7.2, 17.5)], "add.flat"),
@@ -115,7 +115,7 @@ def make_icons():
                     path("M%.2f %.2f A3.18 1.84 0 0 0 %.2f %.2f" % (P(5.5, 5.5, 3.6, o)[0] - 3.18, P(5.5, 5.5, 3.6, o)[1],
                                                                   P(5.5, 5.5, 3.6, o)[0] + 3.18, P(5.5, 5.5, 3.6, o)[1]),
                          "cut.edge"),
-                    arrow(P(5.5, 5.5, 3.6, o)[0], 0.6, P(5.5, 5.5, 3.6, o)[0], P(5.5, 5.5, 3.6, o)[1] - 2.6, "accent")])
+                    arrow(P(5.5, 5.5, 3.6, o)[0], 0.6, P(5.5, 5.5, 3.6, o)[0], P(5.5, 5.5, 3.6, o)[1] - 2.6, "accent.over")])
     I["fillet"] = ("Zaokrąglenie", "modify",
                    [path("M4 20 V11 A7 7 0 0 1 11 4 H20 V20 Z", "body.flat"),
                     path("M4 11 A7 7 0 0 1 11 4", "edge")])
@@ -204,7 +204,7 @@ def make_icons():
 
     # --- złożenia ----------------------------------------------------------------
     o = (10.5, 13)
-    I["asm_insert"] = ("Wstaw komponent", "assembly",
+    I["insert"] = ("Wstaw komponent", "assembly",
                        [path("M2.5 7 V19.5 A2 2 0 0 0 4.5 21.5 H17 A2 2 0 0 0 19 19.5 V14", "comp")]
                        + box(0, 0, 0, 6.5, 6.5, 5, "body", o)
                        + [arrow(21, 2, 14.8, 8.2, "accent", 2.6)])
@@ -224,13 +224,14 @@ def make_icons():
                          [poly([(2, 15), (22, 15), (22, 18.5), (2, 18.5)], "body.flat"),
                           poly([(8, 8.5), (16, 8.5), (16, 15), (8, 15)], "add.flat"),
                           arrow(12, 4.5, 21, 4.5, "joint", 2.2), arrow(12, 4.5, 3, 4.5, "joint", 2.2)])
-    return I
+    from iconset_more import more
+    return more(I)
 
 
 SAMPLE = ["component_new", "sketch", "pad", "pocket", "revolve", "loft", "hole", "fillet", "chamfer", "shell",
           "datum_plane", "sk_line", "sk_circle", "sk_rect", "c_coincident", "c_dimension", "measure",
           "cam_job", "cam_profile", "cam_pocket", "cam_drill", "cam_simulate", "cam_post",
-          "asm_insert", "joint_revolute", "joint_fixed", "joint_slider"]
+          "insert", "joint_revolute", "joint_fixed", "joint_slider"]
 
 # --------------------------------------------------------------------------- #
 # style
@@ -340,6 +341,53 @@ def style_attrs(style, theme, shape, category):
         return fill, stroke, width, extra
     if kind == "cut" and part == "edge":
         return "none", c["red"], 1.1, ""
+    over = "#f1f5f9" if theme == "dark" else None  # strzałki na bryłach: w ciemnym motywie jasne
+    if role == "cut.arrow":
+        return "none", over or c["red"], 2.3, ""
+    if role == "accent.over":
+        return "none", over or c["blue"], 2.1, ""
+    extra_roles = {
+        "outline": ("none", "#1e293b" if theme == "light" else "#0f172a", 0.9, 'stroke-opacity=".55"'),
+        "cut.band": ("none", c["red"], 2.6, ""),
+        "tube.outer": ("none", "#1e3a8a" if theme == "light" else "#0b1a3d", 6.4, ""),
+        "tube.inner": ("none", "#60a5fa" if theme == "light" else "#3b82f6", 4.2, ""),
+        "coil.back": ("none", c["blue"], 1.5, 'stroke-opacity=".45"'),
+        "coil.front": ("none", c["blue"], 2.3, ""),
+        "datum.dot": (c["amber"], "none", 0, ""),
+        "datum.line": ("none", c["amber"], 2.1, ""),
+        "datum.end": (PAL[theme]["bg"], c["amber"], 1.6, ""),
+        "datum.edge.thick": ("none", c["amber"], 2.0, ""),
+        "link": ("none", c["blue"], 2.2, ""),
+        "tray": ("none", c["base"], 2.0, ""),
+        "sun": (c["amber"], "none", 0, ""),
+        "lock": ("#fcd34d" if theme == "light" else "#b45309", c["amber"], 1.4, ""),
+        "lock.hole": (c["amber"] if theme == "light" else "#fde68a", "none", 0, ""),
+        "con.mark.line": ("none", c["amber"], 2.4, ""),
+        "con.dash": ("none", c["amber"], 1.1, 'stroke-dasharray="2 1.7"'),
+        "point.open": (PAL[theme]["bg"], c["base"], 1.2, ""),
+        "sketch.dot": (c["blue"], "none", 0, ""),
+        "sketch.thin": ("none", c["base"], 1.4, 'stroke-opacity=".7"'),
+        "sketch.dash": ("none", c["blue"], 1.6, 'stroke-dasharray="2.4 1.8"'),
+        "projected": ("none", c["magenta"], 2.1, ""),
+        "construction": ("none", c["blue"], 1.8, 'stroke-dasharray="3 2"'),
+        "cut.dash": ("none", c["red"], 1.8, 'stroke-dasharray="2.2 1.8"'),
+        "cut.line": ("none", c["red"], 2.0, ""),
+        "accent.fill": (c["blue"], "none", 0, ""),
+        "rec": (c["red"], "none", 0, ""),
+        "edge.thick": ("none", c["base"], 1.8, ""),
+        "arrow.bold": ("none", c["base"], 2.1, ""),
+        "lens": ("none", c["base"], 1.9, ""),
+        "lens.fill": ("#93c5fd" if theme == "light" else "#1e40af", c["base"], 1.5, ""),
+        "ok": (c["green"], PAL[theme]["bg"], 1.3, ""),
+        "ok.line": ("none", c["green"], 2.2, ""),
+        "path.back": ("none", c["magenta"], 1.4, 'stroke-opacity=".45"'),
+        "path.thick": ("none", c["magenta"], 2.6, ""),
+        "body.thick": ("none", c["base"], 2.6, ""),
+        "sphere": ("#c3cdd9" if theme == "light" else "#8e9db0", "#1e293b" if theme == "light" else "#0f172a", 0.9, ""),
+        "joint.line": ("none", c["green"], 2.2, ""),
+    }
+    if role in extra_roles:
+        return extra_roles[role]
     if role == "sheet":
         return (FACES[style][theme]["body"][0] if style == "A" else FACES[style][theme]["body"][1]), \
             c["base"], 0.9 if style == "B" else 1.1, 'stroke-opacity=".5"'
@@ -392,6 +440,11 @@ def render(name, style, theme, icons=None):
         out.append('<g transform="translate(12 12) scale(.78) translate(-12 -12)">')
     for sh in shapes:
         fill, stroke, width, extra = style_attrs(style, theme, sh, category)
+        if sh.get("nostroke"):
+            stroke, width = "none", 0
+        if sh.get("ghost"):  # półprzezroczysty – bez dublowania atrybutu (zepsuty XML nie wczyta się w Qt)
+            import re
+            extra = re.sub(r'\s*fill-opacity="[^"]*"', "", extra) + ' fill-opacity=".55"'
         common = 'fill="%s" stroke="%s" stroke-width="%s" %s' % (fill, stroke, width, extra)
         if sh.get("evenodd"):
             common += ' fill-rule="evenodd"'

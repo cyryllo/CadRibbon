@@ -38,7 +38,10 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
 - [ ] Menu kontekstowe pod prawym przyciskiem w widoku 3D z najczęstszymi komendami.
 
 ## Etap 4 – dopracowanie
-- [ ] Własne ikony dla najczęściej używanych workbenchy (CAM, TechDraw).
+- [x] Nowy zestaw ikon w stylu „Bryła 3D” (131 ikon, jasne i ciemne) z własnymi ikonami CAM i złożeń
+      na ich zakładkach (`icons/build_icons.py`, plansza w makiecie).
+- [ ] Ikony dla kolejnych workbenchy (TechDraw, Draft, FEM) – jeśli będą używane.
+- [ ] Ekrany makiety (Wstążka, Mapa komend) nadal pokazują stare ikony – odświeżyć przy okazji.
 - [x] Okno ustawień wstążki – zakładka „Ustawienia” w oknie CadRibbon.
 - [ ] Edycja układu wstążki bez kodu (dodaj/usuń komendę z grupy).
 - [ ] Pakiet dla Addon Managera (`package.xml`), wersja angielska nazw – jeśli dodatek ma być

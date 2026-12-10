@@ -24,7 +24,29 @@ def cam_tab():
     groups = r.stack.currentWidget().widget().findChildren(R.WorkbenchGroup)
     check(len(groups) >= 3, "zakładka CAM ma grupy z pasków narzędzi (%d)" % len(groups))
     check(visible_native_toolbars() == [], "paski CAM ukryte: %s" % visible_native_toolbars())
+    buttons = [b for g in groups for b in g.buttons]
+    own = [b for b in buttons if b.own_icon is not None]
+    check(len(own) == len(buttons), "CAM: nasze ikony na wszystkich przyciskach (%d z %d)" % (len(own), len(buttons)))
+    if own:
+        b = own[0]
+        key = b.icon().cacheKey()
+        act = b.defaultAction()
+        act.setEnabled(not act.isEnabled())
+        act.setEnabled(not act.isEnabled())
+        check(b.icon().cacheKey() == key, "ikona zostaje nasza po zmianie stanu akcji")
     shot("cam")
+    choose("AssemblyWorkbench")
+
+
+@step(1500)
+def assembly_tab():
+    r = ribbon()
+    groups = r.stack.currentWidget().widget().findChildren(R.WorkbenchGroup)
+    buttons = [b for g in groups for b in g.buttons]
+    own = [b for b in buttons if b.own_icon is not None]
+    check(len(buttons) >= 8 and len(own) == len(buttons),
+          "złożenia: nasze ikony (%d z %d)" % (len(own), len(buttons)))
+    shot("assembly")
     choose("PartDesignWorkbench")
 
 

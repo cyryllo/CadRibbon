@@ -27,10 +27,16 @@ Plan prac jest w `TODO.md`.
     `CadRibbon_NewSketch` (wybór płaszczyzny
     nakładką 3D) i `CadRibbon_ImagePlane`.
   - `ribbon_layout.json`: układ zakładek, grup i komend. Plik **generowany**, nie edytuj go ręcznie.
-  - `icons/light`, `icons/dark`: ikony SVG. Pliki **generowane**.
+  - `icons/light`, `icons/dark`: ikony SVG (styl B „Bryła 3D”). Pliki **generowane**.
+  - `workbench_icons.json`: mapa komenda CAM/złożeń (`komenda` albo `komenda#wariant`) → ikona. Plik **generowany**.
 - `mockup/build_mockup.py`: jedyne źródło układu wstążki (`CMDS`, `TABS`). Generuje
   `ribbon_layout.json` i makietę. Uruchamianie: `python3 mockup/build_mockup.py <katalog_makiety>`.
-- `icons/gen_icons.py`: rysuje ikony w dwóch paletach (light/dark). Uruchamianie: `python3 icons/gen_icons.py`.
+- Ikony: `icons/iconkit.py` i `icons/iconset_more.py` opisują każdą ikonę raz jako kształty z rolami
+  (rzut izometryczny; role: bryła, materiał dodany/usuwany, pomocnicze, szkic, wiązania, ścieżki CAM, złącza).
+  Wygląd nadaje styl (wybrany B „Bryła 3D”; A i C zostały jako propozycje) i motyw (light/dark).
+  `python3 icons/build_icons.py` generuje `CadRibbon/icons` i `workbench_icons.json`.
+  `python3 mockup/build_icon_board.py <katalog_makiety>` tworzy planszę zestawu do makiety.
+  Na bryłach strzałki w ciemnym motywie są jasne (`accent.over`, `cut.arrow`): kolorowe zlewały się z bryłą.
 - Makieta (canvas): https://claude.ai/artifact/RGbhJnZu7PTAkHSqi9MA8t. Jej ikony to
   wgrane wcześniej zasoby, a ich identyfikatory są w `ICON_IDS` w `build_mockup.py`.
 

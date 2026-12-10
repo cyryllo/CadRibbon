@@ -390,9 +390,52 @@ class RibbonGroup(QtWidgets.QWidget):
                 btn.setEnabled(active)
 
 
+_workbench_icons = None
+
+
+def workbench_icon(name, index):
+    """Nasza ikona dla komendy workbencha (CAM, złożenia) albo None – wtedy zostaje ikona FreeCAD."""
+    global _workbench_icons
+    if _workbench_icons is None:
+        try:
+            with open(os.path.join(HERE, "workbench_icons.json"), encoding="utf-8") as f:
+                _workbench_icons = json.load(f)
+        except Exception:
+            _workbench_icons = {}
+    file = _workbench_icons.get("%s#%d" % (name, index)) or (_workbench_icons.get(name) if index == 0 else None)
+    return icon(file) if file else None
+
+
+class ActionButton(QtWidgets.QToolButton):
+    """Przycisk z akcją FreeCAD, ale z własną ikoną (FreeCAD odświeża ikonę akcji przy zmianie stanu)."""
+
+    def __init__(self, action, own_icon, parent=None):
+        super().__init__(parent)
+        self.own_icon = own_icon
+        self.setDefaultAction(action)
+        self._apply_icon()
+
+    def _apply_icon(self):
+        if self.own_icon is not None:
+            self.setIcon(self.own_icon)
+
+    def actionEvent(self, ev):
+        super().actionEvent(ev)
+        self._apply_icon()
+
+
+def _proxy(menu, action, own_icon):
+    """Pozycja menu z własną ikoną, która uruchamia akcję FreeCAD."""
+    proxy = menu.addAction(own_icon or action.icon(), action.text().replace("&", ""))
+    proxy.setToolTip(action.toolTip())
+    proxy.triggered.connect(lambda *_: action.trigger())
+    menu.aboutToShow.connect(lambda: proxy.setEnabled(action.isEnabled()))
+    return proxy
+
+
 class WorkbenchGroup(QtWidgets.QWidget):
-    """Grupa zbudowana z paska narzędzi workbencha (np. CAM): oryginalne akcje FreeCAD,
-    więc ikony, stan aktywności i skróty działają tak jak na klasycznym pasku."""
+    """Grupa zbudowana z paska narzędzi workbencha (np. CAM): akcje FreeCAD (stan aktywności i skróty
+    jak na klasycznym pasku), ikony z naszego zestawu tam, gdzie je mamy."""
 
     MAX_BUTTONS = 6
 
@@ -409,11 +452,11 @@ class WorkbenchGroup(QtWidgets.QWidget):
             acts = [a for a in (cmd.getAction() if cmd is not None else []) or []
                     if a is not None and not a.isSeparator()]
             if acts:
-                entries.append(acts)
-        for acts in entries[:self.MAX_BUTTONS]:
-            btn = QtWidgets.QToolButton(self)
+                entries.append((name, acts))
+        self.buttons = []
+        for name, acts in entries[:self.MAX_BUTTONS]:
+            btn = ActionButton(acts[0], workbench_icon(name, 0), self)
             btn.setObjectName("CadRibbonCmd")
-            btn.setDefaultAction(acts[0])
             btn.setIconSize(QtCore.QSize(icon_size, icon_size))
             btn.setAutoRaise(True)
             btn.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -424,22 +467,23 @@ class WorkbenchGroup(QtWidgets.QWidget):
                 btn.setToolButtonStyle(QtCore.Qt.ToolButtonIconOnly)
             if len(acts) > 1:  # komenda z wariantami (np. Wiercenie / Frezowanie gwintów)
                 menu = QtWidgets.QMenu(btn)
-                for a in acts:
-                    menu.addAction(a)
+                for i, a in enumerate(acts):
+                    _proxy(menu, a, workbench_icon(name, i))
                 btn.setMenu(menu)
                 btn.setPopupMode(QtWidgets.QToolButton.MenuButtonPopup)
             row.addWidget(btn, 0, QtCore.Qt.AlignTop)
+            self.buttons.append(btn)
         box.addLayout(row)
         box.addStretch(1)
 
         self.menu = QtWidgets.QMenu(self)
-        for acts in entries:
+        for name, acts in entries:
             if len(acts) > 1:
-                sub = self.menu.addMenu(acts[0].icon(), acts[0].text().replace("&", ""))
-                for a in acts:
-                    sub.addAction(a)
+                sub = self.menu.addMenu(workbench_icon(name, 0) or acts[0].icon(), acts[0].text().replace("&", ""))
+                for i, a in enumerate(acts):
+                    _proxy(sub, a, workbench_icon(name, i))
             else:
-                self.menu.addAction(acts[0])
+                _proxy(self.menu, acts[0], workbench_icon(name, 0))
         label = QtWidgets.QToolButton(self)
         label.setObjectName("CadRibbonGroup")
         label.setText(title.upper() + "  \u25be")
