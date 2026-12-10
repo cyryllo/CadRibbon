@@ -273,7 +273,7 @@ def _frame_isometric(view, size):
     cam.position.setValue(target - d[0] * dist, target - d[1] * dist, target - d[2] * dist)
     cam.focalDistance.setValue(dist)
     if hasattr(cam, "height"):
-        cam.height.setValue(size * 3.7)  # płaszczyzny ok. połowy widoku (2.6 było za blisko)
+        cam.height.setValue(size * 7.4)  # płaszczyzny ok. ćwierć widoku (decyzja użytkownika: 2x dalej niż 3.7)
 
 
 class _PlanePicker:
