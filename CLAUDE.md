@@ -11,7 +11,8 @@ Plan prac jest w `TODO.md`.
   `test_english` (FreeCAD ustawiony na angielski) wypisze teksty bez tłumaczenia i polskie znaki w interfejsie.
   Nie tłumacz identyfikatorów (nazw właściwości FreeCAD, typów, parametrów) ani logów `PrintLog`.
 - Po każdej skończonej i przetestowanej zmianie rób commit automatycznie, bez pytania
-  (to punkty przywracania). Nie wypychaj zmian: repozytorium nie ma zdalnego.
+  (to punkty przywracania). Zdalne repozytorium: github.com/cyryllo/CadRibbon (publiczne, SSH). Wypychaj, gdy użytkownik o to poprosi
+  (pozwolił 2026-12-10); przed wypchnięciem sprawdź, czy nie wychodzą dane prywatne.
 - Nie kopiujemy ikon ani grafiki Autodesk. Z Fusion bierzemy tylko układ i logikę. W tekstach angielskich
   (interfejs, README, package.xml) nie używamy nazwy „Fusion” jako nazwy funkcji (znak towarowy).
 - Publikacja: pakiet dla Menedżera dodatków (`package.xml`, `LICENSE` LGPL-2.1-or-later, `README.md` po angielsku,
