@@ -70,7 +70,7 @@ def tab_texts():
 def visible_native_toolbars():
     mw = Gui.getMainWindow()
     return [t.objectName() for t in mw.findChildren(QtWidgets.QToolBar)
-            if mw.toolBarArea(t) != QtCore.Qt.NoToolBarArea and t.isVisible() and t.objectName() != "CadRibbon"]
+            if mw.toolBarArea(t) != QtCore.Qt.NoToolBarArea and t.isVisible() and not t.objectName().startswith("CadRibbon")]
 
 
 def viewport():

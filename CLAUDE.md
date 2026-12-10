@@ -52,6 +52,13 @@ Plan prac jest w `TODO.md`.
     z `Shape.isValid() == False` (albo skorupa bez zmiany objętości) → czerwona etykieta nad OK/Anuluj
     (tło malowane w `paintEvent`, bo nakładka nie rysuje tła etykiet z QSS), po zamknięciu okna komunikat
     nad widokiem 3D. Wynik sprawdzania w pamięci wg `hashCode` kształtu.
+  - `cadribbon_timeline.py`: oś czasu na dole okna (`QToolBar` „CadRibbonTimeline” w dolnym obszarze;
+    `native_toolbars` pomija paski o nazwie zaczynającej się od „CadRibbon”). Jeden malowany widżet `Strip`
+    (bez tworzenia widżetów przy odświeżaniu), stan porównywany co `tick()` (podpis). Znacznik = `body.Tip`;
+    przesuwany ręcznie (`move_tip`: Tip + widoczność + transakcja), bo `PartDesign_MoveTip` na szkicu albo
+    w nieaktywnej bryle pokazuje okno błędu, które blokuje program. Tip może być None (początek historii).
+    Nowa operacja przy cofniętym Tip trafia za Tip, a dalsze się do niej podpinają (PartDesign).
+    Obiekty usuniętych dokumentów: sprawdzaj `alive()` przed użyciem (paintEvent przy zamykaniu).
   - `cadribbon_commands.py`: własne komendy: `CadRibbon_NewComponent` (Część z bryłą),
     `CadRibbon_NewSketch` (wybór płaszczyzny
     nakładką 3D) i `CadRibbon_ImagePlane`.
@@ -132,4 +139,4 @@ już nie działa (`pgrep` łapie też własną linię poleceń, więc nie ufaj m
 - W szkicu FreeCAD ma skróty z pojedynczych liter (C zbieżność, L wymiar poziomy, T styczność,
   P równoległość, S symetria, E równość). Przy skrótach Fusion wygrywa Fusion (decyzja użytkownika), H i V zostają.
 - Ustawienia dodatku: `User parameter:BaseApp/Preferences/Mod/CadRibbon`
-  (`RibbonIconSize` – domyślnie 40, ikony list rozwijanych 0,7 tego rozmiaru, `FusionKeys`, `RecentCommands`, `HiddenToolbars`, `ShowLabels`, `HideToolbars`, `HideTaskWatchers`, `StyleTaskPanel`).
+  (`RibbonIconSize` – domyślnie 40, ikony list rozwijanych 0,7 tego rozmiaru, `FusionKeys`, `RecentCommands`, `HiddenToolbars`, `ShowLabels`, `HideToolbars`, `HideTaskWatchers`, `StyleTaskPanel`, `RadialMenu`, `ShowTimeline`).

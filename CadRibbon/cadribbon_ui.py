@@ -29,7 +29,7 @@ WORKBENCH_BY_PREFIX = (
     ("Spreadsheet_", "SpreadsheetWorkbench"),
 )
 
-CADRIBBON_VERSION = "0.11.0"
+CADRIBBON_VERSION = "0.12.0"
 ICON_SIZES = (("Małe", 34), ("Średnie", 40), ("Duże", 48))
 # opcje: (klucz, opis, parametr, domyślna wartość parametru, opis odwrotny do parametru, metoda po zmianie)
 OPTIONS = (
@@ -39,6 +39,7 @@ OPTIONS = (
     ("classic", "Pokaż klasyczne paski narzędzi", "HideToolbars", True, True, "apply_toolbars"),
     ("watchers", "Podpowiedzi komend w panelu zadań", "HideTaskWatchers", True, True, "apply_task_watchers"),
     ("task_style", "Nowy wygląd okna zadań", "StyleTaskPanel", True, False, "apply_task_style"),
+    ("timeline", "Oś czasu (historia bryły) na dole okna", "ShowTimeline", True, False, "apply_timeline"),
 )
 DEFAULT_ICON_SIZE = 40
 QUICK_ICON_SIZE = 26
@@ -846,6 +847,8 @@ class Ribbon(QtWidgets.QFrame):
             self.mark_task_ok_buttons()
             import cadribbon_task
             cadribbon_task.update(self.task_views())
+            import cadribbon_timeline
+            cadribbon_timeline.tick()
             for btn in self.quick:
                 active, _ = command_state(btn.command)
                 if btn.isEnabled() != active:
@@ -880,7 +883,7 @@ class Ribbon(QtWidgets.QFrame):
     def native_toolbars(self):
         out = []
         for tb in self.mw.findChildren(QtWidgets.QToolBar):
-            if tb.objectName() == TOOLBAR_NAME:
+            if tb.objectName().startswith(TOOLBAR_NAME):  # wstążka i oś czasu (CadRibbonTimeline)
                 continue
             if self.mw.toolBarArea(tb) == QtCore.Qt.NoToolBarArea:
                 continue  # np. paski w pasku stanu
@@ -974,6 +977,10 @@ class Ribbon(QtWidgets.QFrame):
                     getattr(self, apply)()
                 return
 
+    def apply_timeline(self):
+        import cadribbon_timeline
+        cadribbon_timeline.apply_visibility()
+
     def set_icon_size(self, size):
         params().SetInt(ICON_SIZE_PARAM, size)
         self.setStyleSheet(stylesheet())  # rozmiar ikon w listach rozwijanych
@@ -1044,6 +1051,8 @@ def install():
     cadribbon_keys.install(mw)
     import cadribbon_radial
     cadribbon_radial.install()
+    import cadribbon_timeline
+    cadribbon_timeline.install(mw)
     ribbon.apply_toolbars()
     ribbon.update_workbench_tab()
     ribbon.add_help_action()
