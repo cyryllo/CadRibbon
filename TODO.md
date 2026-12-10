@@ -41,6 +41,7 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
       podczas operacji – na razie nie (decyzja użytkownika 2026-12-10).
 - [x] Okrągłe menu pod prawym przyciskiem w widoku 3D (`cadribbon_radial.py`, `test_radial`): 8 komend,
       „Powtórz” ostatnią, „Menu FreeCAD…”; przeciąganie bez zmian; wyłączane w ustawieniach.
+      Działa u użytkownika na FreeCAD z Flatpaka (potwierdzone 2026-12-10).
 
 ## Etap 4 – dopracowanie
 - [x] Nowy zestaw ikon w stylu „Bryła 3D” (131 ikon, jasne i ciemne) z własnymi ikonami CAM i złożeń
