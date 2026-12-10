@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # SPDX-FileCopyrightText: 2026 Cyryl Sochacki
-# Wyszukiwarka komend (S) i skróty Fusion: prawdziwe naciśnięcia klawiszy (QTest – z obsługą
-# skrótów Qt), także kolizje ze skrótami FreeCAD w szkicu (L, C, E) i pola tekstowe.
+# Wyszukiwarka komend (przycisk na wstążce) i skróty jednoklawiszowe: prawdziwe naciśnięcia klawiszy (QTest –
+# z obsługą skrótów Qt). Dodatek przechwytuje tylko klawisze, których FreeCAD nie używa: w szkicu R, D, O, X,
+# w Part Design E, H, F, M, I. S, L, C, E w szkicu zostają przy FreeCAD. Pola tekstowe i wyłączenie opcji.
 import os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E401,E702
 from harness import App, Gui, QtCore, QtWidgets, check, objects, ribbon, run, shot, step  # noqa: E402
 from PySide6 import QtTest  # noqa: E402  (nakładka PySide w FreeCAD nie ma QtTest)
@@ -36,17 +37,26 @@ def search(text):
     return results()
 
 
+def key(k):
+    K._router.last = None
+    QtTest.QTest.keyClick(viewport(), k)
+    QtWidgets.QApplication.processEvents()
+    return K._router.last
+
+
 @step(500)
-def press_s():
-    check(ribbon().search_btn.isVisible(), "przycisk „Szukaj komendy” na wstążce")
+def s_not_ours():
     App.newDocument("T")
-    QtTest.QTest.keyClick(viewport(), Qt.Key_S)
+    check(key(Qt.Key_S) is None and not popup_visible(), "S nie jest przechwytywane (sekwencje FreeCAD S, B / S, F)")
+    check(set(K.SKETCH_KEYS) == set("RDOX") and set(K.MODEL_KEYS) == set("EHFMI") and not K.OTHER_KEYS,
+          "tylko klawisze bez kolizji z FreeCAD: szkic %s, Part Design %s" % (sorted(K.SKETCH_KEYS), sorted(K.MODEL_KEYS)))
+    check(ribbon().search_btn.isVisible(), "przycisk „Szukaj komendy” na wstążce")
+    ribbon().search_btn.click()
 
 
 @step(800)
 def search_results():
-    check(popup_visible(), "S otwiera wyszukiwarkę")
-    check(K._router.last == K.SEARCH, "S obsłużone przez skróty Fusion (nie przez FreeCAD)")
+    check(popup_visible(), "przycisk otwiera wyszukiwarkę")
     shot("search_empty")
     r = search("walec")
     check(r and r[0] == "Walec", "„walec” → Walec na pierwszym miejscu: %s" % r[:3])
@@ -73,10 +83,10 @@ def walec_created():
     edit.setFocus()
     QtWidgets.QApplication.processEvents()
     K._router.last = None
-    QtTest.QTest.keyClick(edit, Qt.Key_S)
-    check(edit.text().lower() == "s" and K._router.last is None and not popup_visible(),
-          "w polu tekstowym S to zwykła litera")
-    edit.deleteLater()
+    QtTest.QTest.keyClick(edit, Qt.Key_E)
+    check(edit.text().lower() == "e" and K._router.last is None, "w polu tekstowym E to zwykła litera")
+    state["edit"] = edit
+    edit.hide()
 
 
 @step(500)
@@ -96,50 +106,49 @@ def into_sketch():
 
 @step(1500)
 def sketch_keys():
-    sk = state["sketch"]
-    check(R.command_state("Sketcher_CreateLine")[1] == "L", "podpowiedź w szkicu pokazuje skrót L")
-    constraints = len(sk.Constraints)
-    K._router.last = None
-    QtTest.QTest.keyClick(viewport(), Qt.Key_L)
-    QtWidgets.QApplication.processEvents()
-    check(K._router.last == "Sketcher_CreateLine", "L w szkicu = linia (było: wymiar poziomy)")
+    check(R.command_state("Sketcher_CreateRectangle")[1] == "R", "podpowiedź w szkicu pokazuje skrót R")
+    hint = R.command_state("Sketcher_CreateLine")[1]
+    check(hint != "L", "linia: podpowiedź ze skrótem FreeCAD, nie L (%r)" % hint)
+    keys_now = K.current_keys()
+    check(K.in_sketch_edit() and not any(k in keys_now for k in "LCTPES"),
+          "w szkicu dodatek nie ma klawiszy L, C, T, P, E, S (należą do FreeCAD): %s" % sorted(keys_now))
+    check(key(Qt.Key_R) == "Sketcher_CreateRectangle", "R w szkicu = prostokąt")
     QtTest.QTest.keyClick(viewport(), Qt.Key_Escape)
-    QtTest.QTest.keyClick(viewport(), Qt.Key_C)
-    QtWidgets.QApplication.processEvents()
-    check(K._router.last == "Sketcher_CreateCircle", "C w szkicu = okrąg (było: zbieżność)")
-    QtTest.QTest.keyClick(viewport(), Qt.Key_Escape)
-    check(len(sk.Constraints) == constraints, "żadne wiązanie FreeCAD nie zostało uruchomione")
+    for k, name in ((Qt.Key_L, "L"), (Qt.Key_C, "C")):  # prawdziwe naciśnięcie: obsługuje FreeCAD
+        check(K.in_sketch_edit() and key(k) is None, "%s w szkicu zostaje przy FreeCAD (dodatek nie przechwytuje)" % name)
+        QtTest.QTest.keyClick(viewport(), Qt.Key_Escape)
+    check(not popup_visible(), "S w szkicu nie otwiera wyszukiwarki")
 
 
 @step(800)
-def finish_and_extrude():
-    QtTest.QTest.keyClick(viewport(), Qt.Key_E)
+def leave_sketch():
+    Gui.ActiveDocument.resetEdit()
+    App.ActiveDocument.recompute()
+
+
+@step(1000)
+def model_keys():
+    check(R.command_state("PartDesign_Pad")[1] == "E", "podpowiedź poza szkicem: Wyciągnięcie = E")
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(state["sketch"])
+    check(key(Qt.Key_E) == "PartDesign_Pad", "E poza szkicem = wyciągnięcie")
 
 
 @step(1500)
 def extruded():
-    check(Gui.ActiveDocument.getInEdit() is None or not Gui.ActiveDocument.getInEdit().Object.isDerivedFrom(
-        "Sketcher::SketchObject"), "E zamknęło szkic")
     pads = objects("PartDesign::Pad")
-    check(len(pads) == 1 and pads[0].Profile[0] == state["sketch"], "E wyciągnęło szkic")
+    check(len(pads) == 1 and pads[0].Profile[0] == state["sketch"], "E wyciągnęło zaznaczony szkic")
     shot("extrude")
     Gui.Control.closeDialog()
     App.ActiveDocument.recompute()
 
 
 @step(800)
-def model_keys():
-    check(R.command_state("PartDesign_Pad")[1] == "E", "podpowiedź poza szkicem: Wyciągnięcie = E")
-    K._router.last = None
-    QtTest.QTest.keyClick(viewport(), Qt.Key_I)
-    QtWidgets.QApplication.processEvents()
-    check(K._router.last == "Std_Measure", "I = pomiar")
+def measure_and_off():
+    check(key(Qt.Key_I) == "Std_Measure", "I = pomiar")
     Gui.Control.closeDialog()
     R.params().SetBool("FusionKeys", False)
-    K._router.last = None
-    QtTest.QTest.keyClick(viewport(), Qt.Key_S)
-    QtWidgets.QApplication.processEvents()
-    check(K._router.last is None and not popup_visible(), "po wyłączeniu skrótów S nic nie przechwytuje")
+    check(key(Qt.Key_E) is None, "po wyłączeniu skrótów E nic nie przechwytuje")
     R.params().SetBool("FusionKeys", True)
 
 

@@ -42,12 +42,12 @@ def about_tab():
 def keys_tab():
     d = dialog()
     tables = d.tabs.currentWidget().widget().findChildren(QtWidgets.QTableWidget)
-    check(len(tables) == 3, "trzy tabele skrótów (szkic, Part Design, pozostałe)")
+    check(len(tables) == 2, "dwie tabele skrótów (szkic, Part Design)")
     rows = {tables[0].item(r, 0).text(): (tables[0].item(r, 1).text(), tables[0].item(r, 2).text())
             for r in range(tables[0].rowCount())}
-    check(rows.get("L", ("",))[0] == "Linia", "w szkicu L = Linia: %s" % (rows.get("L"),))
-    check("Zbie" in rows.get("C", ("", ""))[1], "C zastępuje zbieżność FreeCAD: %s" % (rows.get("C"),))
-    check(rows.get("E", ("",))[0] == "Zakończ szkic i wyciągnij", "E w szkicu opisane")
+    check(sorted(rows) == ["D", "O", "R", "X"], "w szkicu tylko R, D, O, X: %s" % sorted(rows))
+    check(rows.get("R", ("",))[0] == "Prostokąt", "w szkicu R = Prostokąt: %s" % (rows.get("R"),))
+    check("to samo" in rows.get("D", ("", ""))[1], "D – ta sama komenda co w FreeCAD: %s" % (rows.get("D"),))
     shot("keys")
     d.tabs.setCurrentIndex(2)
 

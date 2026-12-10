@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # SPDX-FileCopyrightText: 2026 Cyryl Sochacki
-"""Skróty klawiszowe jak w Fusion 360.
+"""Skróty jednoklawiszowe jak w Fusion 360 – tylko te, które nie kolidują ze skrótami FreeCAD 26.3.
 
+Kolidujące (L, C, T, P, E, S w szkicu; S poza szkicem – sekwencje FreeCAD S, B / S, F / S, G i złącze w złożeniach)
+zostały usunięte (decyzja użytkownika 2026-12-10). D w szkicu to ta sama komenda co w FreeCAD.
 Klawisz jest przechwytywany, zanim dotrze do skrótów FreeCAD (filtr zdarzeń aplikacji),
 więc ustawienia skrótów użytkownika nie są zmieniane – po wyłączeniu opcji lub usunięciu
 dodatku wszystko działa jak wcześniej. Nie działa podczas wpisywania tekstu w pola.
@@ -12,33 +14,23 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
-SEARCH = "@search"
-FINISH_AND_EXTRUDE = "@finish_extrude"
-
-# w trakcie edycji szkicu (H i V zostają z FreeCAD: poziomo / pionowo)
+# w trakcie edycji szkicu (pozostałe litery należą do FreeCAD: C zbieżność, L/I wymiar, T styczność, H/V…)
 SKETCH_KEYS = {
-    "L": "Sketcher_CreateLine",
-    "C": "Sketcher_CreateCircle",
     "R": "Sketcher_CreateRectangle",
     "D": "Sketcher_Dimension",
-    "T": "Sketcher_Trimming",
     "O": "Sketcher_Offset",
     "X": "Sketcher_ToggleConstruction",
-    "P": "Sketcher_Projection",
-    "E": FINISH_AND_EXTRUDE,
-    "S": SEARCH,
 }
-# Part Design poza szkicem
+# Part Design poza szkicem (litery FreeCAD działają tylko w szkicu albo w złożeniach)
 MODEL_KEYS = {
     "E": "PartDesign_Pad",
     "H": "PartDesign_Hole",
     "F": "PartDesign_Fillet",
     "M": "Std_TransformManip",
     "I": "Std_Measure",
-    "S": SEARCH,
 }
-# pozostałe workbenche: tylko wyszukiwarka
-OTHER_KEYS = {"S": SEARCH}
+# pozostałe workbenche: bez skrótów dodatku
+OTHER_KEYS = {}
 MODEL_WORKBENCHES = {"PartDesignWorkbench", "SketcherWorkbench"}
 
 _router = None
@@ -75,24 +67,6 @@ def key_for(command):
         if action == command:
             return key
     return ""
-
-
-def finish_and_extrude():
-    """E w szkicu (jak w Fusion): zamknij szkic i od razu wyciągnij go."""
-    gdoc = Gui.ActiveDocument
-    vp = gdoc.getInEdit() if gdoc is not None else None
-    sketch = getattr(vp, "Object", None)
-    if sketch is None:
-        return
-    gdoc.resetEdit()
-    App.ActiveDocument.recompute()
-
-    def pad():
-        Gui.Selection.clearSelection()
-        Gui.Selection.addSelection(sketch)
-        Gui.runCommand("PartDesign_Pad", 0)
-
-    QtCore.QTimer.singleShot(0, pad)  # po powrocie z edycji szkicu (zmiana workbencha)
 
 
 def _text_input_focused():
@@ -146,14 +120,8 @@ class KeyRouter(QtCore.QObject):
 
     def run(self, action):
         self.last = action
-        if action == SEARCH:
-            from . import cadribbon_search
-            cadribbon_search.open_search()
-        elif action == FINISH_AND_EXTRUDE:
-            finish_and_extrude()
-        else:
-            from . import cadribbon_ui
-            cadribbon_ui.run_command(action)
+        from . import cadribbon_ui
+        cadribbon_ui.run_command(action)
 
 
 def install(mw):

@@ -19,10 +19,10 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
       – tak jak przed instalacją dodatku (2026-12-09).
 
 ## Etap 2 – szybkie korzyści w stylu Fusion
-- [x] Wyszukiwarka komend pod klawiszem S i przyciskiem na wstążce (polskie i angielskie nazwy,
+- [x] Wyszukiwarka komend (przycisk na wstążce i w okrągłym menu) (polskie i angielskie nazwy,
       bez polskich znaków, ostatnio używane na górze) – `cadribbon_search.py`.
-- [x] Skróty jak w Fusion (decyzja: Fusion wygrywa przy konfliktach) – `cadribbon_keys.py`:
-      szkic L C R D T O X P, E = zakończ i wyciągnij; Part Design E H F M I; S wszędzie.
+- [x] Skróty jak w Fusion – `cadribbon_keys.py`; od 2026-12-10 tylko bez kolizji z FreeCAD:
+      szkic R D O X, Part Design E H F M I (L, C, T, P, E, S w szkicu i S wszędzie usunięte).
       Bez zmiany ustawień skrótów FreeCAD; wyłączane prawym klikiem.
 - [x] Po wejściu w szkic widok jest prostopadły do szkicu – FreeCAD robi to sam, także dla szkicu
       z nakładki płaszczyzn; pilnuje tego `test_sketch`.

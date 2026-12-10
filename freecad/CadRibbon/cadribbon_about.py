@@ -37,7 +37,8 @@ Konstrukcja, Złóż, Zbadaj, Wstaw) – pełna lista pod nazwą grupy, własne 
 i elementy pomocnicze nie wymagają wcześniejszego tworzenia bryły.</li>
 <li><b>Szkic bez okna z listą</b>: płaszczyzny XY/XZ/YZ w widoku 3D albo klik w płaską ścianę
 dowolnego komponentu.</li>
-<li><b>Wyszukiwarka komend</b> pod klawiszem <b>S</b> i <b>skróty Fusion</b> (zakładka „Skróty”).</li>
+<li><b>Wyszukiwarka komend</b> (przycisk na wstążce i w okrągłym menu) oraz <b>skróty jednoklawiszowe</b> jak w Fusion –
+tylko te, które nie kolidują ze skrótami FreeCAD (zakładka „Skróty”).</li>
 <li><b>Okrągłe menu pod prawym przyciskiem</b> w widoku 3D: komendy zależne od tego, co jest pod kursorem
 (płaska lub zakrzywiona ściana, krawędź, narożnik, płaszczyzna, oś, punkt, szkic, bryła albo puste miejsce;
 np. przy narożniku: zaokrąglij lub sfazuj narożnik), „Powtórz” ostatnią, a pod okręgiem lista: Szukaj komendy,
@@ -85,7 +86,8 @@ Inspect, Insert) – the full list opens under the group name; clear, consistent
 not need a body created first.</li>
 <li><b>Sketch without a dialog</b>: XY/XZ/YZ planes appear in the 3D view, or click a planar face of any
 component.</li>
-<li><b>Command search</b> on the <b>S</b> key and <b>single-key shortcuts</b> (see the “Shortcuts” tab).</li>
+<li><b>Command search</b> (ribbon button and radial menu) and <b>single-key shortcuts</b> – only keys that do not
+clash with FreeCAD's own shortcuts (see the “Shortcuts” tab).</li>
 <li><b>Radial menu on the right mouse button</b> in the 3D view: commands for whatever is under the cursor
 (planar or curved face, edge, corner, plane, axis, point, sketch, body or empty space; e.g. on a corner:
 fillet or chamfer the corner), “Repeat” the last command, and a list below the circle: Search commands,
@@ -121,24 +123,20 @@ def _labels():
     out = {}
     for spec in R.load_layout()["commands"].values():
         out.setdefault(spec["command"], tr(spec["label"]))
-    out[K.SEARCH] = tr("Wyszukiwarka komend")
-    out[K.FINISH_AND_EXTRUDE] = tr("Zakończ szkic i wyciągnij")
     return out
 
 
-# Skróty FreeCAD 26.3 z pojedynczej litery, które zastępują skróty Fusion (spisane z FreeCAD 26.3;
-# poza szkicem w Part Design pojedyncze litery są wolne).
+# Co FreeCAD 26.3 ma na tych samych klawiszach (spisane z FreeCAD 26.3). Skróty dodatku nie zastępują żadnego
+# skrótu FreeCAD – D w szkicu to ta sama komenda; poza szkicem w Part Design pojedyncze litery są wolne.
 OVERRIDDEN = {
-    "sketch": {"C": tr("Zbieżność"), "L": tr("Wymiar poziomy"), "T": tr("Styczność"), "P": tr("Równoległość"),
-               "S": tr("Symetria"), "E": tr("Równość"), "D": tr("Wymiar (to samo)")},
+    "sketch": {"D": tr("Wymiar (to samo)")},
     "model": {},
-    "other": {"S": tr("Złącze przesuwne (złożenia)")},
 }
 
 
 def _key_table(keys, overridden_map, labels):
     table = QtWidgets.QTableWidget(len(keys), 3)
-    table.setHorizontalHeaderLabels([tr("Klawisz"), tr("Komenda"), tr("Zastępuje skrót FreeCAD")])
+    table.setHorizontalHeaderLabels([tr("Klawisz"), tr("Komenda"), tr("Skrót FreeCAD na tym klawiszu")])
     table.verticalHeader().setVisible(False)
     table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
     table.setSelectionMode(QtWidgets.QAbstractItemView.NoSelection)
@@ -198,16 +196,15 @@ class AboutDialog(QtWidgets.QDialog):
         self.keys_check.toggled.connect(lambda on: self._set("keys", on))
         box.addWidget(self.keys_check)
         info = QtWidgets.QLabel(
-            tr("Skróty działają w oknie głównym, ale nie podczas wpisywania tekstu w pola (np. wymiarów). "
-            "Dwuklawiszowe skróty FreeCAD (np. G, L – linia) działają nadal; H i V w szkicu zostają "
-            "z FreeCAD (poziomo, pionowo)."))
+            tr("Tylko klawisze, których nie używa FreeCAD – jego skróty (np. w szkicu C zbieżność, L wymiar, "
+            "G, L linia) działają jak zwykle. Skróty działają w oknie głównym, ale nie podczas wpisywania "
+            "tekstu w pola (np. wymiarów)."))
         info.setWordWrap(True)
         info.setStyleSheet("color: gray;")
         box.addWidget(info)
         sections = (
-            ("W szkicu", K.SKETCH_KEYS, OVERRIDDEN["sketch"]),
+            (tr("W szkicu"), K.SKETCH_KEYS, OVERRIDDEN["sketch"]),
             (tr("Poza szkicem – Part Design"), K.MODEL_KEYS, OVERRIDDEN["model"]),
-            (tr("Pozostałe workbenche (CAM, Draft…)"), K.OTHER_KEYS, OVERRIDDEN["other"]),
         )
         for title, keys, overridden in sections:
             label = QtWidgets.QLabel("<b>%s</b>" % title)
@@ -277,7 +274,7 @@ class AboutDialog(QtWidgets.QDialog):
 # Edytor układu wstążki
 # --------------------------------------------------------------------------- #
 class CommandPicker(QtWidgets.QDialog):
-    """Wybór komendy do dodania: wyszukiwanie jak pod klawiszem S."""
+    """Wybór komendy do dodania: wyszukiwanie jak w wyszukiwarce komend."""
 
     def __init__(self, parent):
         super().__init__(parent)

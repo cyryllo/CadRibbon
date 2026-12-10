@@ -20,7 +20,7 @@ has no equivalent (new component, sketch-plane picker, image plane).
 - **Radial menu** on a right click in the 3D view (no drag): commands for whatever is under the cursor —
   face, edge, corner, plane, axis, sketch, body or empty space — plus repeat-last and a short list (search,
   hide, isolate, fit, FreeCAD menu). In sketch edit it offers sketch tools; right-drag still navigates.
-- **Command search** (`S`) over all FreeCAD commands.
+- **Command search** over all FreeCAD commands (ribbon button or radial menu).
 - **New sketch without a dialog**: planes appear in the 3D view, click one (or a planar face).
 - **Task panel** restyled: operation icon and short title, OK/Cancel at the bottom, and a red warning when an
   operation produces an invalid shape (with a hint, e.g. "shell before fillet").
@@ -28,16 +28,16 @@ has no equivalent (new component, sketch-plane picker, image plane).
   command, reorder, create groups, reset to default. The user layout is stored in FreeCAD's user data folder.
 
 ## Keyboard shortcuts (optional, on by default)
+Only keys that FreeCAD 26.3 does not already use in the same context — CadRibbon never overrides a FreeCAD shortcut.
+
 | Context | Keys |
 |---|---|
-| Sketch edit | `L` line, `C` circle, `R` rectangle, `D` dimension, `T` trim, `O` offset, `X` construction, `P` projection, `E` finish sketch and extrude |
+| Sketch edit | `R` rectangle, `D` dimension (same as FreeCAD), `O` offset, `X` toggle construction |
 | Part Design | `E` extrude (pad), `H` hole, `F` fillet, `M` move/rotate, `I` measure |
-| Everywhere | `S` command search |
 
-These keys take precedence over some of FreeCAD's single-letter sketch shortcuts (for example `C` coincident,
-`L` horizontal distance, `T` tangent); `H` and `V` keep their FreeCAD meaning. CadRibbon does **not** change your
-FreeCAD shortcut configuration — it intercepts the keys only while enabled. Turn them off in the settings
-dialog ("Single-key CAD shortcuts") to get FreeCAD's behaviour back.
+FreeCAD's own single-letter sketch shortcuts (`C` coincident, `L` horizontal distance, `T` tangent, …) and key
+sequences (`G, L` line, `S, B` selection back, …) keep working. CadRibbon does not change your FreeCAD shortcut
+configuration; turn its keys off in the settings dialog ("Single-key CAD shortcuts").
 
 ## What CadRibbon changes in FreeCAD's interface
 - It **hides the classic toolbars** of the active workbench while the ribbon is shown. It records which toolbars
