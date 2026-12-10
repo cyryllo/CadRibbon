@@ -37,6 +37,8 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
 - [~] Okno zadań jako pływające okienko: niewykonalne bezpiecznie (FreeCAD szuka okna przez dok,
       przeniesienie panelu wywala program; szczegóły w CLAUDE.md). W układzie z nakładką FreeCAD panel i tak
       leży nad modelem w prawym górnym rogu, z naszym stylem sekcji i przycisku OK.
+      Możliwa bezpieczna alternatywa: stały pływający dok „Zadania” (mechanizm FreeCAD) pokazywany tylko
+      podczas operacji – na razie nie (decyzja użytkownika 2026-12-10).
 - [x] Okrągłe menu pod prawym przyciskiem w widoku 3D (`cadribbon_radial.py`, `test_radial`): 8 komend,
       „Powtórz” ostatnią, „Menu FreeCAD…”; przeciąganie bez zmian; wyłączane w ustawieniach.
 
