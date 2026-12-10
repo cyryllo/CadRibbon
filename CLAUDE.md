@@ -17,7 +17,10 @@ Plan prac jest w `TODO.md`.
   (interfejs, README, package.xml) nie używamy nazwy „Fusion” jako nazwy funkcji (znak towarowy).
 - Publikacja: pakiet dla Menedżera dodatków (`package.xml`, `LICENSE` LGPL-2.1-or-later, `README.md` po angielsku,
   `README.pl.md`). Repozytorium publikuje użytkownik. Zmieniając funkcje: podbij `<version>` i `<date>` w
-  `package.xml` razem z `CADRIBBON_VERSION`.
+  `package.xml` razem z `CADRIBBON_VERSION` i dopisz sekcję w `CHANGELOG.md`.
+- Dokumentacja: `docs/user-guide.md` (EN), `docs/podrecznik.md` (PL), `docs/development.md` (EN), zrzuty w
+  `docs/screenshots/{pl,en}`. Zmieniając funkcje, popraw oba podręczniki; zrzuty odśwież przez
+  `tests/run_tests.sh screenshots screenshots_en` i `python3 tests/copy_screenshots.py <katalog wyników>`.
 - Przyciski wywołują istniejące komendy FreeCAD. Własne komendy (`CadRibbon_*`) piszemy
   tylko tam, gdzie FreeCAD nie ma odpowiednika albo jego zachowanie jest dalekie od Fusion.
 

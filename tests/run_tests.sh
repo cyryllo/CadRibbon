@@ -120,7 +120,7 @@ ALL="ribbon layout_commands sketch component multi_body search_keys radial about
 # testy na domyślnej konfiguracji FreeCAD (bez ustawień użytkownika)
 DEFAULT_CONFIG_TESTS="light_theme"
 # testy z FreeCAD ustawionym na angielski (dodatek wybiera wtedy angielski interfejs)
-ENGLISH_TESTS="english"
+ENGLISH_TESTS="english screenshots_en"
 SELECTED=${*:-$ALL}
 
 for t in $SELECTED; do

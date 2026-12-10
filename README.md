@@ -7,6 +7,15 @@ tabs — **SOLID · SKETCH · SURFACE · TOOLS** — with grouped commands, drop
 icon set (light and dark variants, picked to match the theme). The layout follows the workflow of modern
 parametric CAD tools: create a sketch, extrude, modify, and keep the design history in view.
 
+![CadRibbon: ribbon, model and timeline](docs/screenshots/en/ribbon.png)
+
+| Radial menu | Timeline | Task panel warning |
+|---|---|---|
+| ![Radial menu](docs/screenshots/en/radial_face.png) | ![Timeline](docs/screenshots/en/timeline.png) | ![Warning](docs/screenshots/en/shell_warning.png) |
+
+**Documentation:** [User guide](docs/user-guide.md) · [Podręcznik (PL)](docs/podrecznik.md) ·
+[Development](docs/development.md) · [Changelog](CHANGELOG.md)
+
 Every ribbon button runs an existing FreeCAD command. CadRibbon adds its own commands only where FreeCAD
 has no equivalent (new component, sketch-plane picker, image plane).
 

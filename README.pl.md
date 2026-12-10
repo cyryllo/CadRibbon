@@ -2,6 +2,15 @@
 
 *English version: [README.md](README.md)*
 
+![CadRibbon: wstążka, model i oś czasu](docs/screenshots/pl/ribbon.png)
+
+| Okrągłe menu | Oś czasu | Ostrzeżenie w oknie zadań |
+|---|---|---|
+| ![Okrągłe menu](docs/screenshots/pl/radial_face.png) | ![Oś czasu](docs/screenshots/pl/timeline.png) | ![Ostrzeżenie](docs/screenshots/pl/shell_warning.png) |
+
+**Dokumentacja:** [Podręcznik](docs/podrecznik.md) · [User guide (EN)](docs/user-guide.md) ·
+[Dla programistów (EN)](docs/development.md) · [Lista zmian (EN)](CHANGELOG.md)
+
 Wstążka dla FreeCAD 26.3: zakładki **BRYŁA · SZKIC · POWIERZCHNIA · NARZĘDZIA**, grupy
 (UTWÓRZ, MODYFIKUJ, KONSTRUKCJA, ZŁÓŻ, ZBADAJ, WSTAW…) z rozwijanymi listami i własne ikony
 (jasny i ciemny wariant, dobierany do motywu).

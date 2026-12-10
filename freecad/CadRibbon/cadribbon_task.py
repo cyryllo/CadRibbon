@@ -233,6 +233,14 @@ HINTS = {
     "PartDesign::Chamfer": tr("Fazowanie dało uszkodzony kształt. Zmniejsz rozmiar fazy: nie może być większy niż ścianka "
                            "ani sąsiednie ściany."),
 }
+FAIL_HINTS = {
+    "PartDesign::Thickness": tr("Skorupy nie da się policzyć. FreeCAD nie radzi sobie ze skorupą do środka na bryle "
+                                "z zaokrągleniami: zrób skorupę przed zaokrągleniem, zmniejsz grubość albo skieruj ją "
+                                "na zewnątrz (odznacz „Stwórz grubość do wewnątrz”)."),
+    "PartDesign::Fillet": tr("Zaokrąglenia nie da się policzyć. Zmniejsz promień albo wybierz inne krawędzie."),
+    "PartDesign::Chamfer": tr("Fazowania nie da się policzyć. Zmniejsz rozmiar fazy albo wybierz inne krawędzie."),
+}
+GENERIC_FAIL = tr("Operacji nie da się policzyć (szczegóły w widoku raportu). Zmień parametry albo kolejność operacji.")
 GENERIC_HINT = tr("Operacja dała uszkodzony kształt (ograniczenie FreeCAD). Zmień parametry albo kolejność operacji.")
 NOOP_THICKNESS = (tr("Skorupa nie zmieniła bryły: FreeCAD nie potrafił jej policzyć. Zrób skorupę przed zaokrągleniem "
                   "albo zmień parametry."))
@@ -249,6 +257,8 @@ def shape_problem(obj):
     try:
         if not obj.isDerivedFrom("PartDesign::Feature"):
             return None
+        if "Invalid" in (getattr(obj, "State", []) or []):  # FreeCAD nie przeliczył operacji (błąd w raporcie)
+            return FAIL_HINTS.get(obj.TypeId, GENERIC_FAIL)
         shape = obj.Shape
         if shape.isNull():
             return None

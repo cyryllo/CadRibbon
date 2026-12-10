@@ -232,6 +232,18 @@ def shell_banner():
     check(banners and banners[0].isVisible() and "Thickness" in banners[0].text(),
           "po zatwierdzeniu uszkodzonej skorupy komunikat nad widokiem 3D")
     shot("shell_banner")
+    pad = objects("PartDesign::Pad")[-1]
+    pad.Length = 0  # FreeCAD nie przeliczy (stan Invalid, brak kształtu)
+    App.ActiveDocument.recompute()
+    Gui.ActiveDocument.setEdit(pad.Name)
+
+
+@step(1500)
+def failed_recompute_warning():
+    check("Invalid" in objects("PartDesign::Pad")[-1].State, "wyciągnięcie o długości 0 nie przeliczone")
+    check(warning_visible() and "nie da się policzyć" in warning().text(),
+          "operacja nieprzeliczona: ostrzeżenie w oknie zadań (%s)" % (warning().text()[:50] if warning_visible() else "-"))
+    button(QtWidgets.QDialogButtonBox.Cancel).click()
 
 
 run()

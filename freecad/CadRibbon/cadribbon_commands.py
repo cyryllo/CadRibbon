@@ -447,7 +447,7 @@ class NewComponentCommand:
         number = 1 + sum(1 for o in doc.Objects if o.isDerivedFrom("App::Part"))
         doc.openTransaction(tr("Nowy komponent"))
         part = doc.addObject("App::Part", "Part")
-        part.Label = "Komponent%d" % number
+        part.Label = tr("Komponent%d") % number
         body = doc.addObject("PartDesign::Body", "Body")
         part.addObject(body)
         doc.commitTransaction()
