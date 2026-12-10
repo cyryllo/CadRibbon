@@ -33,7 +33,7 @@ WORKBENCH_BY_PREFIX = (
     ("Spreadsheet_", "SpreadsheetWorkbench"),
 )
 
-CADRIBBON_VERSION = "0.15.1"
+CADRIBBON_VERSION = "0.16.0"
 ICON_SIZES = ((tr("Małe"), 34), (tr("Średnie"), 40), (tr("Duże"), 48))
 # opcje: (klucz, opis, parametr, domyślna wartość parametru, opis odwrotny do parametru, metoda po zmianie)
 OPTIONS = (
@@ -43,7 +43,7 @@ OPTIONS = (
     ("classic", tr("Pokaż klasyczne paski narzędzi"), "HideToolbars", True, True, "apply_toolbars"),
     ("watchers", tr("Podpowiedzi komend w panelu zadań"), "HideTaskWatchers", True, True, "apply_task_watchers"),
     ("task_style", tr("Nowy wygląd okna zadań"), "StyleTaskPanel", True, False, "apply_task_style"),
-    ("timeline", tr("Oś czasu (historia bryły) na dole okna"), "ShowTimeline", True, False, "apply_timeline"),
+    ("timeline", tr("Oś czasu (historia projektu) na dole okna"), "ShowTimeline", True, False, "apply_timeline"),
 )
 DEFAULT_ICON_SIZE = 40
 QUICK_ICON_SIZE = 26

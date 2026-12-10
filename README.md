@@ -23,7 +23,7 @@ has no equivalent (new component, sketch-plane picker, image plane).
 - **Ribbon** with tabs and groups (CREATE, MODIFY, CONSTRUCT, ASSEMBLE, INSPECT, INSERT…); the full list of a
   group opens under its name. Other workbenches (CAM, Assembly, TechDraw, Draft, FEM, …) get their own tab built
   from their toolbars; CAM, Assembly, TechDraw, Draft and FEM use CadRibbon icons.
-- **Timeline** at the bottom of the window: the history of the active body. Drag the marker (or use ⏮ ◀ ▶ ⏭)
+- **Timeline** at the bottom of the window: the history of the whole project (all bodies). Drag the marker (or use ⏮ ◀ ▶ ⏭)
   to roll the model back; a new feature is inserted at the marker. Click selects, double-click edits, right-click
   offers move marker / suppress / rename / delete. Features with errors are marked red.
 - **Radial menu** on a right click in the 3D view (no drag): commands for whatever is under the cursor —

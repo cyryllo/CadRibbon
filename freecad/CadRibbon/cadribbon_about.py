@@ -50,7 +50,7 @@ CAM, złożenia, TechDraw, Draft i FEM z ikonami w stylu dodatku.</li>
 <li><b>Własny układ wstążki</b> bez programowania: zakładka „Układ wstążki” w tym oknie.</li>
 <li><b>Okno zadań w stylu Fusion</b>: ikona i krótka nazwa operacji w nagłówku (np. WYCIĄGNIĘCIE),
 nasze ikony sekcji, OK i Anuluj na dole po prawej, zaraz pod parametrami.</li>
-<li><b>Oś czasu</b> na dole okna: historia bryły po kolei. Przeciągnij znacznik (albo ⏮ ◀ ▶ ⏭), żeby cofnąć
+<li><b>Oś czasu</b> na dole okna: historia całego projektu (wszystkie bryły, każda w swoim kolorze). Przeciągnij znacznik (albo ⏮ ◀ ▶ ⏭), żeby cofnąć
 model do wcześniejszego kroku – nowa operacja trafi wtedy w to miejsce historii. Klik zaznacza, dwuklik edytuje,
 prawy klik: przesuń znacznik, wyłącz operację, zmień nazwę, usuń. Czerwona kreska = operacja z błędem.</li>
 <li><b>Ostrzeżenie o uszkodzonym kształcie</b>: gdy operacja (np. skorupa na bryle z zaokrągleniami) da zepsutą
@@ -99,7 +99,7 @@ TechDraw, Draft and FEM use the add-on's icons.</li>
 <li><b>Your own ribbon layout</b> without programming: the “Ribbon layout” tab in this window.</li>
 <li><b>Cleaner task panel</b>: operation icon and short name in the header (e.g. EXTRUDE), section icons, OK and
 Cancel at the bottom right, right below the parameters.</li>
-<li><b>Timeline</b> at the bottom of the window: the body's history in order. Drag the marker (or ⏮ ◀ ▶ ⏭) to roll
+<li><b>Timeline</b> at the bottom of the window: the history of the whole project (all bodies, each in its own colour). Drag the marker (or ⏮ ◀ ▶ ⏭) to roll
 the model back – a new feature is then inserted at that point. Click selects, double-click edits, right-click:
 move marker, suppress, rename, delete. A red bar marks a feature with an error.</li>
 <li><b>Invalid shape warning</b>: when an operation (e.g. a shell on a filleted body) produces a broken solid, a red

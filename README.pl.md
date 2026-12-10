@@ -39,7 +39,7 @@ Wstążka dla FreeCAD 26.3: zakładki **BRYŁA · SZKIC · POWIERZCHNIA · NARZ�
   klikasz płaszczyznę lub płaską ścianę (Esc anuluje). Brak bryły → zostaje założona.
 - Okno zadań w stylu Fusion (`cadribbon_task.py`): ikona i krótka nazwa operacji w nagłówku, nasze ikony
   sekcji, tytuły wielkimi literami, OK i Anuluj na dole po prawej pod parametrami (opcja „Nowy wygląd okna zadań”).
-- Oś czasu na dole okna (`cadribbon_timeline.py`): historia aktywnej bryły, znacznik = koniec historii (Tip);
+- Oś czasu na dole okna (`cadribbon_timeline.py`): historia całego projektu (wszystkie bryły), znacznik = koniec historii brył (Tip);
   przeciąganie znacznika i ⏮ ◀ ▶ ⏭ cofają model, nowa operacja trafia w miejsce znacznika; klik zaznacza,
   dwuklik edytuje, prawy klik: przesuń znacznik, wyłącz/włącz, zmień nazwę, usuń; błędy na czerwono.
 - Ostrzeżenie o uszkodzonym kształcie: czerwony komunikat nad OK (i po zatwierdzeniu nad widokiem 3D), gdy

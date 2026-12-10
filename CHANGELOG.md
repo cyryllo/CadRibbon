@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.0 – 2026-12-10
+- Timeline covers the whole project: all bodies on one axis (each body keeps its order; a feature inserted
+  while rolled back appears at its place), coloured bar per body, one marker sets the end of every body's history.
+
 ## 0.15.1 – 2026-12-10
 - `U` opens command search everywhere (U has no FreeCAD shortcut or key sequence).
 

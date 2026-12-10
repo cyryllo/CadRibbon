@@ -6,7 +6,7 @@
 | `freecad/CadRibbon/` | The add-on: namespace package `freecad.CadRibbon`, loaded by FreeCAD through `init_gui.py` |
 | `freecad/CadRibbon/cadribbon_ui.py` | Ribbon, quick access, workbench tabs, toolbar hiding/restoring, options |
 | `…/cadribbon_radial.py` | Radial menu (right click), context detection, sketch radial menu |
-| `…/cadribbon_timeline.py` | Timeline (body history, marker = `Body.Tip`) |
+| `…/cadribbon_timeline.py` | Timeline (all bodies merged, marker sets every `Body.Tip`) |
 | `…/cadribbon_task.py` | Task panel restyling and invalid-shape warnings |
 | `…/cadribbon_keys.py` | Single-key shortcuts (only keys FreeCAD does not use) |
 | `…/cadribbon_search.py` | Command search |

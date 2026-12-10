@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # SPDX-FileCopyrightText: 2026 Cyryl Sochacki
-"""Oś czasu (historia bryły) na dole okna, jak w Fusion 360.
+"""Oś czasu (historia projektu) na dole okna, jak w Fusion 360.
 
-Operacje aktywnej bryły po kolei (szkice, operacje, elementy pomocnicze). Znacznik stoi za ostatnią
-operacją, która wchodzi do bryły (`Tip` w FreeCAD); operacje za znacznikiem są wyszarzone.
+Operacje wszystkich brył dokumentu na jednej osi (szkice, operacje, elementy pomocnicze): każda bryła
+zachowuje swoją kolejność, między bryłami decyduje kolejność tworzenia (`merged_history`). Jeden znacznik
+ustawia koniec historii (`Tip`) każdej bryły na jej ostatnią operację przed znacznikiem; operacje za końcem
+historii swojej bryły są wyszarzone. Przy kilku bryłach kolorowa kreska pod ikoną mówi, do której należy.
 - przeciągnięcie znacznika albo przyciski ⏮ ◀ ▶ ⏭ = cofnięcie / przywrócenie historii; nowa operacja
   dodana przy cofniętym znaczniku trafia w to miejsce historii (zachowanie PartDesign),
 - klik = zaznaczenie, dwuklik = edycja, prawy klik = menu (edytuj, przesuń znacznik, wyłącz, zmień nazwę, usuń),
@@ -38,26 +40,47 @@ def is_solid_feature(obj):
     return obj.isDerivedFrom("PartDesign::Feature") and not obj.isDerivedFrom("Part::Datum")
 
 
-def current_body():
-    """Bryła do pokazania: aktywna, potem bryła zaznaczonego obiektu, potem jedyna bryła w dokumencie."""
-    doc = App.ActiveDocument
-    gdoc = Gui.ActiveDocument
-    if doc is None or gdoc is None:
-        return None
+def project_bodies(doc=None):
+    """Wszystkie bryły dokumentu (oś czasu obejmuje cały projekt, jak w Fusion)."""
+    doc = doc or App.ActiveDocument
+    if doc is None or Gui.ActiveDocument is None:
+        return []
+    return [o for o in doc.Objects if o.isDerivedFrom("PartDesign::Body") and alive(o)]
+
+
+def merged_history(bodies):
+    """Jedna oś z historii wielu brył: każda bryła zachowuje swoją kolejność (Group), a między bryłami
+    decyduje kolejność tworzenia. Klucz pozycji = najmniejsze ID od niej do końca historii bryły, więc
+    operacja wstawiona w środek historii (nowe, duże ID) staje tuż przed swoją następczynią, a nie na końcu.
+    Zwraca listę (obiekt, bryła)."""
+    import heapq
+    lists = []
+    for b in bodies:
+        items = history(b)
+        keys = [0] * len(items)
+        low = None
+        for i in range(len(items) - 1, -1, -1):
+            low = items[i].ID if low is None else min(low, items[i].ID)
+            keys[i] = low
+        lists.append((b, items, keys))
+    heap = [(keys[0], n, 0) for n, (_b, items, keys) in enumerate(lists) if items]
+    heapq.heapify(heap)
+    out = []
+    while heap:
+        _key, n, i = heapq.heappop(heap)
+        body, items, keys = lists[n]
+        out.append((items[i], body))
+        if i + 1 < len(items):
+            heapq.heappush(heap, (keys[i + 1], n, i + 1))
+    return out
+
+
+def component_of(body):
     try:
-        body = gdoc.ActiveView.getActiveObject("pdbody")
+        parent = body.getParentGeoFeatureGroup()
     except Exception:
-        body = None
-    if body is not None:
-        return body
-    for sel in Gui.Selection.getSelection():
-        if sel.isDerivedFrom("PartDesign::Body"):
-            return sel
-        for parent in sel.InList:
-            if parent.isDerivedFrom("PartDesign::Body"):
-                return parent
-    bodies = [o for o in doc.Objects if o.isDerivedFrom("PartDesign::Body")]
-    return bodies[0] if len(bodies) == 1 else None
+        parent = None
+    return parent.Label if parent is not None else ""
 
 
 def alive(obj):
@@ -86,25 +109,31 @@ def has_problem(obj):
     return T.shape_problem(obj)
 
 
-def move_tip(body, target):
-    """Koniec historii bryły na `target` (None = przed pierwszą operacją). Jeden krok cofania."""
-    if body is None or Gui.Control.activeDialog():
+def move_tips(targets):
+    """Końce historii brył: {bryła: operacja albo None (przed pierwszą)}. Jeden krok cofania dla wszystkich."""
+    if Gui.Control.activeDialog():
         return False
-    old = body.Tip
-    if old == target:
+    changes = [(b, t) for b, t in targets.items() if b.Tip != t]
+    if not changes:
         return True
-    doc = body.Document
+    doc = changes[0][0].Document
     doc.openTransaction(tr("Przesuń znacznik osi czasu"))
     try:
-        body.Tip = target
-        if old is not None and old.ViewObject is not None:
-            old.ViewObject.hide()
-        if target is not None and target.ViewObject is not None:
-            target.ViewObject.show()
+        for body, target in changes:
+            old = body.Tip
+            body.Tip = target
+            if old is not None and old.ViewObject is not None:
+                old.ViewObject.hide()
+            if target is not None and target.ViewObject is not None:
+                target.ViewObject.show()
         doc.recompute()
     finally:
         doc.commitTransaction()
     return True
+
+
+def move_tip(body, target):
+    return move_tips({body: target})
 
 
 def _control_icon(kind, color):
@@ -139,8 +168,11 @@ class Strip(QtWidgets.QWidget):
     def __init__(self, timeline):
         super().__init__()
         self.timeline = timeline
-        self.items = []  # obiekty historii
-        self.tip_index = -1  # indeks operacji-końca (-1 = przed pierwszą)
+        self.items = []  # obiekty historii (wszystkie bryły, scalone)
+        self.item_bodies = []  # bryła każdej pozycji
+        self.body_colors = {}  # bryła -> kolor kreski (gdy brył jest kilka)
+        self.boundary = 0  # znacznik: granica 0..len(items) (za ostatnią operacją w bryłach)
+        self.rolled = set()  # pozycje za końcem historii swojej bryły
         self.selected = set()
         self.problems = {}
         self.hover = -1
@@ -154,7 +186,7 @@ class Strip(QtWidgets.QWidget):
         return PAD_X + boundary * CELL
 
     def marker_boundary(self):
-        return self.drag_boundary if self.drag_boundary is not None else self.tip_index + 1
+        return self.drag_boundary if self.drag_boundary is not None else self.boundary
 
     def item_at(self, x):
         i = int((x - PAD_X) // CELL)
@@ -184,7 +216,8 @@ class Strip(QtWidgets.QWidget):
     def prune(self):
         """Usunięte obiekty znikają z osi od razu (pełne odświeżenie zrobi timer)."""
         if not all(alive(o) for o in self.items):
-            self.items, self.selected, self.problems, self.tip_index = [], set(), {}, -1
+            self.items, self.item_bodies, self.selected, self.problems = [], [], set(), {}
+            self.boundary, self.rolled = 0, set()
             self.timeline.signature = None
             QtCore.QTimer.singleShot(0, self.timeline.refresh)
 
@@ -217,7 +250,7 @@ class Strip(QtWidgets.QWidget):
                 color.setAlpha(90 if i in self.selected else 40)
                 p.setBrush(color)
                 p.drawRoundedRect(cell, 5, 5)
-            rolled = i >= boundary
+            rolled = (i >= boundary) if self.drag_boundary is not None else (i in self.rolled)
             suppressed = bool(getattr(obj, "Suppressed", False))
             p.setOpacity(0.35 if rolled or suppressed else 1.0)
             target = QtCore.QRect(int(x + (CELL - ICON) / 2), int(cy - ICON / 2), ICON, ICON)
@@ -229,7 +262,12 @@ class Strip(QtWidgets.QWidget):
             if self.problems.get(i):
                 p.setPen(QtCore.Qt.NoPen)
                 p.setBrush(QtGui.QColor("#e5484d"))
-                p.drawRoundedRect(QtCore.QRectF(x + 6, h - 6, CELL - 12, 3), 1.5, 1.5)
+                p.drawRoundedRect(QtCore.QRectF(x + 6, h - 7, CELL - 12, 3), 1.5, 1.5)
+            color = self.body_colors.get(self.item_bodies[i]) if i < len(self.item_bodies) else None
+            if color is not None:  # kilka brył: kolor bryły pod ikoną
+                p.setPen(QtCore.Qt.NoPen)
+                p.setBrush(color)
+                p.drawRect(QtCore.QRectF(x + 1, h - 3, CELL - 2, 2))
         # znacznik: pionowa kreska z uchwytem u góry
         mx = self.boundary_x(boundary)
         p.setPen(QtCore.Qt.NoPen)
@@ -291,14 +329,19 @@ class Strip(QtWidgets.QWidget):
             if i >= 0:
                 obj = self.items[i]
                 notes = []
-                if i >= self.marker_boundary():
+                if i in self.rolled:
                     notes.append(tr("cofnięta (za znacznikiem)"))
                 if getattr(obj, "Suppressed", False):
                     notes.append(tr("wyłączona"))
                 if self.problems.get(i):
                     notes.append("⚠ " + self.problems[i])
+                body = self.item_bodies[i] if i < len(self.item_bodies) else None
+                where = ""
+                if body is not None and len(self.body_colors) > 1:
+                    comp = component_of(body)
+                    where = "<br>" + (tr("Bryła: %s (%s)") % (body.Label, comp) if comp else tr("Bryła: %s") % body.Label)
                 text = tr("<b>%s</b><br>%s%s<br><i>dwuklik – edycja, prawy klik – menu</i>") % (
-                    obj.Label, type_name(obj), ("<br>" + "<br>".join(notes)) if notes else "")
+                    obj.Label, type_name(obj) + where, ("<br>" + "<br>".join(notes)) if notes else "")
                 QtWidgets.QToolTip.showText(ev.globalPos(), text, self)
             else:
                 QtWidgets.QToolTip.hideText()
@@ -310,9 +353,9 @@ class Timeline(QtWidgets.QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("CadRibbonTimelineBar")
-        self.body = None
+        self.bodies = []
         self.signature = None
-        self.empty_text = tr("Brak bryły – utwórz albo aktywuj bryłę, aby zobaczyć jej historię")
+        self.empty_text = tr("Brak brył – utwórz bryłę albo komponent, aby zobaczyć historię projektu")
         layout = QtWidgets.QHBoxLayout(self)
         layout.setContentsMargins(6, 2, 6, 2)
         layout.setSpacing(2)
@@ -352,14 +395,14 @@ class Timeline(QtWidgets.QWidget):
         self.strip.icons = {}
 
     # ---- stan ---- #
-    def state_signature(self, body):
-        if body is None:
-            return (App.ActiveDocument.Name if App.ActiveDocument else None,)
-        items = history(body)
-        selected = tuple(sorted(o.Name for o in Gui.Selection.getSelection()))
-        return (body.Document.Name, body.Name, body.Label, body.Tip.Name if body.Tip else None, selected,
-                tuple((o.Name, o.Label, bool(getattr(o, "Suppressed", False)), tuple(getattr(o, "State", []) or []),
-                       self._shape_stamp(o)) for o in items))
+    def state_signature(self, bodies):
+        doc = App.ActiveDocument
+        selected = tuple(sorted(o.Name for o in Gui.Selection.getSelection())) if bodies else ()
+        return (doc.Name if doc else None, doc.Label if doc else None, selected,
+                tuple((b.Name, b.Label, b.Tip.Name if b.Tip else None,
+                       tuple((o.Name, o.Label, bool(getattr(o, "Suppressed", False)),
+                              tuple(getattr(o, "State", []) or []), self._shape_stamp(o)) for o in history(b)))
+                      for b in bodies))
 
     @staticmethod
     def _shape_stamp(obj):
@@ -368,45 +411,51 @@ class Timeline(QtWidgets.QWidget):
         except Exception:
             return 0
 
+    BODY_COLORS = ("#5ea6f5", "#f59e0b", "#22c55e", "#e879f9", "#f87171", "#2dd4bf", "#a3e635", "#fb923c")
+
     def refresh(self, force=False):
-        body = current_body()
-        if body is not None and not alive(body):
-            body = None
-        sig = self.state_signature(body)
+        bodies = project_bodies()
+        sig = self.state_signature(bodies)
         if sig == self.signature and not force:
             return
         self.signature = sig
-        self.body = body
+        self.bodies = bodies
         s = self.strip
-        if body is None:
-            s.items, s.tip_index, s.selected, s.problems = [], -1, set(), {}
-            self.label.setText("")
-        else:
-            s.items = history(body)
-            s.tip_index = s.items.index(body.Tip) if body.Tip in s.items else -1
-            names = set(sig[4])
-            s.selected = {i for i, o in enumerate(s.items) if o.Name in names}
-            s.problems = {i: has_problem(o) for i, o in enumerate(s.items)}
-            self.label.setText("<b>%s</b>" % body.Label)
+        merged = merged_history(bodies)
+        s.items = [o for o, _b in merged]
+        s.item_bodies = [b for _o, b in merged]
+        position = {o.Name: i for i, o in enumerate(s.items)}
+        tips = {b: position.get(b.Tip.Name, -1) if b.Tip is not None else -1 for b in bodies}
+        s.rolled = {i for i, b in enumerate(s.item_bodies) if i > tips[b]}
+        s.boundary = max(tips.values()) + 1 if tips else 0
+        s.body_colors = ({b: QtGui.QColor(self.BODY_COLORS[n % len(self.BODY_COLORS)]) for n, b in enumerate(bodies)}
+                         if len(bodies) > 1 else {})
+        names = set(sig[2])
+        s.selected = {i for i, o in enumerate(s.items) if o.Name in names}
+        s.problems = {i: has_problem(o) for i, o in enumerate(s.items)}
+        doc = App.ActiveDocument
+        self.label.setText("<b>%s</b>" % doc.Label if (doc is not None and bodies) else "")
         s.resize(s.sizeHint())
         s.update()
         self.scroll.ensureVisible(s.boundary_x(s.marker_boundary()), 0, 60, 0)
         for kind, b in self.buttons.items():
-            b.setEnabled(body is not None and bool(s.items))
+            b.setEnabled(bool(s.items))
 
     # ---- akcje ---- #
-    def solid_before(self, boundary):
-        """Ostatnia operacja bryłowa przed granicą (None = początek historii)."""
-        for obj in reversed(self.strip.items[:boundary]):
+    def targets_for(self, boundary):
+        """Dla każdej bryły: ostatnia jej operacja bryłowa przed granicą (None = początek jej historii)."""
+        targets = {b: None for b in self.bodies}
+        s = self.strip
+        for obj, body in zip(s.items[:boundary], s.item_bodies[:boundary]):
             if is_solid_feature(obj):
-                return obj
-        return None
+                targets[body] = obj
+        return targets
 
     def move_to_boundary(self, boundary):
         if Gui.Control.activeDialog():
             Gui.getMainWindow().statusBar().showMessage(tr("Zakończ bieżącą operację, zanim przesuniesz znacznik"), 4000)
             return False
-        ok = move_tip(self.body, self.solid_before(boundary))
+        ok = move_tips(self.targets_for(boundary))
         self.refresh(force=True)
         return ok
 
@@ -415,16 +464,17 @@ class Timeline(QtWidgets.QWidget):
         if not s.items:
             return
         solids = [i for i, o in enumerate(s.items) if is_solid_feature(o)]
+        last = s.boundary - 1  # ostatnia pozycja przed znacznikiem
         if kind == "start":
             boundary = 0
         elif kind == "end":
             boundary = len(s.items)
         elif kind == "prev":
-            earlier = [i for i in solids if i < s.tip_index]
+            earlier = [i for i in solids if i < last]
             boundary = earlier[-1] + 1 if earlier else 0
         else:
-            later = [i for i in solids if i > s.tip_index]
-            boundary = later[0] + 1 if later else s.tip_index + 1
+            later = [i for i in solids if i > last]
+            boundary = later[0] + 1 if later else s.boundary
         self.move_to_boundary(boundary)
 
     def select(self, obj):
@@ -476,7 +526,7 @@ class Timeline(QtWidgets.QWidget):
         if is_solid_feature(obj):
             idx = self.strip.items.index(obj)
             act = m.addAction(tr("Przesuń znacznik za tę operację"))
-            act.setEnabled(not busy and idx != self.strip.tip_index)
+            act.setEnabled(not busy and idx + 1 != self.strip.boundary)
             act.triggered.connect(lambda *_: self.move_to_boundary(idx + 1))
         if hasattr(obj, "Suppressed"):
             act = m.addAction(tr("Włącz operację") if obj.Suppressed else tr("Wyłącz operację"))

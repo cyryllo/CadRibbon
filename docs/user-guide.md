@@ -43,7 +43,7 @@ Requirements: FreeCAD 26.3 or newer.
    (CAM, Assembly, TechDraw, Draft, FEM…).
 3. **Groups** with buttons; the arrow under a group name opens the full list of its commands.
 4. **Search commands**, the **?** button (settings, shortcuts, help) and the workbench selector on the right.
-5. **Timeline** at the bottom: the history of the active body.
+5. **Timeline** at the bottom: the history of the whole project.
 
 ## Ribbon
 The SOLID tab holds what you need for part modelling:
@@ -103,8 +103,10 @@ FreeCAD. The radial menu is not shown while a task dialog is open.
 ## Timeline
 ![Timeline rolled back](screenshots/en/timeline.png)
 
-The timeline shows the features of the active body in order (sketches, features, datum features). The blue
-marker stands after the last feature included in the body (FreeCAD's *Tip*).
+The timeline shows the features of every body in the document on one axis (sketches, features, datum
+features): each body keeps its own order, and creation order decides between bodies. With several bodies a
+coloured bar under each icon tells which body it belongs to (the tooltip names the body and its component). The
+blue marker stands after the last feature included in the bodies (in FreeCAD every body has its own *Tip*).
 
 - **Drag the marker** or use ⏮ ◀ ▶ ⏭ to roll the model back or forward. Features after the marker are greyed
   out but kept. A new feature created while rolled back is inserted at the marker, and the later features are
@@ -114,8 +116,7 @@ marker stands after the last feature included in the body (FreeCAD's *Tip*).
 - A **red bar** under a feature means it failed or produced an invalid shape; the tooltip says why.
 - Moving the marker is one undo step (`Ctrl+Z`). The marker cannot be moved while a task dialog is open.
 
-The timeline shows one body: the active one, otherwise the body of the selected object, otherwise the only body
-in the document.
+Moving the marker sets the end of every body's history to its last feature before the marker.
 
 ## Task panel and warnings
 ![Task panel](screenshots/en/task_panel.png)

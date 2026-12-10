@@ -34,7 +34,7 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
 ## Etap 3 – większe funkcje
 - [x] Oś czasu (timeline) na dole okna (`cadribbon_timeline.py`, `test_timeline`): operacje bryły po kolei,
       znacznik = Tip (przeciąganie, ⏮ ◀ ▶ ⏭, cofanie Ctrl+Z), dwuklik = edycja, menu (wyłącz, nazwa, usuń),
-      błędy na czerwono. Na razie jedna bryła (aktywna / zaznaczona / jedyna), nie cały projekt.
+      błędy na czerwono. Od 0.16.0 cały projekt: wszystkie bryły na jednej osi, jeden znacznik ustawia Tip każdej.
 - [x] Okno zadań w stylu Fusion (`cadribbon_task.py`, `test_task_panel`): nasze ikony i krótkie tytuły
       sekcji, OK/Anuluj na dole po prawej pod treścią; panel zostaje w doku „Zadania”.
 - [~] Okno zadań jako pływające okienko: niewykonalne bezpiecznie (FreeCAD szuka okna przez dok,

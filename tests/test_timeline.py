@@ -8,6 +8,7 @@ from harness import App, Gui, QtCore, QtWidgets, check, ribbon, run, shot, step 
 from PySide6 import QtTest  # noqa: E402
 import Part  # noqa: E402
 from freecad.CadRibbon import cadribbon_timeline as TL  # noqa: E402
+from freecad.CadRibbon import cadribbon_ui as R  # noqa: E402
 
 Qt = QtCore.Qt
 st = {}
@@ -88,7 +89,7 @@ def shown():
     check(mw.toolBarArea(tl().toolbar) == Qt.BottomToolBarArea, "oś czasu na dole okna")
     check(names() == ["Sketch", "Pad", "Fillet"], "historia bryły po kolei: %s" % names())
     check(strip().marker_boundary() == 3, "znacznik za ostatnią operacją (%d)" % strip().marker_boundary())
-    check("Body" in tl().label.text(), "nazwa bryły przy osi: %s" % tl().label.text())
+    check("Historia" in tl().label.text(), "nazwa projektu (dokumentu) przy osi: %s" % tl().label.text())
     shot("timeline")
     drag_marker(2)  # za Pad
 
@@ -201,6 +202,55 @@ def not_hidden():
     check(not tl().toolbar.isVisible(), "opcja wyłącza oś czasu")
     ribbon().set_option("timeline", True)
     check(tl().toolbar.isVisible(), "opcja włącza oś czasu")
+    # drugi komponent z bryłą: oś czasu obejmuje cały projekt
+    R.run_command("CadRibbon_NewComponent")
+    b2 = Gui.ActiveDocument.ActiveView.getActiveObject("pdbody")
+    sk = b2.newObject("Sketcher::SketchObject", "Sketch2")
+    sk.AttachmentSupport = [(b2.Origin.OriginFeatures[3], "")]
+    sk.MapMode = "FlatFace"
+    sk.addGeometry(Part.Circle(App.Vector(30, 0, 0), App.Vector(0, 0, 1), 5))
+    pad2 = b2.newObject("PartDesign::Pad", "Pad2")
+    pad2.Profile = sk
+    pad2.Length = 5
+    App.ActiveDocument.recompute()
+    st["b2"] = b2
+
+
+@step(900)
+def project():
+    b2 = st["b2"]
+    check(names() == ["Sketch", "Pad", "Chamfer", "Fillet", "Sketch2", "Pad2"], "cała historia projektu: %s" % names())
+    check(len(strip().body_colors) == 2, "dwie bryły oznaczone kolorami")
+    check(strip().marker_boundary() == 6, "znacznik na końcu projektu")
+    drag_marker(2)  # za Pad pierwszej bryły
+
+
+@step(900)
+def project_rolled_back():
+    b2 = st["b2"]
+    check(tip() == "Pad" and b2.Tip is None, "znacznik ustawia koniec historii obu brył (Tip=%s, %s)"
+          % (tip(), b2.Tip.Name if b2.Tip else None))
+    check(strip().rolled == {2, 3, 4, 5}, "za znacznikiem wyszarzone operacje obu brył: %s" % sorted(strip().rolled))
+    shot("project_rolled_back")
+    ch = body().newObject("PartDesign::Chamfer", "Chamfer2")  # wstawiona w środek historii pierwszej bryły
+    ch.Base = (App.ActiveDocument.Pad, [st["edge"]])
+    ch.Size = 0.5
+    App.ActiveDocument.recompute()
+
+
+@step(900)
+def project_inserted():
+    check(names().index("Chamfer2") == 2, "wstawiona operacja na swoim miejscu osi, nie na końcu: %s" % names())
+    check(tip() == "Chamfer2" and strip().marker_boundary() == 3, "znacznik za wstawioną operacją")
+    tl().buttons["end"].click()
+
+
+@step(900)
+def project_end():
+    b2 = st["b2"]
+    check(tip() == "Fillet" and b2.Tip is not None and b2.Tip.Name == "Pad2", "⏭ przywraca koniec obu brył")
+    check(not strip().rolled, "nic nie jest wyszarzone")
+    shot("project")
 
 
 run()

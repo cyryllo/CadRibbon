@@ -67,7 +67,10 @@ Plan prac jest w `TODO.md`.
     z `Shape.isValid() == False` (albo skorupa bez zmiany objętości) → czerwona etykieta nad OK/Anuluj
     (tło malowane w `paintEvent`, bo nakładka nie rysuje tła etykiet z QSS), po zamknięciu okna komunikat
     nad widokiem 3D. Wynik sprawdzania w pamięci wg `hashCode` kształtu.
-  - `cadribbon_timeline.py`: oś czasu na dole okna (`QToolBar` „CadRibbonTimeline” w dolnym obszarze;
+  - `cadribbon_timeline.py`: oś czasu całego projektu na dole okna. Historie wszystkich brył scalone w jedną
+    (`merged_history`: kolejność w bryle zachowana, między bryłami klucz = najmniejsze `ID` od pozycji do końca
+    historii bryły, więc operacja wstawiona w środek historii staje na swoim miejscu). Znacznik ustawia `Tip`
+    każdej bryły na jej ostatnią operację bryłową przed nim (`move_tips`, jedna transakcja). Oś czasu (`QToolBar` „CadRibbonTimeline” w dolnym obszarze;
     `native_toolbars` pomija paski o nazwie zaczynającej się od „CadRibbon”). Jeden malowany widżet `Strip`
     (bez tworzenia widżetów przy odświeżaniu), stan porównywany co `tick()` (podpis). Znacznik = `body.Tip`;
     przesuwany ręcznie (`move_tip`: Tip + widoczność + transakcja), bo `PartDesign_MoveTip` na szkicu albo

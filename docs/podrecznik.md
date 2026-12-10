@@ -43,7 +43,7 @@ Wymagania: FreeCAD 26.3 lub nowszy.
    przełączysz (CAM, złożenia, TechDraw, Draft, FEM…).
 3. **Grupy** z przyciskami; strzałka przy nazwie grupy otwiera pełną listę jej komend.
 4. Po prawej: **Szukaj komendy**, przycisk **?** (ustawienia, skróty, pomoc) i wybór workbencha.
-5. **Oś czasu** na dole: historia aktywnej bryły.
+5. **Oś czasu** na dole: historia całego projektu.
 
 ## Wstążka
 Zakładka BRYŁA zawiera to, czego potrzeba do modelowania części:
@@ -103,8 +103,10 @@ jak w FreeCAD. Podczas otwartego okna zadań okrągłe menu się nie pokazuje.
 ## Oś czasu
 ![Cofnięta oś czasu](screenshots/pl/timeline.png)
 
-Oś czasu pokazuje operacje aktywnej bryły po kolei (szkice, operacje, elementy pomocnicze). Niebieski znacznik
-stoi za ostatnią operacją, która wchodzi do bryły (w FreeCAD to *Tip*).
+Oś czasu pokazuje operacje wszystkich brył w dokumencie na jednej osi (szkice, operacje, elementy pomocnicze):
+każda bryła zachowuje swoją kolejność, a między bryłami decyduje kolejność tworzenia. Przy kilku bryłach kolorowa
+kreska pod ikoną mówi, do której bryły należy operacja (nazwa bryły i komponentu jest w podpowiedzi). Niebieski
+znacznik stoi za ostatnią operacją, która wchodzi do brył (w FreeCAD każda bryła ma swój *Tip*).
 
 - **Przeciągnij znacznik** albo użyj ⏮ ◀ ▶ ⏭, żeby cofnąć lub przywrócić model. Operacje za znacznikiem są
   wyszarzone, ale zostają. Nowa operacja dodana przy cofniętym znaczniku trafia w to miejsce historii, a dalsze
@@ -114,7 +116,7 @@ stoi za ostatnią operacją, która wchodzi do bryły (w FreeCAD to *Tip*).
 - **Czerwona kreska** pod operacją oznacza błąd albo uszkodzony kształt; podpowiedź mówi, co jest nie tak.
 - Przesunięcie znacznika to jeden krok cofania (`Ctrl+Z`). Podczas otwartego okna zadań znacznik się nie rusza.
 
-Oś pokazuje jedną bryłę: aktywną, a gdy żadna nie jest aktywna – bryłę zaznaczonego obiektu albo jedyną w dokumencie.
+Przesunięcie znacznika ustawia koniec historii każdej bryły na jej ostatnią operację przed znacznikiem.
 
 ## Okno zadań i ostrzeżenia
 ![Okno zadań](screenshots/pl/task_panel.png)
