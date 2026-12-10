@@ -11,48 +11,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "canvas")
 
-# --- ikony wgrane do makiety (kolejność = sortowanie ls) -----------------
-ICON_ORDER = """addons assembly_new assembly binder body_new body boolean box c_coincident c_dimension c_equal chamfer
-check c_horizontal c_lock clone c_parallel c_perpendicular c_symmetric c_tangent customize c_vertical cylinder datum_line
-datum_plane datum_point draft file_new file_open fillet groove helix hole image import insert joint_fixed joint_revolute
-joint_slider local_cs loft macro_record macro_run measure mirror pad pattern_linear pattern_polar pocket prefs redo revolve
-save section shell sk_arc sk_circle sk_construction sketch sk_extend sk_external sk_fillet sk_leave sk_line sk_mirror
-sk_offset sk_point sk_polygon sk_polyline sk_rect sk_slot sk_spline sk_trim solve spreadsheet surf_blend surf_boundary
-surf_extend surf_fill surf_offset surf_sections sweep transform undo""".split()
-ICON_IDS = """ce994737df740c13b7cd9a0ecb10ea50 565158782e8de3ad6c534f26130ba55d 58898dcf8c9ac090d18ca94b9a5f9edb
-9a8022390bdbabf774a136a38f1e55cc 7a8912036855ffc97b28136e456b811e 054e90ba90dabdef0a5be6de333008cb
-a9e36f6c08f27a323fdc43adf335aa2c 9eafa62e1c1746bdde3fe07315ecfff1 8d36b43080f792cbabb295da75c081ec
-88bd3bc7b7006a9a00bdc6f10adcce32 dbbfada423fb082a8caa90d8c34d7a4c 9570620e577a0a90893f2ce70dca1708
-161ba5f81b0e1c6db57a0cad44778d8c bc2c4afdbd4c69e3c95e7bbe665ffcb3 9b1ed2ebec5a8574f034a7a803cefbbe
-6b99888c88ffc74b61b73ba8c041a565 cf43407cc0d502d7b866603aeed669f1 13e2fa5a0ef1fb56f2e6dfce68003874
-8fa45a176c7080a86983670e98f195f5 7fc86f08de1c6a578cec791677e993bb 77d135b13a9589e82ac4de3101f5fd21
-aa9e0b3920c33c3b2e627a5042ced3b1 7e1d2c986b3e283991fc6491bf2a56a2 52629e438a4e72af812402f99ae31a29
-b93025924c8a48cf5d2bc0c4a14b5f4a
-6f0204f80ca3940ee454c6da009d68a7 a574d8b10c18cb69d5590968a4702c9a 73ddd10f7c0ea1f77b79cd1bb3dc5bf3
-97fdb02a9164fd28ecf0d4e69c1c4e38 a70c0429434827cc2fbdb7548bb519dc 3b3e9e60bd9fe606c1b9c55d7178eec0
-01700b3fd13286b4d7b08c0cf7a3c31b 0000760822c11fd1eb472d3dfb452b78 925b7c86ff8e29e5e650dde19556fa4b
-62cf2c387fd0b54e3b9be7e3474c5bd7 209144e7af38b0383040a490d7e44904 4e53aec1ed42d96253de7bef81e9cf94
-59f2da86a292314940fc5db38e317e1c fa2d058351ccca2b45b4498478e2c006 5116f11f228411bf5f64be48dbf43847
-692a0b08f60fce2d17bc3f1036f57e1a b8ead4c7992f539e304eb90493dcbf4d 569470f0fd039b1cb0a9f6244a9c3848
-bff331e9b29524dfa671be954f375406 40b03ee960b50ba84a0aeaf434179daf f377f7908640d35956cda79b62a9e35e
-0459473973cb08f57a6ab16e122b9b47 17f9eaee44316e7392e4f4c0096619eb e2cff2e0d91646d97552937af806d759
-6c5ba1a423d3a2e5a3fc8ea651ae828e
-db50ce17c6f5a089dc492299f1ed2a73 f316992b9d52447bafc8f8cf2db3db11 0e0ba2c68cd6f6e7171e911705008a29
-f882bc87cd6a484e4754367c8f6e1788 ec2e29c2b4976737284a2a618bcc1c70 42f65b7ae63e3c043d3b37397408dcca
-6d3b593692636a08c444df56428034fd 55f9aff7e3615e9164f9f133be74ded5 429735ff22203e8e5ad1ed10244894da
-d673ef7720e7152a05e7a0acc1cd7164 52661bea847473e5a609f68f24b38799 46072a4c0b3cf9fd3a9919fc851edd26
-6370cfa1f698d09627a6a440980fb60f 6b00646e741a84d3ce458811f27a2f1a 2647596cd661f42a548c860abc21b824
-8f465551c053ce0d5e5653ecd8a6a752 571e4e8f25000765942468c961c5d01a 38a5c6f391a7dfc103998dd93c9d217c
-f283607133ece3a7e491c9df7bcd62ff c9e8cd508dd22818d312208ec8dc3dfb e28b1b21019207e25301f445bb7f0d75
-b1fb5557b056755239e8854e4d8c3269 6aa8d16a487061aeb4e4df94eb484c38 28c718b562f20263c958830310b1dd00
-9a1a0035f76063146a4a07d1eeaa9ac5
-f9ce9ec7aaec1066133ec90e8edd78a5 3a1b7a5b53f757c0b74d3a38a3b8a4f6 408f091834085743c2634fdf5630f52e
-8dd104923ffca4bac993433fd846c8ec 5c9c06189c4ea6a5732a7c71294c8746 b05485a63e0006f9584b85ed6529fdc9
-a66fbecb2b0caced93610c6c047ee4fb 99d6b684867bc1e0f6d12c941b12ef63 dd4b5df365e17086ec1deac8829a0226""".split()
-assert len(ICON_ORDER) == len(ICON_IDS) == 84, (len(ICON_ORDER), len(ICON_IDS))
-ICON = {n: "/_blob/" + i for n, i in zip(ICON_ORDER, ICON_IDS)}
-# ikony dodane później (wgrane osobno)
-ICON.update({"component_new": "/_blob/d249930a0eb08f43ba68683ce8592266", "home": "/_blob/21166054f3fd6600e7ae4edfa2c1d4a0"})
+# --- ikony wgrane do makiety (styl „Bryła 3D”): nazwa -> identyfikator pliku w makiecie ---------
+# Po zmianie ikon: wgraj ponownie potrzebne pliki z CadRibbon/icons/light i zaktualizuj icon_assets.json.
+with open(os.path.join(HERE, "icon_assets.json"), encoding="utf-8") as _f:
+    ICON = {n: "/_blob/" + i for n, i in json.load(_f).items()}
 
 # --- komendy: klucz -> (nazwa PL, komenda FreeCAD, ikona) -----------------
 CMDS = {

@@ -43,8 +43,8 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
 ## Etap 4 – dopracowanie
 - [x] Nowy zestaw ikon w stylu „Bryła 3D” (131 ikon, jasne i ciemne) z własnymi ikonami CAM i złożeń
       na ich zakładkach (`icons/build_icons.py`, plansza w makiecie).
-- [ ] Ikony dla kolejnych workbenchy (TechDraw, Draft, FEM) – jeśli będą używane.
-- [ ] Ekrany makiety (Wstążka, Mapa komend) nadal pokazują stare ikony – odświeżyć przy okazji.
+- [ ] Ikony dla kolejnych workbenchy (TechDraw, Draft, FEM) – na razie nie (decyzja 2026-12-10).
+- [x] Ekrany makiety (Wstążka, Mapa komend) odświeżone nowymi ikonami (`mockup/icon_assets.json`).
 - [x] Okno ustawień wstążki – zakładka „Ustawienia” w oknie CadRibbon.
 - [x] Edycja układu wstążki bez kodu: zakładka „Układ wstążki” w oknie ustawień (`LayoutEditor`,
       `test_layout_editor`); zapis w pliku użytkownika poza dodatkiem.

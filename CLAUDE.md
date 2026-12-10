@@ -43,9 +43,8 @@ Plan prac jest w `TODO.md`.
   `python3 icons/build_icons.py` generuje `CadRibbon/icons` i `workbench_icons.json`.
   `python3 mockup/build_icon_board.py <katalog_makiety>` tworzy planszę zestawu do makiety.
   Na bryłach strzałki w ciemnym motywie są jasne (`accent.over`, `cut.arrow`): kolorowe zlewały się z bryłą.
-- Makieta (canvas): https://claude.ai/artifact/RGbhJnZu7PTAkHSqi9MA8t. Jej ikony to
-  wgrane wcześniej zasoby, a ich identyfikatory są w `ICON_IDS` w `build_mockup.py`.
-
+- Makieta (canvas): https://claude.ai/artifact/RGbhJnZu7PTAkHSqi9MA8t. Ekrany „Wstążka” i „Mapa” używają ikon
+  wgranych do makiety (mapa w `mockup/icon_assets.json`); plansza ikon ma je wbudowane (inline SVG).
 ## Instalacja u użytkownika
 Użytkownik pracuje na FreeCAD 26.3 z Flatpaka (`org.freecad.FreeCAD`) z motywem „FreeCAD Dark”.
 Dodatek jest podlinkowany symlinkiem, więc zmiany w repo działają po restarcie FreeCAD:
