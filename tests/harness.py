@@ -104,6 +104,26 @@ def click_3d(vector):
     mouse("release", vector)
 
 
+def real_input(*args):
+    """Prawdziwe zdarzenia myszy przez serwer X (tests/xinput.py); False, gdy niedostępne."""
+    import subprocess
+    py = os.environ.get("CADRIBBON_XINPUT_PY")
+    if not py:
+        return False
+    subprocess.Popen([py, os.path.join(os.environ["CADRIBBON_TESTS_DIR"], "xinput.py")] + [str(a) for a in args])
+    return True
+
+
+def real_click(widget, pos, button=1):
+    g = widget.mapToGlobal(pos)
+    return real_input("click", g.x(), g.y(), button)
+
+
+def real_drag(widget, pos, dx, dy, button=1):
+    g = widget.mapToGlobal(pos)
+    return real_input("drag", g.x(), g.y(), dx, dy, button)
+
+
 def press_key(key):
     ev = QtGui.QKeyEvent(QtCore.QEvent.KeyPress, key, QtCore.Qt.NoModifier)
     QtWidgets.QApplication.sendEvent(Gui.getMainWindow(), ev)

@@ -41,6 +41,17 @@ elif [ ! -x "$APP" ]; then
     echo "Brak FreeCAD: ustaw FREECAD_APPIMAGE (szukano $APPIMAGE)"; exit 2
 fi
 
+# --- prawdziwe kliknięcia przez serwer X (XTest) – środowisko z python-xlib w cache ---
+XPY="$CACHE/xvenv/bin/python"
+if [ ! -x "$XPY" ] || ! "$XPY" -c "import Xlib" 2>/dev/null; then
+    python3 -m venv "$CACHE/xvenv" >/dev/null 2>&1 && "$CACHE/xvenv/bin/pip" install -q python-xlib >/dev/null 2>&1
+fi
+if "$XPY" -c "import Xlib" 2>/dev/null; then
+    export CADRIBBON_XINPUT_PY="$XPY"
+else
+    echo "Uwaga: brak python-xlib – testy prawdziwych kliknięć zostaną pominięte"
+fi
+
 # --- katalog ustawień dla jednego testu ---
 make_home() {  # make_home <katalog> <z dodatkiem: 1/0> [bez konfiguracji użytkownika: 1]
     rm -rf "$1"

@@ -1,7 +1,7 @@
 # Okrągłe menu pod prawym przyciskiem: prawy klik -> menu (nie menu FreeCAD), „Powtórz”, przeciąganie
 # prawym przyciskiem bez menu, „Menu FreeCAD…”, brak menu w szkicu i po wyłączeniu opcji.
 import os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E401,E702
-from harness import App, Gui, QtCore, QtWidgets, check, objects, ribbon, run, shot, step  # noqa: E402
+from harness import App, Gui, QtCore, QtWidgets, check, objects, real_click, real_drag, ribbon, run, shot, step  # noqa: E402
 from PySide6 import QtTest  # noqa: E402
 import cadribbon_radial as RM  # noqa: E402
 import cadribbon_ui as R  # noqa: E402
@@ -69,6 +69,32 @@ def accept_box():
 
 
 @step(800)
+def real_right_click():
+    # prawdziwy klik przez serwer X: Qt dorabia zdarzenie „menu kontekstowe” (jak u użytkownika)
+    st["real"] = real_click(vp(), center(), 3)
+
+
+@step(1200)
+def real_right_click_result():
+    if st["real"]:
+        popup = QtWidgets.QApplication.activePopupWidget()
+        check(radial_visible() and popup is RM._menu,
+              "prawdziwy prawy klik otwiera okrągłe menu, a nie menu FreeCAD (aktywne: %s)" % (popup,))
+        if popup is not None:
+            popup.close()
+        st["real_drag"] = real_drag(vp(), center(), 60, 30, 3)
+
+
+@step(1200)
+def real_drag_result():
+    if st.get("real_drag"):
+        check(not radial_visible(), "prawdziwe przeciąganie prawym przyciskiem nie otwiera okrągłego menu")
+        popup = QtWidgets.QApplication.activePopupWidget()
+        if popup is not None:
+            popup.close()
+
+
+@step(400)
 def open_radial():
     right_click()
 

@@ -58,8 +58,16 @@ def _label(command):
 
 
 def _is_3d_viewport(obj):
-    parent = obj.parentWidget() if isinstance(obj, QtWidgets.QWidget) else None
-    return parent is not None and parent.metaObject().className() == "Gui::View3DInventorViewer"
+    """Widżet widoku 3D FreeCAD: sama przeglądarka albo jej obszar rysowania (zależnie od kompilacji
+    FreeCAD to QOpenGLWidget wewnątrz przeglądarki albo sama przeglądarka)."""
+    w = obj if isinstance(obj, QtWidgets.QWidget) else None
+    for _ in range(3):
+        if w is None:
+            return False
+        if w.metaObject().className() == "Gui::View3DInventorViewer":
+            return True
+        w = w.parentWidget()
+    return False
 
 
 def radial_allowed():
@@ -180,20 +188,33 @@ class RightClickRouter(QtCore.QObject):
             self.passthrough = False
 
     def freecad_menu(self, vp, pos):
-        """Zwykłe menu kontekstowe FreeCAD: odtworzenie prawego kliku."""
+        """Zwykłe menu kontekstowe FreeCAD: odtworzenie prawego kliku, a gdy to nie wystarczy –
+        zdarzenie menu kontekstowego (zależy od stylu nawigacji i kompilacji FreeCAD)."""
         if vp is None:
             return
         self._send(vp, QtCore.QEvent.MouseButtonPress, pos, QtCore.Qt.RightButton)
         self._send(vp, QtCore.QEvent.MouseButtonRelease, pos, QtCore.Qt.NoButton)
+        if QtWidgets.QApplication.activePopupWidget() is None:
+            point = pos.toPoint() if hasattr(pos, "toPoint") else pos
+            ev = QtGui.QContextMenuEvent(QtGui.QContextMenuEvent.Mouse, point, vp.mapToGlobal(point))
+            self.passthrough = True
+            try:
+                QtWidgets.QApplication.sendEvent(vp, ev)
+            finally:
+                self.passthrough = False
 
     def eventFilter(self, obj, ev):
         if self.passthrough:
             return False
         etype = ev.type()
-        if etype not in (QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease, QtCore.QEvent.MouseMove):
+        if etype not in (QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonRelease, QtCore.QEvent.MouseMove,
+                         QtCore.QEvent.ContextMenu):
             return False
         if not _is_3d_viewport(obj):
             return False
+        if etype == QtCore.QEvent.ContextMenu:
+            # prawdziwy klik: Qt dorabia „menu kontekstowe” – FreeCAD nie może otworzyć na nie swojego menu
+            return self.held is not None or radial_allowed()
         if etype == QtCore.QEvent.MouseButtonPress:
             if ev.button() == QtCore.Qt.RightButton and ev.modifiers() == QtCore.Qt.NoModifier and radial_allowed():
                 self.held = (obj, ev.position(), ev.globalPosition().toPoint())
