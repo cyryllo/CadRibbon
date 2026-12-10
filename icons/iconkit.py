@@ -380,11 +380,14 @@ def style_attrs(style, theme, shape, category):
         "lens.fill": ("#93c5fd" if theme == "light" else "#1e40af", c["base"], 1.5, ""),
         "ok": (c["green"], PAL[theme]["bg"], 1.3, ""),
         "ok.line": ("none", c["green"], 2.2, ""),
-        "path.back": ("none", c["magenta"], 1.4, 'stroke-opacity=".45"'),
-        "path.thick": ("none", c["magenta"], 2.6, ""),
+        "path": ("none", c["magenta"], 1.1, ""),
+        "path.back": ("none", c["magenta"], 1.0, 'stroke-opacity=".45"'),
+        "path.thick": ("none", c["magenta"], 1.8, ""),
         "body.thick": ("none", c["base"], 2.6, ""),
         "sphere": ("#c3cdd9" if theme == "light" else "#8e9db0", "#1e293b" if theme == "light" else "#0f172a", 0.9, ""),
         "joint.line": ("none", c["green"], 2.2, ""),
+        "badge.gray": ("#64748b" if theme == "light" else "#94a3b8", PAL[theme]["bg"], 1.3, ""),
+        "accent.dot": (c["blue"], PAL[theme]["bg"], 1.0, ""),
     }
     if role in extra_roles:
         return extra_roles[role]
