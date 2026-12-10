@@ -41,7 +41,8 @@ np. przy narożniku: zaokrąglij lub sfazuj narożnik), „Powtórz” ostatnią
 Ukryj zaznaczone, Izoluj (i Zakończ izolację), Dopasuj widok, Menu FreeCAD…. W szkicu, gdy żadne narzędzie
 nie jest aktywne: linia, prostokąt, okrąg, łuk, przytnij, wymiar, wiązania i Zakończ szkic; podczas rysowania
 prawy przycisk kończy narzędzie jak dotąd. Przeciąganie prawym przyciskiem obraca widok jak dotąd.</li>
-<li><b>Zakładki innych workbenchy</b> (CAM, Draft, FEM, TechDraw…) budowane z ich pasków narzędzi.</li>
+<li><b>Zakładki innych workbenchy</b> (CAM, Draft, FEM, TechDraw…) budowane z ich pasków narzędzi;
+CAM, złożenia, TechDraw, Draft i FEM z ikonami w stylu dodatku.</li>
 <li><b>Własny układ wstążki</b> bez programowania: zakładka „Układ wstążki” w tym oknie.</li>
 <li><b>Okno zadań w stylu Fusion</b>: ikona i krótka nazwa operacji w nagłówku (np. WYCIĄGNIĘCIE),
 nasze ikony sekcji, OK i Anuluj na dole po prawej, zaraz pod parametrami.</li>

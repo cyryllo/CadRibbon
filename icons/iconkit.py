@@ -388,6 +388,12 @@ def style_attrs(style, theme, shape, category):
         "joint.line": ("none", c["green"], 2.2, ""),
         "badge.gray": ("#64748b" if theme == "light" else "#94a3b8", PAL[theme]["bg"], 1.3, ""),
         "accent.dot": (c["blue"], PAL[theme]["bg"], 1.0, ""),
+        "force": ("none", c["red"], 2.1, ""),  # FEM: siły i obciążenia
+        "accent.thin": ("none", c["blue"], 1.0, ""),
+        "res.red": ("#ef4444", "none", 0, ""),  # FEM: mapa wyników
+        "res.yellow": ("#facc15", "none", 0, ""),
+        "res.green": ("#22c55e", "none", 0, ""),
+        "res.blue": ("#3b82f6", "none", 0, ""),
     }
     if role in extra_roles:
         return extra_roles[role]

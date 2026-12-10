@@ -74,6 +74,9 @@ Plan prac jest w `TODO.md`.
   (rzut izometryczny; role: bryła, materiał dodany/usuwany, pomocnicze, szkic, wiązania, ścieżki CAM, złącza).
   Wygląd nadaje styl (wybrany B „Bryła 3D”; A i C zostały jako propozycje) i motyw (light/dark).
   `python3 icons/build_icons.py` generuje `CadRibbon/icons` i `workbench_icons.json`.
+  `icons/iconset_cam.py` (CAM) i `icons/iconset_wb.py` (TechDraw, Draft, FEM) to ikony zakładek workbenchy;
+  mapa komend w `build_icons.py` (`WORKBENCH_ICONS`, warianty komend grupowych przez `variants()`).
+  Po aktualizacji FreeCAD `test_workbench_tabs` wypisze komendy z pasków bez naszej ikony.
   `python3 mockup/build_icon_board.py <katalog_makiety>` tworzy planszę zestawu do makiety.
   Na bryłach strzałki w ciemnym motywie są jasne (`accent.over`, `cut.arrow`): kolorowe zlewały się z bryłą.
 - Makieta (canvas): https://claude.ai/artifact/RGbhJnZu7PTAkHSqi9MA8t. Ekrany „Wstążka” i „Mapa” używają ikon

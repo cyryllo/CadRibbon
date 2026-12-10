@@ -374,7 +374,8 @@ def more(I):
                        [circle(7, 13, 4.2, "body.flat"), circle(17.5, 9, 3, "add.flat"),
                         line(5.4, 9.1, 16.4, 6.2, "joint"), line(8.6, 16.9, 18.6, 11.8, "joint")])
     from iconset_cam import cam_icons  # CAM w wersji 2 (blok + narzędzie + ścieżka)
-    return cam_icons(I)
+    from iconset_wb import wb_icons  # TechDraw, Draft, FEM
+    return wb_icons(cam_icons(I))
 
 
 def badge_play_small():
