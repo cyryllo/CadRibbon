@@ -6,7 +6,7 @@
    "icon": "component_new.svg"
   },
   "body": {
-   "label": "Nowa bryła (Body)",
+   "label": "Nowa bryła",
    "command": "PartDesign_Body",
    "icon": "body_new.svg"
   },
@@ -400,6 +400,7 @@
     {
      "label": "UTWÓRZ",
      "primary": [
+      "body",
       "component",
       "sketch",
       "pad",
@@ -408,8 +409,8 @@
       "hole"
      ],
      "items": [
-      "component",
       "body",
+      "component",
       "sketch",
       "pad",
       "pocket",

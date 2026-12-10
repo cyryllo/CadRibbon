@@ -20,7 +20,7 @@ with open(os.path.join(HERE, "icon_assets.json"), encoding="utf-8") as _f:
 CMDS = {
     # bryła / utwórz
     "component":   ("Nowy komponent", "CadRibbon_NewComponent", "component_new"),
-    "body":        ("Nowa bryła (Body)", "PartDesign_Body", "body_new"),
+    "body":        ("Nowa bryła", "PartDesign_Body", "body_new"),
     "sketch":      ("Utwórz szkic", "CadRibbon_NewSketch", "sketch"),
     "pad":         ("Wyciągnięcie", "PartDesign_Pad", "pad"),
     "pocket":      ("Wycięcie", "PartDesign_Pocket", "pocket"),
@@ -111,8 +111,8 @@ CMDS = {
 
 TABS = [
     {"id": "solid", "label": "BRYŁA", "note": "Modelowanie brył (PartDesign) z narzędziami złożenia i pomiaru", "groups": [
-        {"label": "UTWÓRZ", "primary": ["component", "sketch", "pad", "pocket", "revolve", "hole"],
-         "items": ["component", "body", "sketch", "pad", "pocket", "revolve", "groove", "loft", "sweep", "helix", "box", "cylinder", "hole", "mirror", "pat_lin", "pat_pol"]},
+        {"label": "UTWÓRZ", "primary": ["body", "component", "sketch", "pad", "pocket", "revolve", "hole"],
+         "items": ["body", "component", "sketch", "pad", "pocket", "revolve", "groove", "loft", "sweep", "helix", "box", "cylinder", "hole", "mirror", "pat_lin", "pat_pol"]},
         {"label": "MODYFIKUJ", "primary": ["fillet", "chamfer", "shell", "draft", "boolean"],
          "items": ["fillet", "chamfer", "shell", "draft", "boolean", "transform"]},
         {"label": "KONSTRUKCJA", "primary": ["d_plane", "d_line"],

@@ -1,5 +1,5 @@
 # „Nowy komponent”: Część z bryłą, aktywna; szkice trafiają do właściwego komponentu;
-# zaznaczenie nie staje się bazą nowej bryły.
+# zaznaczenie nie staje się bazą nowej bryły; „Nowa bryła” dodaje bryłę do aktywnego komponentu.
 import os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E401,E702
 from harness import App, Gui, check, click_3d, objects, run, step  # noqa: E402
 import cadribbon_ui as R  # noqa: E402
@@ -52,6 +52,20 @@ def check_second_sketch():
     sketches = [s for s in objects("Sketcher::SketchObject") if s in body2.Group]
     check(len(sketches) == 1, "szkic trafił do Komponent2")
     Gui.ActiveDocument.resetEdit()
+
+
+@step(1000)
+def new_body():
+    part = objects("App::Part")[1]
+    before = [o for o in part.Group if o.isDerivedFrom("PartDesign::Body")]
+    Gui.Selection.clearSelection()
+    R.run_command("PartDesign_Body")  # przycisk „Nowa bryła”
+    after = [o for o in part.Group if o.isDerivedFrom("PartDesign::Body")]
+    check(len(after) == len(before) + 1, "„Nowa bryła” dodaje bryłę do aktywnego komponentu (%d -> %d)"
+          % (len(before), len(after)))
+    check(active("pdbody") in after and active("pdbody") not in before, "nowa bryła jest aktywna")
+    first = R._ribbon.layout_data["tabs"][0]["groups"][0]["primary"][:2]
+    check(first == ["body", "component"], "„Nowa bryła” przed „Nowy komponent” na wstążce: %s" % first)
 
 
 run()

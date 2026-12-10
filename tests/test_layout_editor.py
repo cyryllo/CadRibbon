@@ -87,7 +87,7 @@ def renamed():
 def reset():
     check(not os.path.exists(R.user_layout_path()), "„Przywróć domyślny” usuwa plik użytkownika")
     check(ribbon().layout_data == R.default_layout(), "wstążka wróciła do układu domyślnego")
-    check(first_group_commands()[0] == "CadRibbon_NewComponent", "pierwszy przycisk znów Nowy komponent")
+    check(first_group_commands()[0] == "PartDesign_Body", "pierwszy przycisk znów Nowa bryła (układ domyślny)")
 
 
 run()
