@@ -116,9 +116,11 @@ PY
     if [ $? -eq 0 ]; then PASSED=$((PASSED + 1)); else FAILED=$((FAILED + 1)); fi
 }
 
-ALL="ribbon layout_commands sketch component multi_body search_keys radial about layout_editor workbench_tabs task_panel timeline image_plane light_theme"
+ALL="ribbon layout_commands sketch component multi_body search_keys radial about layout_editor workbench_tabs task_panel timeline image_plane light_theme english"
 # testy na domyślnej konfiguracji FreeCAD (bez ustawień użytkownika)
 DEFAULT_CONFIG_TESTS="light_theme"
+# testy z FreeCAD ustawionym na angielski (dodatek wybiera wtedy angielski interfejs)
+ENGLISH_TESTS="english"
 SELECTED=${*:-$ALL}
 
 for t in $SELECTED; do
@@ -126,6 +128,9 @@ for t in $SELECTED; do
     fresh=0
     case " $DEFAULT_CONFIG_TESTS " in *" $t "*) fresh=1 ;; esac
     make_home "$home" 1 "$fresh"
+    case " $ENGLISH_TESTS " in
+        *" $t "*) python3 "$TESTS/set_param.py" "$home/user.cfg" BaseApp/Preferences/General Language English ;;
+    esac
     run_one "$t" "test_$t.py" "$home" 1
     if [ "$t" = ribbon ]; then
         # ta sama konfiguracja, ale bez dodatku: klasyczne paski muszą wrócić

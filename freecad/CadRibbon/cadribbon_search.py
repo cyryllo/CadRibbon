@@ -11,6 +11,8 @@ import unicodedata
 
 import FreeCAD as App
 import FreeCADGui as Gui
+
+from .cadribbon_i18n import tr
 from PySide import QtCore, QtGui, QtWidgets
 
 PARAM = "User parameter:BaseApp/Preferences/Mod/CadRibbon"
@@ -46,7 +48,7 @@ def build_index():
         seen.add(command)
         texts = [normalize(label)] + [normalize(t) for t in extra if t]
         entries.append({"label": label, "command": command, "icon": icon, "where": where,
-                        "texts": texts, "ribbon": where.startswith("Wstążka")})
+                        "texts": texts, "ribbon": where.startswith(tr("Wstążka"))})
 
     for tab in layout["tabs"]:
         for group in tab["groups"]:
@@ -60,8 +62,8 @@ def build_index():
                         extra.append(cmd.getInfo().get("menuText", ""))
                     except Exception:
                         pass
-                add(spec["label"], spec["command"], R.command_icon(spec),
-                    "Wstążka › %s › %s" % (tab["label"].capitalize(), group["label"].capitalize()), extra)
+                add(tr(spec["label"]), spec["command"], R.command_icon(spec),
+                    tr("Wstążka › %s › %s") % (tr(tab["label"]).capitalize(), tr(group["label"]).capitalize()), extra)
 
     for base in sorted(Gui.Command.listAll()):
         if base in SKIP or base.startswith("CadRibbon_"):
@@ -127,7 +129,7 @@ class CommandSearch(QtWidgets.QFrame):
         box.setContentsMargins(10, 10, 10, 8)
         box.setSpacing(6)
         self.edit = QtWidgets.QLineEdit(self)
-        self.edit.setPlaceholderText("Szukaj komendy… (np. walec, otwór, pad)")
+        self.edit.setPlaceholderText(tr("Szukaj komendy… (np. walec, otwór, pad)"))
         self.edit.setClearButtonEnabled(True)
         self.edit.textChanged.connect(self.refresh)
         self.edit.installEventFilter(self)
@@ -149,7 +151,7 @@ class CommandSearch(QtWidgets.QFrame):
         header.setSectionResizeMode(1, QtWidgets.QHeaderView.ResizeToContents)
         header.setSectionResizeMode(2, QtWidgets.QHeaderView.ResizeToContents)
         box.addWidget(self.list)
-        hint = QtWidgets.QLabel("↑ ↓ wybór   ·   Enter uruchom   ·   Esc zamknij", self)
+        hint = QtWidgets.QLabel(tr("↑ ↓ wybór   ·   Enter uruchom   ·   Esc zamknij"), self)
         hint.setStyleSheet("color: gray; font-size: 8pt;")
         box.addWidget(hint)
         self.resize(620, 460)
@@ -200,7 +202,7 @@ class CommandSearch(QtWidgets.QFrame):
                 item.setForeground(col, gray)
             if not active:
                 item.setForeground(0, gray)
-                item.setToolTip(0, "%s – teraz niedostępna" % e["command"])
+                item.setToolTip(0, tr("%s – teraz niedostępna") % e["command"])
             self.list.addTopLevelItem(item)
         if self.list.topLevelItemCount():
             self.list.setCurrentItem(self.list.topLevelItem(0))
@@ -232,7 +234,7 @@ class CommandSearch(QtWidgets.QFrame):
             active, _ = R.command_state(command)
             if not active:
                 Gui.getMainWindow().statusBar().showMessage(
-                    "„%s” jest teraz niedostępna (np. wymaga zaznaczenia)" % item.text(0), 5000)
+                    tr("„%s” jest teraz niedostępna (np. wymaga zaznaczenia)") % item.text(0), 5000)
             R.run_command(command)
 
         QtCore.QTimer.singleShot(0, go)

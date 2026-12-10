@@ -37,7 +37,7 @@ has no equivalent (new component, sketch-plane picker, image plane).
 These keys take precedence over some of FreeCAD's single-letter sketch shortcuts (for example `C` coincident,
 `L` horizontal distance, `T` tangent); `H` and `V` keep their FreeCAD meaning. CadRibbon does **not** change your
 FreeCAD shortcut configuration — it intercepts the keys only while enabled. Turn them off in the settings
-dialog ("Fusion-style shortcuts") to get FreeCAD's behaviour back.
+dialog ("Single-key CAD shortcuts") to get FreeCAD's behaviour back.
 
 ## What CadRibbon changes in FreeCAD's interface
 - It **hides the classic toolbars** of the active workbench while the ribbon is shown. It records which toolbars

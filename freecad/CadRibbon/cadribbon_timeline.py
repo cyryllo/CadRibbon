@@ -16,6 +16,8 @@ usuwanie obiektów z Pythona wywracało FreeCAD). Stan sprawdza cykliczny `tick(
 
 import FreeCAD as App
 import FreeCADGui as Gui
+
+from .cadribbon_i18n import tr
 from PySide import QtCore, QtGui, QtWidgets
 
 TOOLBAR_NAME = "CadRibbonTimeline"
@@ -79,7 +81,7 @@ def type_name(obj):
 def has_problem(obj):
     state = getattr(obj, "State", []) or []
     if any(s in state for s in ("Invalid", "Error")):
-        return "błąd przeliczenia"
+        return tr("błąd przeliczenia")
     from . import cadribbon_task as T
     return T.shape_problem(obj)
 
@@ -92,7 +94,7 @@ def move_tip(body, target):
     if old == target:
         return True
     doc = body.Document
-    doc.openTransaction("Przesuń znacznik osi czasu")
+    doc.openTransaction(tr("Przesuń znacznik osi czasu"))
     try:
         body.Tip = target
         if old is not None and old.ViewObject is not None:
@@ -290,12 +292,12 @@ class Strip(QtWidgets.QWidget):
                 obj = self.items[i]
                 notes = []
                 if i >= self.marker_boundary():
-                    notes.append("cofnięta (za znacznikiem)")
+                    notes.append(tr("cofnięta (za znacznikiem)"))
                 if getattr(obj, "Suppressed", False):
-                    notes.append("wyłączona")
+                    notes.append(tr("wyłączona"))
                 if self.problems.get(i):
                     notes.append("⚠ " + self.problems[i])
-                text = "<b>%s</b><br>%s%s<br><i>dwuklik – edycja, prawy klik – menu</i>" % (
+                text = tr("<b>%s</b><br>%s%s<br><i>dwuklik – edycja, prawy klik – menu</i>") % (
                     obj.Label, type_name(obj), ("<br>" + "<br>".join(notes)) if notes else "")
                 QtWidgets.QToolTip.showText(ev.globalPos(), text, self)
             else:
@@ -310,13 +312,13 @@ class Timeline(QtWidgets.QWidget):
         self.setObjectName("CadRibbonTimelineBar")
         self.body = None
         self.signature = None
-        self.empty_text = "Brak bryły – utwórz albo aktywuj bryłę, aby zobaczyć jej historię"
+        self.empty_text = tr("Brak bryły – utwórz albo aktywuj bryłę, aby zobaczyć jej historię")
         layout = QtWidgets.QHBoxLayout(self)
         layout.setContentsMargins(6, 2, 6, 2)
         layout.setSpacing(2)
         self.buttons = {}
-        for kind, tip in (("start", "Na początek historii"), ("prev", "Krok wstecz"),
-                          ("next", "Krok naprzód"), ("end", "Na koniec historii")):
+        for kind, tip in (("start", tr("Na początek historii")), ("prev", tr("Krok wstecz")),
+                          ("next", tr("Krok naprzód")), ("end", tr("Na koniec historii"))):
             b = QtWidgets.QToolButton(self)
             b.setAutoRaise(True)
             b.setToolTip(tip)
@@ -402,7 +404,7 @@ class Timeline(QtWidgets.QWidget):
 
     def move_to_boundary(self, boundary):
         if Gui.Control.activeDialog():
-            Gui.getMainWindow().statusBar().showMessage("Zakończ bieżącą operację, zanim przesuniesz znacznik", 4000)
+            Gui.getMainWindow().statusBar().showMessage(tr("Zakończ bieżącą operację, zanim przesuniesz znacznik"), 4000)
             return False
         ok = move_tip(self.body, self.solid_before(boundary))
         self.refresh(force=True)
@@ -442,17 +444,17 @@ class Timeline(QtWidgets.QWidget):
         if not hasattr(obj, "Suppressed"):
             return
         doc = obj.Document
-        doc.openTransaction("Wyłącz / włącz operację")
+        doc.openTransaction(tr("Wyłącz / włącz operację"))
         obj.Suppressed = not obj.Suppressed
         doc.recompute()
         doc.commitTransaction()
         self.refresh(force=True)
 
     def rename(self, obj):
-        text, ok = QtWidgets.QInputDialog.getText(Gui.getMainWindow(), "Zmień nazwę", "Nowa nazwa:", text=obj.Label)
+        text, ok = QtWidgets.QInputDialog.getText(Gui.getMainWindow(), tr("Zmień nazwę"), tr("Nowa nazwa:"), text=obj.Label)
         if ok and text.strip():
             doc = obj.Document
-            doc.openTransaction("Zmień nazwę")
+            doc.openTransaction(tr("Zmień nazwę"))
             obj.Label = text.strip()
             doc.commitTransaction()
             self.refresh(force=True)
@@ -468,22 +470,22 @@ class Timeline(QtWidgets.QWidget):
         m = self.menu
         m.clear()
         busy = bool(Gui.Control.activeDialog())
-        act = m.addAction("Edytuj")
+        act = m.addAction(tr("Edytuj"))
         act.setEnabled(not busy)
         act.triggered.connect(lambda *_: self.edit(obj))
         if is_solid_feature(obj):
             idx = self.strip.items.index(obj)
-            act = m.addAction("Przesuń znacznik za tę operację")
+            act = m.addAction(tr("Przesuń znacznik za tę operację"))
             act.setEnabled(not busy and idx != self.strip.tip_index)
             act.triggered.connect(lambda *_: self.move_to_boundary(idx + 1))
         if hasattr(obj, "Suppressed"):
-            act = m.addAction("Włącz operację" if obj.Suppressed else "Wyłącz operację")
+            act = m.addAction(tr("Włącz operację") if obj.Suppressed else tr("Wyłącz operację"))
             act.setEnabled(not busy)
             act.triggered.connect(lambda *_: self.toggle_suppress(obj))
         m.addSeparator()
-        act = m.addAction("Zmień nazwę…")
+        act = m.addAction(tr("Zmień nazwę…"))
         act.triggered.connect(lambda *_: self.rename(obj))
-        act = m.addAction("Usuń")
+        act = m.addAction(tr("Usuń"))
         act.setEnabled(not busy)
         act.triggered.connect(lambda *_: self.delete(obj))
         if run:
@@ -496,7 +498,7 @@ def install(mw):
     global _timeline
     if _timeline is not None:
         return _timeline
-    toolbar = QtWidgets.QToolBar("Oś czasu (CadRibbon)", mw)
+    toolbar = QtWidgets.QToolBar(tr("Oś czasu (CadRibbon)"), mw)
     toolbar.setObjectName(TOOLBAR_NAME)
     toolbar.setMovable(False)
     toolbar.setFloatable(False)

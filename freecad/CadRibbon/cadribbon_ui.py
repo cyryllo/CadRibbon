@@ -14,6 +14,8 @@ from functools import partial
 
 import FreeCAD as App
 import FreeCADGui as Gui
+
+from .cadribbon_i18n import tr
 from PySide import QtCore, QtGui, QtWidgets
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -31,17 +33,17 @@ WORKBENCH_BY_PREFIX = (
     ("Spreadsheet_", "SpreadsheetWorkbench"),
 )
 
-CADRIBBON_VERSION = "0.13.0"
-ICON_SIZES = (("Małe", 34), ("Średnie", 40), ("Duże", 48))
+CADRIBBON_VERSION = "0.14.0"
+ICON_SIZES = ((tr("Małe"), 34), (tr("Średnie"), 40), (tr("Duże"), 48))
 # opcje: (klucz, opis, parametr, domyślna wartość parametru, opis odwrotny do parametru, metoda po zmianie)
 OPTIONS = (
-    ("keys", "Skróty jak w Fusion (S, L, C, R, E…)", "FusionKeys", True, False, None),
-    ("radial", "Okrągłe menu pod prawym przyciskiem w widoku 3D", "RadialMenu", True, False, None),
-    ("labels", "Podpisy pod ikonami", "ShowLabels", False, False, "build_pages"),
-    ("classic", "Pokaż klasyczne paski narzędzi", "HideToolbars", True, True, "apply_toolbars"),
-    ("watchers", "Podpowiedzi komend w panelu zadań", "HideTaskWatchers", True, True, "apply_task_watchers"),
-    ("task_style", "Nowy wygląd okna zadań", "StyleTaskPanel", True, False, "apply_task_style"),
-    ("timeline", "Oś czasu (historia bryły) na dole okna", "ShowTimeline", True, False, "apply_timeline"),
+    ("keys", tr("Skróty jak w Fusion (S, L, C, R, E…)"), "FusionKeys", True, False, None),
+    ("radial", tr("Okrągłe menu pod prawym przyciskiem w widoku 3D"), "RadialMenu", True, False, None),
+    ("labels", tr("Podpisy pod ikonami"), "ShowLabels", False, False, "build_pages"),
+    ("classic", tr("Pokaż klasyczne paski narzędzi"), "HideToolbars", True, True, "apply_toolbars"),
+    ("watchers", tr("Podpowiedzi komend w panelu zadań"), "HideTaskWatchers", True, True, "apply_task_watchers"),
+    ("task_style", tr("Nowy wygląd okna zadań"), "StyleTaskPanel", True, False, "apply_task_style"),
+    ("timeline", tr("Oś czasu (historia bryły) na dole okna"), "ShowTimeline", True, False, "apply_timeline"),
 )
 DEFAULT_ICON_SIZE = 40
 QUICK_ICON_SIZE = 26
@@ -49,13 +51,13 @@ ICON_SIZE_PARAM = "RibbonIconSize"  # nowa nazwa: stare „IconSize” (domyśln
 
 # szybki dostęp na lewo od zakładek: (ikona, komenda, podpis); None = separator
 QUICK_ACCESS = (
-    ("home", "Start_Start", "Strona startowa"),
-    ("file_new", "Std_New", "Nowy projekt"),
-    ("file_open", "Std_Open", "Otwórz projekt"),
-    ("save", "Std_Save", "Zapisz"),
+    ("home", "Start_Start", tr("Strona startowa")),
+    ("file_new", "Std_New", tr("Nowy projekt")),
+    ("file_open", "Std_Open", tr("Otwórz projekt")),
+    ("save", "Std_Save", tr("Zapisz")),
     (None, None, None),
-    ("undo", "Std_Undo", "Cofnij"),
-    ("redo", "Std_Redo", "Ponów"),
+    ("undo", "Std_Undo", tr("Cofnij")),
+    ("redo", "Std_Redo", tr("Ponów")),
     (None, None, None),
 )
 
@@ -384,7 +386,7 @@ class CommandButton(QtWidgets.QToolButton):
     def __init__(self, spec, icon_size, show_label, parent=None):
         super().__init__(parent)
         self.setObjectName("CadRibbonCmd")
-        self.label = spec["label"]
+        self.label = tr(spec["label"])
         self.command = spec["command"]
         self.setIcon(command_icon(spec))
         self.setIconSize(QtCore.QSize(icon_size, icon_size))
@@ -426,7 +428,7 @@ class RibbonGroup(QtWidgets.QWidget):
         self.entries = []
         for key in group["items"]:
             spec = commands[key]
-            act = self.menu.addAction(command_icon(spec), spec["label"])
+            act = self.menu.addAction(command_icon(spec), tr(spec["label"]))
             act.setToolTip(spec["command"])
             act.triggered.connect(partial(run_command, spec["command"]))
             self.entries.append((act, spec))
@@ -434,7 +436,7 @@ class RibbonGroup(QtWidgets.QWidget):
 
         label = QtWidgets.QToolButton(self)
         label.setObjectName("CadRibbonGroup")
-        label.setText(group["label"] + "  ▾")
+        label.setText(tr(group["label"]) + "  ▾")
         label.setPopupMode(QtWidgets.QToolButton.InstantPopup)
         label.setMenu(self.menu)
         label.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -444,7 +446,7 @@ class RibbonGroup(QtWidgets.QWidget):
         for act, spec in self.entries:
             active, shortcut = command_state(spec["command"])
             act.setEnabled(active)
-            act.setText(spec["label"] + ("\t" + shortcut if shortcut else ""))
+            act.setText(tr(spec["label"]) + ("\t" + shortcut if shortcut else ""))
 
     def refresh_buttons(self):
         for btn in self.buttons:
@@ -595,16 +597,16 @@ class Ribbon(QtWidgets.QFrame):
         self.tabs.setExpanding(False)
         self.tabs.setFocusPolicy(QtCore.Qt.NoFocus)
         for tab in self.layout_data["tabs"]:
-            self.tabs.setTabData(self.tabs.addTab(tab["label"]), tab["id"])
+            self.tabs.setTabData(self.tabs.addTab(tr(tab["label"])), tab["id"])
         top.addWidget(self.tabs)
         top.addStretch(1)
 
         self.search_btn = QtWidgets.QToolButton(bar)
         self.search_btn.setObjectName("CadRibbonSearchBtn")
         self.search_btn.setIcon(icon("search.svg"))
-        self.search_btn.setText("Szukaj komendy        S")
+        self.search_btn.setText(tr("Szukaj komendy        S"))
         self.search_btn.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
-        self.search_btn.setToolTip("Wyszukiwarka komend (klawisz S)")
+        self.search_btn.setToolTip(tr("Wyszukiwarka komend (klawisz S)"))
         self.search_btn.setFocusPolicy(QtCore.Qt.NoFocus)
         self.search_btn.clicked.connect(self.open_search)
         top.addWidget(self.search_btn)
@@ -614,11 +616,11 @@ class Ribbon(QtWidgets.QFrame):
         self.help_btn.setIconSize(QtCore.QSize(QUICK_ICON_SIZE, QUICK_ICON_SIZE))
         self.help_btn.setAutoRaise(True)
         self.help_btn.setFocusPolicy(QtCore.Qt.NoFocus)
-        self.help_btn.setToolTip("Ustawienia, skróty i informacje o wstążce")
+        self.help_btn.setToolTip(tr("Ustawienia, skróty i informacje o wstążce"))
         self.help_btn.clicked.connect(lambda *_: self.open_about())
         top.addWidget(self.help_btn)
         self.wb_combo = QtWidgets.QComboBox(bar)
-        self.wb_combo.setToolTip("Środowisko pracy FreeCAD (workbench)")
+        self.wb_combo.setToolTip(tr("Środowisko pracy FreeCAD (workbench)"))
         self.wb_combo.setFocusPolicy(QtCore.Qt.NoFocus)
         self.fill_workbenches()
         self.wb_combo.activated.connect(self.on_workbench_chosen)
@@ -650,7 +652,7 @@ class Ribbon(QtWidgets.QFrame):
         while self.tabs.count():
             self.tabs.removeTab(0)
         for tab in self.layout_data["tabs"]:
-            self.tabs.setTabData(self.tabs.addTab(tab["label"]), tab["id"])
+            self.tabs.setTabData(self.tabs.addTab(tr(tab["label"])), tab["id"])
         index = self.tab_index(current)
         self.tabs.setCurrentIndex(max(0, index))
         self.tabs.blockSignals(False)
@@ -768,7 +770,7 @@ class Ribbon(QtWidgets.QFrame):
         label = (getattr(wb, "MenuText", "") or name).upper()
         index = self.tabs.addTab(label)
         self.tabs.setTabData(index, "wb:" + name)
-        self.tabs.setTabToolTip(index, "Narzędzia środowiska %s" % (getattr(wb, "MenuText", "") or name))
+        self.tabs.setTabToolTip(index, tr("Narzędzia środowiska %s") % (getattr(wb, "MenuText", "") or name))
         self.dynamic_wb = name
         return True
 
@@ -1000,7 +1002,7 @@ class Ribbon(QtWidgets.QFrame):
             a.setCheckable(True)
             a.setChecked(option_checked(key))
             actions[a] = key
-        sizes = menu.addMenu("Rozmiar ikon")
+        sizes = menu.addMenu(tr("Rozmiar ikon"))
         size_actions = {}
         for text, size in ICON_SIZES:
             a = sizes.addAction(text)
@@ -1008,7 +1010,7 @@ class Ribbon(QtWidgets.QFrame):
             a.setChecked(params().GetInt(ICON_SIZE_PARAM, DEFAULT_ICON_SIZE) == size)
             size_actions[a] = size
         menu.addSeparator()
-        about = menu.addAction(icon("help.svg"), "Ustawienia, skróty i informacje…")
+        about = menu.addAction(icon("help.svg"), tr("Ustawienia, skróty i informacje…"))
         chosen = menu.exec_(ev.globalPos())
         if chosen in actions:
             self.set_option(actions[chosen], chosen.isChecked())
@@ -1037,7 +1039,7 @@ def install():
     if _ribbon is not None:
         return _ribbon
     mw = Gui.getMainWindow()
-    toolbar = QtWidgets.QToolBar("Wstążka (CadRibbon)", mw)
+    toolbar = QtWidgets.QToolBar(tr("Wstążka (CadRibbon)"), mw)
     toolbar.setObjectName(TOOLBAR_NAME)
     toolbar.setMovable(False)
     toolbar.setFloatable(False)

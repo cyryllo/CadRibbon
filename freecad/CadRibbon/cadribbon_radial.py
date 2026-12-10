@@ -20,6 +20,8 @@ from functools import partial
 
 import FreeCAD as App
 import FreeCADGui as Gui
+
+from .cadribbon_i18n import tr
 from PySide import QtCore, QtGui, QtWidgets
 
 DRAG_PX = 6
@@ -35,60 +37,60 @@ UNISOLATE = "@unisolate"
 
 # okrąg: pozycja N to zawsze „Powtórz”; dalej 7 pozycji zgodnie z ruchem wskazówek zegara (NE … NW)
 RING = {
-    "none": (("sketch.svg", "Utwórz szkic", "CadRibbon_NewSketch"), ("pad.svg", "Wyciągnięcie", "PartDesign_Pad"),
-             ("hole.svg", "Otwór", "PartDesign_Hole"), ("measure.svg", "Pomiar", "Std_Measure"),
-             ("transform.svg", "Przesuń / obróć", "Std_TransformManip"), ("pocket.svg", "Wycięcie", "PartDesign_Pocket"),
-             ("fillet.svg", "Zaokrąglenie", "PartDesign_Fillet")),
-    "face": (("sketch.svg", "Szkic na ścianie", "CadRibbon_NewSketch"), ("pad.svg", "Wyciągnij ścianę", "PartDesign_Pad"),
-             ("shell.svg", "Skorupa", "PartDesign_Thickness"), ("measure.svg", "Pomiar", "Std_Measure"),
-             ("draft.svg", "Pochylenie", "PartDesign_Draft"), ("pocket.svg", "Wycięcie", "PartDesign_Pocket"),
-             ("datum_plane.svg", "Płaszczyzna odsunięta", "PartDesign_Plane")),
+    "none": (("sketch.svg", tr("Utwórz szkic"), "CadRibbon_NewSketch"), ("pad.svg", tr("Wyciągnięcie"), "PartDesign_Pad"),
+             ("hole.svg", tr("Otwór"), "PartDesign_Hole"), ("measure.svg", tr("Pomiar"), "Std_Measure"),
+             ("transform.svg", tr("Przesuń / obróć"), "Std_TransformManip"), ("pocket.svg", tr("Wycięcie"), "PartDesign_Pocket"),
+             ("fillet.svg", tr("Zaokrąglenie"), "PartDesign_Fillet")),
+    "face": (("sketch.svg", tr("Szkic na ścianie"), "CadRibbon_NewSketch"), ("pad.svg", tr("Wyciągnij ścianę"), "PartDesign_Pad"),
+             ("shell.svg", tr("Skorupa"), "PartDesign_Thickness"), ("measure.svg", tr("Pomiar"), "Std_Measure"),
+             ("draft.svg", tr("Pochylenie"), "PartDesign_Draft"), ("pocket.svg", tr("Wycięcie"), "PartDesign_Pocket"),
+             ("datum_plane.svg", tr("Płaszczyzna odsunięta"), "PartDesign_Plane")),
     # ściana zakrzywiona (walec, zaokrąglenie…): szkicu na niej nie zrobisz
-    "face_curved": (("fillet.svg", "Zaokrąglij krawędzie ściany", "PartDesign_Fillet"),
-                    ("chamfer.svg", "Fazuj krawędzie ściany", "PartDesign_Chamfer"),
-                    ("datum_line.svg", "Oś (np. walca)", "PartDesign_Line"), ("measure.svg", "Pomiar", "Std_Measure"),
-                    ("datum_plane.svg", "Płaszczyzna styczna", "PartDesign_Plane"), ("shell.svg", "Skorupa", "PartDesign_Thickness"),
-                    ("draft.svg", "Pochylenie", "PartDesign_Draft")),
-    "edge": (("fillet.svg", "Zaokrąglenie", "PartDesign_Fillet"), ("chamfer.svg", "Fazowanie", "PartDesign_Chamfer"),
-             ("datum_line.svg", "Oś na krawędzi", "PartDesign_Line"), ("measure.svg", "Pomiar", "Std_Measure"),
-             ("datum_point.svg", "Punkt na krawędzi", "PartDesign_Point"),
-             ("datum_plane.svg", "Płaszczyzna prostopadła", "PartDesign_Plane")),
+    "face_curved": (("fillet.svg", tr("Zaokrąglij krawędzie ściany"), "PartDesign_Fillet"),
+                    ("chamfer.svg", tr("Fazuj krawędzie ściany"), "PartDesign_Chamfer"),
+                    ("datum_line.svg", tr("Oś (np. walca)"), "PartDesign_Line"), ("measure.svg", tr("Pomiar"), "Std_Measure"),
+                    ("datum_plane.svg", tr("Płaszczyzna styczna"), "PartDesign_Plane"), ("shell.svg", tr("Skorupa"), "PartDesign_Thickness"),
+                    ("draft.svg", tr("Pochylenie"), "PartDesign_Draft")),
+    "edge": (("fillet.svg", tr("Zaokrąglenie"), "PartDesign_Fillet"), ("chamfer.svg", tr("Fazowanie"), "PartDesign_Chamfer"),
+             ("datum_line.svg", tr("Oś na krawędzi"), "PartDesign_Line"), ("measure.svg", tr("Pomiar"), "Std_Measure"),
+             ("datum_point.svg", tr("Punkt na krawędzi"), "PartDesign_Point"),
+             ("datum_plane.svg", tr("Płaszczyzna prostopadła"), "PartDesign_Plane")),
     # narożnik (wierzchołek): zaokrąglenie/fazowanie wszystkich krawędzi, które się w nim schodzą
-    "vertex": (("fillet.svg", "Zaokrąglij narożnik", CORNER_FILLET), ("chamfer.svg", "Fazuj narożnik", CORNER_CHAMFER),
-               ("datum_point.svg", "Punkt w narożniku", "PartDesign_Point"), ("measure.svg", "Pomiar", "Std_Measure"),
-               ("local_cs.svg", "Układ współrzędnych", "PartDesign_CoordinateSystem")),
+    "vertex": (("fillet.svg", tr("Zaokrąglij narożnik"), CORNER_FILLET), ("chamfer.svg", tr("Fazuj narożnik"), CORNER_CHAMFER),
+               ("datum_point.svg", tr("Punkt w narożniku"), "PartDesign_Point"), ("measure.svg", tr("Pomiar"), "Std_Measure"),
+               ("local_cs.svg", tr("Układ współrzędnych"), "PartDesign_CoordinateSystem")),
     # płaszczyzna bazowa lub pomocnicza
-    "plane": (("sketch.svg", "Szkic na płaszczyźnie", "CadRibbon_NewSketch"),
-              ("datum_plane.svg", "Płaszczyzna odsunięta", "PartDesign_Plane"),
-              ("datum_line.svg", "Oś na płaszczyźnie", "PartDesign_Line"), ("measure.svg", "Pomiar", "Std_Measure"),
-              ("datum_point.svg", "Punkt na płaszczyźnie", "PartDesign_Point"), ("prefs.svg", "Edytuj płaszczyznę", EDIT)),
-    "axis": (("datum_plane.svg", "Płaszczyzna przez oś", "PartDesign_Plane"),
-             ("datum_line.svg", "Oś odsunięta", "PartDesign_Line"), ("datum_point.svg", "Punkt na osi", "PartDesign_Point"),
-             ("measure.svg", "Pomiar", "Std_Measure"), ("prefs.svg", "Edytuj oś", EDIT)),
-    "point": (("datum_plane.svg", "Płaszczyzna przez punkt", "PartDesign_Plane"),
-              ("datum_line.svg", "Oś przez punkt", "PartDesign_Line"), ("datum_point.svg", "Punkt odsunięty", "PartDesign_Point"),
-              ("local_cs.svg", "Układ współrzędnych", "PartDesign_CoordinateSystem"), ("prefs.svg", "Edytuj punkt", EDIT)),
-    "sketch": (("sketch.svg", "Edytuj szkic", EDIT), ("pad.svg", "Wyciągnięcie", "PartDesign_Pad"),
-               ("revolve.svg", "Obrót", "PartDesign_Revolution"), ("hole.svg", "Otwór", "PartDesign_Hole"),
-               ("groove.svg", "Rowek obrotowy", "PartDesign_Groove"), ("pocket.svg", "Wycięcie", "PartDesign_Pocket"),
-               ("loft.svg", "Przejście", "PartDesign_AdditiveLoft")),
-    "body": (("body.svg", "Aktywuj bryłę", ACTIVATE), ("sketch.svg", "Utwórz szkic", "CadRibbon_NewSketch"),
-             ("mirror.svg", "Lustro", "PartDesign_Mirrored"), ("measure.svg", "Pomiar", "Std_Measure"),
-             ("pattern_linear.svg", "Szyk liniowy", "PartDesign_LinearPattern"),
-             ("pattern_polar.svg", "Szyk kołowy", "PartDesign_PolarPattern"),
-             ("transform.svg", "Przesuń / obróć", "Std_TransformManip")),
-    "in_sketch": (("sk_line.svg", "Linia", "Sketcher_CreateLine"), ("sk_rect.svg", "Prostokąt", "Sketcher_CreateRectangle"),
-                  ("sk_circle.svg", "Okrąg", "Sketcher_CreateCircle"), ("c_dimension.svg", "Wymiar", "Sketcher_Dimension"),
-                  ("sk_trim.svg", "Przytnij", "Sketcher_Trimming"), ("sk_arc.svg", "Łuk", "Sketcher_CreateArc"),
-                  ("sk_leave.svg", "Zakończ szkic", "Sketcher_LeaveSketch")),
+    "plane": (("sketch.svg", tr("Szkic na płaszczyźnie"), "CadRibbon_NewSketch"),
+              ("datum_plane.svg", tr("Płaszczyzna odsunięta"), "PartDesign_Plane"),
+              ("datum_line.svg", tr("Oś na płaszczyźnie"), "PartDesign_Line"), ("measure.svg", tr("Pomiar"), "Std_Measure"),
+              ("datum_point.svg", tr("Punkt na płaszczyźnie"), "PartDesign_Point"), ("prefs.svg", tr("Edytuj płaszczyznę"), EDIT)),
+    "axis": (("datum_plane.svg", tr("Płaszczyzna przez oś"), "PartDesign_Plane"),
+             ("datum_line.svg", tr("Oś odsunięta"), "PartDesign_Line"), ("datum_point.svg", tr("Punkt na osi"), "PartDesign_Point"),
+             ("measure.svg", tr("Pomiar"), "Std_Measure"), ("prefs.svg", tr("Edytuj oś"), EDIT)),
+    "point": (("datum_plane.svg", tr("Płaszczyzna przez punkt"), "PartDesign_Plane"),
+              ("datum_line.svg", tr("Oś przez punkt"), "PartDesign_Line"), ("datum_point.svg", tr("Punkt odsunięty"), "PartDesign_Point"),
+              ("local_cs.svg", tr("Układ współrzędnych"), "PartDesign_CoordinateSystem"), ("prefs.svg", tr("Edytuj punkt"), EDIT)),
+    "sketch": (("sketch.svg", tr("Edytuj szkic"), EDIT), ("pad.svg", tr("Wyciągnięcie"), "PartDesign_Pad"),
+               ("revolve.svg", tr("Obrót"), "PartDesign_Revolution"), ("hole.svg", tr("Otwór"), "PartDesign_Hole"),
+               ("groove.svg", tr("Rowek obrotowy"), "PartDesign_Groove"), ("pocket.svg", tr("Wycięcie"), "PartDesign_Pocket"),
+               ("loft.svg", tr("Przejście"), "PartDesign_AdditiveLoft")),
+    "body": (("body.svg", tr("Aktywuj bryłę"), ACTIVATE), ("sketch.svg", tr("Utwórz szkic"), "CadRibbon_NewSketch"),
+             ("mirror.svg", tr("Lustro"), "PartDesign_Mirrored"), ("measure.svg", tr("Pomiar"), "Std_Measure"),
+             ("pattern_linear.svg", tr("Szyk liniowy"), "PartDesign_LinearPattern"),
+             ("pattern_polar.svg", tr("Szyk kołowy"), "PartDesign_PolarPattern"),
+             ("transform.svg", tr("Przesuń / obróć"), "Std_TransformManip")),
+    "in_sketch": (("sk_line.svg", tr("Linia"), "Sketcher_CreateLine"), ("sk_rect.svg", tr("Prostokąt"), "Sketcher_CreateRectangle"),
+                  ("sk_circle.svg", tr("Okrąg"), "Sketcher_CreateCircle"), ("c_dimension.svg", tr("Wymiar"), "Sketcher_Dimension"),
+                  ("sk_trim.svg", tr("Przytnij"), "Sketcher_Trimming"), ("sk_arc.svg", tr("Łuk"), "Sketcher_CreateArc"),
+                  ("sk_leave.svg", tr("Zakończ szkic"), "Sketcher_LeaveSketch")),
 }
 # lista pod okręgiem
-LIST_MODEL = (("Szukaj komendy…", SEARCH, "S"), ("Ukryj zaznaczone", "Std_HideSelection", ""),
-              ("Izoluj zaznaczone", ISOLATE, ""), ("Dopasuj widok", "Std_ViewFitAll", ""),
-              ("Menu FreeCAD…", FREECAD_MENU, ""))
-LIST_SKETCH = (("Zbieżność", "Sketcher_ConstrainCoincidentUnified", ""), ("Poziomo / pionowo", "Sketcher_ConstrainHorVer", ""),
-               ("Styczność", "Sketcher_ConstrainTangent", ""), ("Linia konstrukcyjna", "Sketcher_ToggleConstruction", "X"),
-               ("Szukaj komendy…", SEARCH, "S"), ("Menu FreeCAD…", FREECAD_MENU, ""))
+LIST_MODEL = ((tr("Szukaj komendy…"), SEARCH, "S"), (tr("Ukryj zaznaczone"), "Std_HideSelection", ""),
+              (tr("Izoluj zaznaczone"), ISOLATE, ""), (tr("Dopasuj widok"), "Std_ViewFitAll", ""),
+              (tr("Menu FreeCAD…"), FREECAD_MENU, ""))
+LIST_SKETCH = ((tr("Zbieżność"), "Sketcher_ConstrainCoincidentUnified", ""), (tr("Poziomo / pionowo"), "Sketcher_ConstrainHorVer", ""),
+               (tr("Styczność"), "Sketcher_ConstrainTangent", ""), (tr("Linia konstrukcyjna"), "Sketcher_ToggleConstruction", "X"),
+               (tr("Szukaj komendy…"), SEARCH, "S"), (tr("Menu FreeCAD…"), FREECAD_MENU, ""))
 
 _router = None
 _menu = None
@@ -110,7 +112,7 @@ def _label(command):
     from . import cadribbon_ui as R
     for spec in R.load_layout()["commands"].values():
         if spec["command"] == command:
-            return spec["label"]
+            return tr(spec["label"])
     cmd = Gui.Command.get(R.split_command(command)[0])
     try:
         return cmd.getInfo().get("menuText", command) if cmd else command
@@ -142,9 +144,9 @@ def radial_block_reason():
     """Dlaczego okrągłe menu nie może się teraz otworzyć (None = może). Działa w każdym workbenchu –
     FreeCAD sam przełącza workbench (np. na Złożenie lub Sketcher), a wstążka wygląda tak samo."""
     if not params().GetBool("RadialMenu", True):
-        return "wyłączone w ustawieniach"
+        return tr("wyłączone w ustawieniach")
     if Gui.Control.activeDialog() and not _editing_sketch():
-        return "trwa operacja (okno zadań)"
+        return tr("trwa operacja (okno zadań)")
     gdoc = Gui.ActiveDocument
     if gdoc is not None and gdoc.getInEdit() is not None:
         return "edycja obiektu (np. szkicu)"
@@ -431,7 +433,7 @@ class RadialMenu(QtWidgets.QWidget):
         self.center = QtWidgets.QToolButton(self)
         self.center.setObjectName("CadRibbonRadialCenter")
         self.center.setText("✕")
-        self.center.setToolTip("Zamknij (Esc)")
+        self.center.setToolTip(tr("Zamknij (Esc)"))
         self.center.setFixedSize(self.CENTER, self.CENTER)
         self.center.clicked.connect(self.close)
         self.viewport = None
@@ -511,12 +513,12 @@ class RadialMenu(QtWidgets.QWidget):
         self.viewport, self.pos_in_viewport, self.context = viewport, pos_in_viewport, context
         self.apply_style()
         self.buttons, self.list_buttons = [], []
-        ring = [("redo.svg", "Powtórz", REPEAT)] + list(RING.get(context, RING["none"]))
+        ring = [("redo.svg", tr("Powtórz"), REPEAT)] + list(RING.get(context, RING["none"]))
         for i, (icon_file, label, action) in enumerate(ring):
             b = self._ring_button(i)
             b.setIcon(R.icon(icon_file))
             if action == REPEAT:
-                b.setText("Powtórz\n%s" % _label(last_command) if last_command else "Powtórz")
+                b.setText(tr("Powtórz\n%s") % _label(last_command) if last_command else tr("Powtórz"))
                 b.setEnabled(last_command is not None)
             else:
                 b.setText(label)
@@ -532,7 +534,7 @@ class RadialMenu(QtWidgets.QWidget):
         entries = LIST_SKETCH if context == "in_sketch" else LIST_MODEL
         for i, (label, action, key) in enumerate(entries):
             if action == ISOLATE and _isolated:
-                label, action = "Zakończ izolację", UNISOLATE
+                label, action = tr("Zakończ izolację"), UNISOLATE
             b = self._list_button(i)
             b.setText(("%s    %s" % (label, key)) if key else label)
             b.setEnabled(True)

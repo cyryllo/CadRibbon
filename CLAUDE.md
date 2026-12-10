@@ -5,10 +5,18 @@ BRYŁA, SZKIC, POWIERZCHNIA i NARZĘDZIA, grupy z rozwijanymi listami oraz włas
 Plan prac jest w `TODO.md`.
 
 ## Zasady pracy
-- Interfejs i opisy commitów piszemy po polsku.
+- Opisy commitów piszemy po polsku. Interfejs jest polski i angielski: teksty w kodzie po polsku, opakowane
+  w `tr()` z `cadribbon_i18n.py`, a angielski odpowiednik w `freecad/CadRibbon/i18n/en.json` (etykiety układu
+  wstążki też). Język: ustawienie dodatku `Language` (pl/en) → język FreeCAD → język systemu, ustalany raz.
+  `test_english` (FreeCAD ustawiony na angielski) wypisze teksty bez tłumaczenia i polskie znaki w interfejsie.
+  Nie tłumacz identyfikatorów (nazw właściwości FreeCAD, typów, parametrów) ani logów `PrintLog`.
 - Po każdej skończonej i przetestowanej zmianie rób commit automatycznie, bez pytania
   (to punkty przywracania). Nie wypychaj zmian: repozytorium nie ma zdalnego.
-- Nie kopiujemy ikon ani grafiki Autodesk. Z Fusion bierzemy tylko układ i logikę.
+- Nie kopiujemy ikon ani grafiki Autodesk. Z Fusion bierzemy tylko układ i logikę. W tekstach angielskich
+  (interfejs, README, package.xml) nie używamy nazwy „Fusion” jako nazwy funkcji (znak towarowy).
+- Publikacja: pakiet dla Menedżera dodatków (`package.xml`, `LICENSE` LGPL-2.1-or-later, `README.md` po angielsku,
+  `README.pl.md`). Repozytorium publikuje użytkownik. Zmieniając funkcje: podbij `<version>` i `<date>` w
+  `package.xml` razem z `CADRIBBON_VERSION`.
 - Przyciski wywołują istniejące komendy FreeCAD. Własne komendy (`CadRibbon_*`) piszemy
   tylko tam, gdzie FreeCAD nie ma odpowiednika albo jego zachowanie jest dalekie od Fusion.
 

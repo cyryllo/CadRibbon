@@ -10,13 +10,15 @@ import re
 
 import FreeCAD as App
 import FreeCADGui as Gui
+
+from .cadribbon_i18n import english, tr
 from PySide import QtCore, QtWidgets
 
 from . import cadribbon_keys as K
 from . import cadribbon_ui as R
 _dialog = None
 
-TABS = ("O dodatku", "Skróty", "Ustawienia", "Układ wstążki")
+TABS = (tr("O dodatku"), tr("Skróty"), tr("Ustawienia"), tr("Układ wstążki"))
 
 ABOUT_HTML = """
 <h2 style="margin-bottom:2px">CadRibbon</h2>
@@ -66,30 +68,77 @@ Aby odinstalować dodatek, usuń folder (albo link)<br><code>%(path)s</code><br>
 ponownie.</p>
 """
 
+ABOUT_HTML_EN = """
+<h2 style="margin-bottom:2px">CadRibbon</h2>
+<p style="color:gray; margin-top:0">A ribbon interface for FreeCAD &nbsp;·&nbsp; version %(version)s</p>
+
+<h3>Why</h3>
+<p>To make FreeCAD feel like a modern parametric CAD tool: commands gathered in tabs and groups instead of a
+dozen toolbars, modelling without constant workbench switching, and familiar single-key shortcuts. It makes
+switching from commercial CAD tools easier and speeds up everyday modelling.</p>
+
+<h3>What it offers</h3>
+<ul>
+<li><b>Ribbon</b> with SOLID · SKETCH · SURFACE · TOOLS tabs and groups (Create, Modify, Construct, Assemble,
+Inspect, Insert) – the full list opens under the group name; clear, consistent icons.</li>
+<li><b>Components</b>: “New component” creates a Part with a body inside; primitives and datum features do
+not need a body created first.</li>
+<li><b>Sketch without a dialog</b>: XY/XZ/YZ planes appear in the 3D view, or click a planar face of any
+component.</li>
+<li><b>Command search</b> on the <b>S</b> key and <b>single-key shortcuts</b> (see the “Shortcuts” tab).</li>
+<li><b>Radial menu on the right mouse button</b> in the 3D view: commands for whatever is under the cursor
+(planar or curved face, edge, corner, plane, axis, point, sketch, body or empty space; e.g. on a corner:
+fillet or chamfer the corner), “Repeat” the last command, and a list below the circle: Search commands,
+Hide selected, Isolate (and End isolation), Fit view, FreeCAD menu…. In a sketch, when no tool is active:
+line, rectangle, circle, arc, trim, dimension, constraints and Finish sketch; while drawing, the right button
+ends the tool as before. Right-dragging still rotates the view.</li>
+<li><b>Tabs for other workbenches</b> (CAM, Draft, FEM, TechDraw…) built from their toolbars; CAM, Assembly,
+TechDraw, Draft and FEM use the add-on's icons.</li>
+<li><b>Your own ribbon layout</b> without programming: the “Ribbon layout” tab in this window.</li>
+<li><b>Cleaner task panel</b>: operation icon and short name in the header (e.g. EXTRUDE), section icons, OK and
+Cancel at the bottom right, right below the parameters.</li>
+<li><b>Timeline</b> at the bottom of the window: the body's history in order. Drag the marker (or ⏮ ◀ ▶ ⏭) to roll
+the model back – a new feature is then inserted at that point. Click selects, double-click edits, right-click:
+move marker, suppress, rename, delete. A red bar marks a feature with an error.</li>
+<li><b>Invalid shape warning</b>: when an operation (e.g. a shell on a filleted body) produces a broken solid, a red
+message with a hint appears above OK; after confirming, also above the 3D view.</li>
+<li>Quick access (Start, New, Open, Save, Undo, Redo), light and dark theme.</li>
+</ul>
+
+<h3>What it does not change</h3>
+<p>Every button runs a regular FreeCAD command – files and models stay fully compatible with FreeCAD without the
+add-on. Your keyboard shortcuts and toolbar setup in FreeCAD's settings are left untouched: with the add-on
+disabled, FreeCAD looks as before.</p>
+
+<h3>How to disable or uninstall</h3>
+<p>Turn individual features off in the “Settings” tab (or with a right click on the ribbon).
+To uninstall, use the Addon Manager or remove the folder<br><code>%(path)s</code><br>and restart FreeCAD.</p>
+"""
+
 
 def _labels():
     """Komenda -> polska nazwa z układu wstążki (albo nazwa z FreeCAD)."""
     out = {}
     for spec in R.load_layout()["commands"].values():
-        out.setdefault(spec["command"], spec["label"])
-    out[K.SEARCH] = "Wyszukiwarka komend"
-    out[K.FINISH_AND_EXTRUDE] = "Zakończ szkic i wyciągnij"
+        out.setdefault(spec["command"], tr(spec["label"]))
+    out[K.SEARCH] = tr("Wyszukiwarka komend")
+    out[K.FINISH_AND_EXTRUDE] = tr("Zakończ szkic i wyciągnij")
     return out
 
 
 # Skróty FreeCAD 26.3 z pojedynczej litery, które zastępują skróty Fusion (spisane z FreeCAD 26.3;
 # poza szkicem w Part Design pojedyncze litery są wolne).
 OVERRIDDEN = {
-    "sketch": {"C": "Zbieżność", "L": "Wymiar poziomy", "T": "Styczność", "P": "Równoległość",
-               "S": "Symetria", "E": "Równość", "D": "Wymiar (to samo)"},
+    "sketch": {"C": tr("Zbieżność"), "L": tr("Wymiar poziomy"), "T": tr("Styczność"), "P": tr("Równoległość"),
+               "S": tr("Symetria"), "E": tr("Równość"), "D": tr("Wymiar (to samo)")},
     "model": {},
-    "other": {"S": "Złącze przesuwne (złożenia)"},
+    "other": {"S": tr("Złącze przesuwne (złożenia)")},
 }
 
 
 def _key_table(keys, overridden_map, labels):
     table = QtWidgets.QTableWidget(len(keys), 3)
-    table.setHorizontalHeaderLabels(["Klawisz", "Komenda", "Zastępuje skrót FreeCAD"])
+    table.setHorizontalHeaderLabels([tr("Klawisz"), tr("Komenda"), tr("Zastępuje skrót FreeCAD")])
     table.verticalHeader().setVisible(False)
     table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
     table.setSelectionMode(QtWidgets.QAbstractItemView.NoSelection)
@@ -116,7 +165,7 @@ class AboutDialog(QtWidgets.QDialog):
     def __init__(self, parent):
         super().__init__(parent)
         self.setObjectName("CadRibbonAboutDialog")
-        self.setWindowTitle("CadRibbon – ustawienia, skróty i informacje")
+        self.setWindowTitle(tr("CadRibbon – ustawienia, skróty i informacje"))
         self.resize(760, 640)
         box = QtWidgets.QVBoxLayout(self)
         self.tabs = QtWidgets.QTabWidget(self)
@@ -136,7 +185,7 @@ class AboutDialog(QtWidgets.QDialog):
         text = QtWidgets.QTextBrowser()
         text.setObjectName("CadRibbonAboutText")
         text.setOpenExternalLinks(True)
-        text.setHtml(ABOUT_HTML % {"version": R.CADRIBBON_VERSION, "path": path})
+        text.setHtml((ABOUT_HTML_EN if english() else ABOUT_HTML) % {"version": R.CADRIBBON_VERSION, "path": path})
         return text
 
     # ---- Skróty ---------------------------------------------------------------
@@ -144,21 +193,21 @@ class AboutDialog(QtWidgets.QDialog):
         labels = _labels()
         page = QtWidgets.QWidget()
         box = QtWidgets.QVBoxLayout(page)
-        self.keys_check = QtWidgets.QCheckBox("Skróty jak w Fusion włączone")
+        self.keys_check = QtWidgets.QCheckBox(tr("Skróty jak w Fusion włączone"))
         self.keys_check.setChecked(R.option_checked("keys"))
         self.keys_check.toggled.connect(lambda on: self._set("keys", on))
         box.addWidget(self.keys_check)
         info = QtWidgets.QLabel(
-            "Skróty działają w oknie głównym, ale nie podczas wpisywania tekstu w pola (np. wymiarów). "
+            tr("Skróty działają w oknie głównym, ale nie podczas wpisywania tekstu w pola (np. wymiarów). "
             "Dwuklawiszowe skróty FreeCAD (np. G, L – linia) działają nadal; H i V w szkicu zostają "
-            "z FreeCAD (poziomo, pionowo).")
+            "z FreeCAD (poziomo, pionowo)."))
         info.setWordWrap(True)
         info.setStyleSheet("color: gray;")
         box.addWidget(info)
         sections = (
             ("W szkicu", K.SKETCH_KEYS, OVERRIDDEN["sketch"]),
-            ("Poza szkicem – Part Design", K.MODEL_KEYS, OVERRIDDEN["model"]),
-            ("Pozostałe workbenche (CAM, Draft…)", K.OTHER_KEYS, OVERRIDDEN["other"]),
+            (tr("Poza szkicem – Part Design"), K.MODEL_KEYS, OVERRIDDEN["model"]),
+            (tr("Pozostałe workbenche (CAM, Draft…)"), K.OTHER_KEYS, OVERRIDDEN["other"]),
         )
         for title, keys, overridden in sections:
             label = QtWidgets.QLabel("<b>%s</b>" % title)
@@ -183,7 +232,7 @@ class AboutDialog(QtWidgets.QDialog):
             box.addWidget(cb)
             self.option_boxes[key] = cb
         row = QtWidgets.QHBoxLayout()
-        row.addWidget(QtWidgets.QLabel("Rozmiar ikon:"))
+        row.addWidget(QtWidgets.QLabel(tr("Rozmiar ikon:")))
         self.size_combo = QtWidgets.QComboBox()
         current = R.params().GetInt(R.ICON_SIZE_PARAM, R.DEFAULT_ICON_SIZE)
         for text, size in R.ICON_SIZES:
@@ -195,8 +244,8 @@ class AboutDialog(QtWidgets.QDialog):
         row.addWidget(self.size_combo)
         row.addStretch(1)
         box.addLayout(row)
-        note = QtWidgets.QLabel("Zmiany działają od razu. Ustawienia są zapisywane w konfiguracji FreeCAD "
-                                "(Mod/CadRibbon).")
+        note = QtWidgets.QLabel(tr("Zmiany działają od razu. Ustawienia są zapisywane w konfiguracji FreeCAD "
+                                "(Mod/CadRibbon)."))
         note.setWordWrap(True)
         note.setStyleSheet("color: gray;")
         box.addWidget(note)
@@ -234,11 +283,11 @@ class CommandPicker(QtWidgets.QDialog):
         super().__init__(parent)
         from . import cadribbon_search as SR
         self.SR = SR
-        self.setWindowTitle("Dodaj komendę do wstążki")
+        self.setWindowTitle(tr("Dodaj komendę do wstążki"))
         self.resize(560, 480)
         box = QtWidgets.QVBoxLayout(self)
         self.edit = QtWidgets.QLineEdit(self)
-        self.edit.setPlaceholderText("Szukaj komendy… (np. otwór, linia, pomiar, TechDraw)")
+        self.edit.setPlaceholderText(tr("Szukaj komendy… (np. otwór, linia, pomiar, TechDraw)"))
         box.addWidget(self.edit)
         self.list = QtWidgets.QListWidget(self)
         size = R.menu_icon_size()
@@ -286,13 +335,13 @@ class LayoutEditor(QtWidgets.QWidget):
         self.layout_data = copy.deepcopy(R.load_layout())
         row = QtWidgets.QHBoxLayout(self)
         left = QtWidgets.QVBoxLayout()
-        info = QtWidgets.QLabel("Dwuklik na grupie zmienia nazwę. „Na wstążce” – komenda ma przycisk na wstążce; "
-                                "pozostałe są tylko w liście pod nazwą grupy. Zmiany działają od razu.")
+        info = QtWidgets.QLabel(tr("Dwuklik na grupie zmienia nazwę. „Na wstążce” – komenda ma przycisk na wstążce; "
+                                "pozostałe są tylko w liście pod nazwą grupy. Zmiany działają od razu."))
         info.setWordWrap(True)
         info.setStyleSheet("color: gray;")
         left.addWidget(info)
         self.tree = QtWidgets.QTreeWidget(self)
-        self.tree.setHeaderLabels(["Element", "Na wstążce"])
+        self.tree.setHeaderLabels([tr("Element"), tr("Na wstążce")])
         self.tree.setIconSize(QtCore.QSize(R.menu_icon_size(), R.menu_icon_size()))
         self.tree.header().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
         self.tree.header().setSectionResizeMode(1, QtWidgets.QHeaderView.ResizeToContents)
@@ -301,9 +350,9 @@ class LayoutEditor(QtWidgets.QWidget):
         row.addLayout(left, 1)
         buttons = QtWidgets.QVBoxLayout()
         self.actions = {}
-        for key, text in (("add", "Dodaj komendę…"), ("remove", "Usuń"), ("up", "W górę"), ("down", "W dół"),
-                          ("primary", "Na wstążce / tylko w liście"), ("group", "Nowa grupa"),
-                          (None, None), ("reset", "Przywróć domyślny układ")):
+        for key, text in (("add", tr("Dodaj komendę…")), ("remove", tr("Usuń")), ("up", tr("W górę")), ("down", tr("W dół")),
+                          ("primary", tr("Na wstążce / tylko w liście")), ("group", tr("Nowa grupa")),
+                          (None, None), ("reset", tr("Przywróć domyślny układ"))):
             if key is None:
                 buttons.addSpacing(16)
                 continue
@@ -322,11 +371,11 @@ class LayoutEditor(QtWidgets.QWidget):
         commands = self.layout_data["commands"]
         bold = None
         for ti, tab in enumerate(self.layout_data["tabs"]):
-            t_item = QtWidgets.QTreeWidgetItem([tab["label"], ""])
+            t_item = QtWidgets.QTreeWidgetItem([tr(tab["label"]), ""])
             t_item.setData(0, QtCore.Qt.UserRole, ("tab", ti))
             self.tree.addTopLevelItem(t_item)
             for gi, group in enumerate(tab["groups"]):
-                g_item = QtWidgets.QTreeWidgetItem([group["label"], ""])
+                g_item = QtWidgets.QTreeWidgetItem([tr(group["label"]), ""])
                 g_item.setData(0, QtCore.Qt.UserRole, ("group", ti, gi))
                 g_item.setFlags(g_item.flags() | QtCore.Qt.ItemIsEditable)
                 t_item.addChild(g_item)
@@ -335,7 +384,7 @@ class LayoutEditor(QtWidgets.QWidget):
                     if spec is None:
                         continue
                     on = key in group["primary"]
-                    c_item = QtWidgets.QTreeWidgetItem([spec["label"], "✓" if on else ""])
+                    c_item = QtWidgets.QTreeWidgetItem([tr(spec["label"]), "✓" if on else ""])
                     c_item.setIcon(0, R.command_icon(spec))
                     c_item.setData(0, QtCore.Qt.UserRole, ("cmd", ti, gi, key))
                     c_item.setToolTip(0, spec["command"])
@@ -384,7 +433,7 @@ class LayoutEditor(QtWidgets.QWidget):
         ref = self.current()
         group = self._group(ref)
         if group is None:
-            QtWidgets.QMessageBox.information(self, "Dodaj komendę", "Najpierw zaznacz grupę albo komendę w grupie.")
+            QtWidgets.QMessageBox.information(self, tr("Dodaj komendę"), tr("Najpierw zaznacz grupę albo komendę w grupie."))
             return
         picker = CommandPicker(self)
         if picker.exec() != QtWidgets.QDialog.Accepted or picker.chosen() is None:
@@ -418,7 +467,7 @@ class LayoutEditor(QtWidgets.QWidget):
         elif ref[0] == "group":
             groups = self.layout_data["tabs"][ref[1]]["groups"]
             if groups[ref[2]]["items"]:
-                QtWidgets.QMessageBox.information(self, "Usuń grupę", "Grupa nie jest pusta – najpierw usuń jej komendy.")
+                QtWidgets.QMessageBox.information(self, tr("Usuń grupę"), tr("Grupa nie jest pusta – najpierw usuń jej komendy."))
                 return
             del groups[ref[2]]
             self.apply(("tab", ref[1]))

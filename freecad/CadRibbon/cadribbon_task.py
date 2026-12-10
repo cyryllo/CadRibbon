@@ -15,6 +15,8 @@ Wyłączenie opcji „Nowy wygląd okna zadań” przywraca wszystko (`restore`)
 
 import FreeCAD as App
 import FreeCADGui as Gui
+
+from .cadribbon_i18n import tr
 from PySide import QtCore, QtGui, QtWidgets
 
 try:
@@ -25,37 +27,37 @@ except ImportError:  # pragma: no cover
 
 # typ edytowanego obiektu -> (ikona, nazwa operacji)
 OPERATIONS = {
-    "PartDesign::Pad": ("pad.svg", "Wyciągnięcie"),
-    "PartDesign::Pocket": ("pocket.svg", "Wycięcie"),
-    "PartDesign::Hole": ("hole.svg", "Otwór"),
-    "PartDesign::Revolution": ("revolve.svg", "Obrót"),
-    "PartDesign::Groove": ("groove.svg", "Rowek obrotowy"),
-    "PartDesign::AdditiveLoft": ("loft.svg", "Przejście"),
-    "PartDesign::SubtractiveLoft": ("loft.svg", "Przejście (wycięcie)"),
-    "PartDesign::AdditivePipe": ("sweep.svg", "Przeciągnięcie"),
-    "PartDesign::SubtractivePipe": ("sweep.svg", "Przeciągnięcie (wycięcie)"),
-    "PartDesign::AdditiveHelix": ("helix.svg", "Helisa"),
-    "PartDesign::SubtractiveHelix": ("helix.svg", "Helisa (wycięcie)"),
-    "PartDesign::Fillet": ("fillet.svg", "Zaokrąglenie"),
-    "PartDesign::Chamfer": ("chamfer.svg", "Fazowanie"),
-    "PartDesign::Draft": ("draft.svg", "Pochylenie"),
-    "PartDesign::Thickness": ("shell.svg", "Skorupa"),
-    "PartDesign::Mirrored": ("mirror.svg", "Lustro"),
-    "PartDesign::LinearPattern": ("pattern_linear.svg", "Szyk liniowy"),
-    "PartDesign::PolarPattern": ("pattern_polar.svg", "Szyk kołowy"),
-    "PartDesign::MultiTransform": ("pattern_linear.svg", "Wiele przekształceń"),
-    "PartDesign::Boolean": ("boolean.svg", "Operacja logiczna"),
-    "PartDesign::Plane": ("datum_plane.svg", "Płaszczyzna"),
-    "PartDesign::Line": ("datum_line.svg", "Oś"),
-    "PartDesign::Point": ("datum_point.svg", "Punkt"),
-    "PartDesign::CoordinateSystem": ("local_cs.svg", "Układ współrzędnych"),
-    "PartDesign::ShapeBinder": ("binder.svg", "Łącznik kształtu"),
-    "PartDesign::SubShapeBinder": ("binder.svg", "Łącznik kształtu"),
-    "PartDesign::AdditiveBox": ("box.svg", "Prostopadłościan"),
-    "PartDesign::SubtractiveBox": ("box.svg", "Prostopadłościan (wycięcie)"),
-    "PartDesign::AdditiveCylinder": ("cylinder.svg", "Walec"),
-    "PartDesign::SubtractiveCylinder": ("cylinder.svg", "Walec (wycięcie)"),
-    "Sketcher::SketchObject": ("sketch.svg", "Szkic"),
+    "PartDesign::Pad": ("pad.svg", tr("Wyciągnięcie")),
+    "PartDesign::Pocket": ("pocket.svg", tr("Wycięcie")),
+    "PartDesign::Hole": ("hole.svg", tr("Otwór")),
+    "PartDesign::Revolution": ("revolve.svg", tr("Obrót")),
+    "PartDesign::Groove": ("groove.svg", tr("Rowek obrotowy")),
+    "PartDesign::AdditiveLoft": ("loft.svg", tr("Przejście")),
+    "PartDesign::SubtractiveLoft": ("loft.svg", tr("Przejście (wycięcie)")),
+    "PartDesign::AdditivePipe": ("sweep.svg", tr("Przeciągnięcie")),
+    "PartDesign::SubtractivePipe": ("sweep.svg", tr("Przeciągnięcie (wycięcie)")),
+    "PartDesign::AdditiveHelix": ("helix.svg", tr("Helisa")),
+    "PartDesign::SubtractiveHelix": ("helix.svg", tr("Helisa (wycięcie)")),
+    "PartDesign::Fillet": ("fillet.svg", tr("Zaokrąglenie")),
+    "PartDesign::Chamfer": ("chamfer.svg", tr("Fazowanie")),
+    "PartDesign::Draft": ("draft.svg", tr("Pochylenie")),
+    "PartDesign::Thickness": ("shell.svg", tr("Skorupa")),
+    "PartDesign::Mirrored": ("mirror.svg", tr("Lustro")),
+    "PartDesign::LinearPattern": ("pattern_linear.svg", tr("Szyk liniowy")),
+    "PartDesign::PolarPattern": ("pattern_polar.svg", tr("Szyk kołowy")),
+    "PartDesign::MultiTransform": ("pattern_linear.svg", tr("Wiele przekształceń")),
+    "PartDesign::Boolean": ("boolean.svg", tr("Operacja logiczna")),
+    "PartDesign::Plane": ("datum_plane.svg", tr("Płaszczyzna")),
+    "PartDesign::Line": ("datum_line.svg", tr("Oś")),
+    "PartDesign::Point": ("datum_point.svg", tr("Punkt")),
+    "PartDesign::CoordinateSystem": ("local_cs.svg", tr("Układ współrzędnych")),
+    "PartDesign::ShapeBinder": ("binder.svg", tr("Łącznik kształtu")),
+    "PartDesign::SubShapeBinder": ("binder.svg", tr("Łącznik kształtu")),
+    "PartDesign::AdditiveBox": ("box.svg", tr("Prostopadłościan")),
+    "PartDesign::SubtractiveBox": ("box.svg", tr("Prostopadłościan (wycięcie)")),
+    "PartDesign::AdditiveCylinder": ("cylinder.svg", tr("Walec")),
+    "PartDesign::SubtractiveCylinder": ("cylinder.svg", tr("Walec (wycięcie)")),
+    "Sketcher::SketchObject": ("sketch.svg", tr("Szkic")),
 }
 # sekcje inne niż pierwsza: klasa sekcji -> ikona
 SECTION_ICONS = {
@@ -223,17 +225,17 @@ def _run_scheduled():
 # ostrzeżenie o uszkodzonym kształcie (FreeCAD potrafi po cichu zostawić zepsutą bryłę)
 # --------------------------------------------------------------------------- #
 HINTS = {
-    "PartDesign::Thickness": "Skorupa dała uszkodzony kształt. FreeCAD nie radzi sobie ze skorupą do środka na bryle "
+    "PartDesign::Thickness": tr("Skorupa dała uszkodzony kształt. FreeCAD nie radzi sobie ze skorupą do środka na bryle "
                              "z zaokrągleniami: zrób skorupę przed zaokrągleniem, zmniejsz grubość albo skieruj ją "
-                             "na zewnątrz (odznacz „Stwórz grubość do wewnątrz”).",
-    "PartDesign::Fillet": "Zaokrąglenie dało uszkodzony kształt. Zmniejsz promień: nie może być większy niż ścianka "
-                          "ani sąsiednie ściany.",
-    "PartDesign::Chamfer": "Fazowanie dało uszkodzony kształt. Zmniejsz rozmiar fazy: nie może być większy niż ścianka "
-                           "ani sąsiednie ściany.",
+                             "na zewnątrz (odznacz „Stwórz grubość do wewnątrz”)."),
+    "PartDesign::Fillet": tr("Zaokrąglenie dało uszkodzony kształt. Zmniejsz promień: nie może być większy niż ścianka "
+                          "ani sąsiednie ściany."),
+    "PartDesign::Chamfer": tr("Fazowanie dało uszkodzony kształt. Zmniejsz rozmiar fazy: nie może być większy niż ścianka "
+                           "ani sąsiednie ściany."),
 }
-GENERIC_HINT = "Operacja dała uszkodzony kształt (ograniczenie FreeCAD). Zmień parametry albo kolejność operacji."
-NOOP_THICKNESS = ("Skorupa nie zmieniła bryły: FreeCAD nie potrafił jej policzyć. Zrób skorupę przed zaokrągleniem "
-                  "albo zmień parametry.")
+GENERIC_HINT = tr("Operacja dała uszkodzony kształt (ograniczenie FreeCAD). Zmień parametry albo kolejność operacji.")
+NOOP_THICKNESS = (tr("Skorupa nie zmieniła bryły: FreeCAD nie potrafił jej policzyć. Zrób skorupę przed zaokrągleniem "
+                  "albo zmień parametry."))
 
 _health = {}  # (dokument, obiekt) -> (hashCode kształtu, komunikat) – sprawdzanie bywa kosztowne
 _warn_labels = {}  # id(panelu) -> QLabel (tworzony raz, potem tylko chowany)

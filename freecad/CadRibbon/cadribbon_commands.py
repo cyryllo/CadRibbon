@@ -7,6 +7,8 @@ import os
 
 import FreeCAD as App
 import FreeCADGui as Gui
+
+from .cadribbon_i18n import tr
 from PySide import QtCore, QtGui, QtWidgets
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,9 +20,9 @@ class ImagePlaneCommand:
     def GetResources(self):
         return {
             "Pixmap": os.path.join(HERE, "icons", "light", "image.svg"),
-            "MenuText": "Obraz referencyjny",
-            "ToolTip": "Wstawia obraz (PNG, JPG…) jako płaszczyznę do odrysowania. "
-                       "Rozmiar: 96 DPI, później można go zmienić we właściwościach.",
+            "MenuText": tr("Obraz referencyjny"),
+            "ToolTip": tr("Wstawia obraz (PNG, JPG…) jako płaszczyznę do odrysowania. "
+                       "Rozmiar: 96 DPI, później można go zmienić we właściwościach."),
         }
 
     def IsActive(self):
@@ -28,12 +30,12 @@ class ImagePlaneCommand:
 
     def Activated(self):
         path, _ = QtWidgets.QFileDialog.getOpenFileName(
-            Gui.getMainWindow(), "Wybierz obraz", "",
-            "Obrazy (*.png *.jpg *.jpeg *.bmp *.gif *.svg *.webp);;Wszystkie pliki (*)")
+            Gui.getMainWindow(), tr("Wybierz obraz"), "",
+            tr("Obrazy (*.png *.jpg *.jpeg *.bmp *.gif *.svg *.webp);;Wszystkie pliki (*)"))
         if not path:
             return
         doc = App.ActiveDocument or App.newDocument()
-        doc.openTransaction("Obraz referencyjny")
+        doc.openTransaction(tr("Obraz referencyjny"))
         obj = doc.addObject("Image::ImagePlane", "ImagePlane")
         obj.Label = os.path.splitext(os.path.basename(path))[0]
         obj.ImageFile = path
@@ -325,9 +327,9 @@ class _PlanePicker:
     def _make_hint(self):
         mw = Gui.getMainWindow()
         area = mw.centralWidget()
-        text = ("Kliknij płaszczyznę lub płaską ścianę, na której ma powstać szkic  ·  Esc – anuluj"
+        text = (tr("Kliknij płaszczyznę lub płaską ścianę, na której ma powstać szkic  ·  Esc – anuluj")
                 if self.body is not None else
-                "Kliknij płaską ścianę komponentu albo płaszczyznę (nowy komponent)  ·  Esc – anuluj")
+                tr("Kliknij płaską ścianę komponentu albo płaszczyznę (nowy komponent)  ·  Esc – anuluj"))
         label = QtWidgets.QLabel(text, area)
         label.setStyleSheet("QLabel { background: rgba(31,111,209,0.92); color: white; border-radius: 6px;"
                             " padding: 7px 14px; font-weight: 600; }")
@@ -335,7 +337,7 @@ class _PlanePicker:
         label.move(max(10, (area.width() - label.width()) // 2), 14)
         label.show()
         label.raise_()
-        mw.statusBar().showMessage("Wybierz płaszczyznę szkicu (Esc – anuluj)")
+        mw.statusBar().showMessage(tr("Wybierz płaszczyznę szkicu (Esc – anuluj)"))
         return label
 
     def _filter(self):
@@ -394,9 +396,9 @@ class NewSketchCommand:
     def GetResources(self):
         return {
             "Pixmap": os.path.join(HERE, "icons", "light", "sketch.svg"),
-            "MenuText": "Utwórz szkic",
-            "ToolTip": "Kliknij płaszczyznę lub płaską ścianę w widoku 3D, aby na niej narysować szkic. "
-                       "Jeśli coś jest już zaznaczone, szkic powstaje od razu.",
+            "MenuText": tr("Utwórz szkic"),
+            "ToolTip": tr("Kliknij płaszczyznę lub płaską ścianę w widoku 3D, aby na niej narysować szkic. "
+                       "Jeśli coś jest już zaznaczone, szkic powstaje od razu."),
         }
 
     def IsActive(self):
@@ -431,9 +433,9 @@ class NewComponentCommand:
     def GetResources(self):
         return {
             "Pixmap": os.path.join(HERE, "icons", "light", "component_new.svg"),
-            "MenuText": "Nowy komponent",
-            "ToolTip": "Tworzy komponent: Część (App::Part) z bryłą w środku, i ustawia go jako aktywny. "
-                       "Kolejne szkice i operacje trafiają do tego komponentu.",
+            "MenuText": tr("Nowy komponent"),
+            "ToolTip": tr("Tworzy komponent: Część (App::Part) z bryłą w środku, i ustawia go jako aktywny. "
+                       "Kolejne szkice i operacje trafiają do tego komponentu."),
         }
 
     def IsActive(self):
@@ -443,7 +445,7 @@ class NewComponentCommand:
         doc = App.ActiveDocument or App.newDocument()
         Gui.Selection.clearSelection()  # zaznaczenie nie może trafić do nowej bryły jako baza
         number = 1 + sum(1 for o in doc.Objects if o.isDerivedFrom("App::Part"))
-        doc.openTransaction("Nowy komponent")
+        doc.openTransaction(tr("Nowy komponent"))
         part = doc.addObject("App::Part", "Part")
         part.Label = "Komponent%d" % number
         body = doc.addObject("PartDesign::Body", "Body")
