@@ -299,6 +299,35 @@ def other_workbench():
     Gui.activateWorkbench("PartDesignWorkbench")
 
 
+@step(800)
+def translucent_menu():
+    check(isinstance(RM.composited(), bool), "wykrywanie kompozytora działa (%s)" % RM.composited())
+    RM.TRANSLUCENT = True  # w Xvfb nie ma kompozytora – wymuszamy, żeby sprawdzić wygląd
+    right_click()
+
+
+@step(600)
+def translucent_check():
+    m = RM._menu
+    check(radial_visible() and m.translucent, "menu przezroczyste (z kompozytorem)")
+    img = m.grab().toImage()
+    img.save(os.path.join(os.environ["CADRIBBON_TEST_OUT"], "radial_translucent.png"))
+    geo = m.buttons[1][0].geometry()
+    outside = img.pixelColor(geo.left() - 6, geo.center().y()).alpha()
+    inside = img.pixelColor(geo.center().x(), geo.top() + 4).alpha()
+    corner = [img.pixelColor(geo.left() + i, geo.top() + i).alpha() for i in range(4)]
+    check(outside < 160 and inside == 255, "tło przezroczyste poza przyciskiem (%d), przycisk kryjący (%d)" % (outside, inside))
+    check(any(0 < a < 255 for a in corner), "róg przycisku wygładzony: %s" % corner)
+    c = m.center.geometry()
+    check(c.width() == c.height() == RM.RadialMenu.CENTER, "przycisk ✕ jest okrągły (%dx%d)" % (c.width(), c.height()))
+    close_radial()
+    RM.TRANSLUCENT = False
+    right_click()
+    check(radial_visible() and not RM._menu.translucent, "bez kompozytora: zwykłe okno z maską")
+    close_radial()
+    RM.TRANSLUCENT = None
+
+
 @step(1000)
 def option_off():
     ribbon().set_option("radial", False)

@@ -31,6 +31,9 @@ Plan prac jest w `TODO.md`.
     Odtworzony klik („Menu FreeCAD…”) otwiera je dwa razy (drugie puszczenie dociera w pętli pierwszego menu):
     drugie zamykamy (`_one_menu_only`). W szkicu po prawej leży nakładka panelu zadań: prawdziwe kliki
     w testach celuj w środek widoku. `getObjectInfo` zwraca `SubName` względem `ParentObject` (komponentu).
+    Z kompozytorem (Wayland zawsze, X11 gdy jest właściciel `_NET_WM_CM_S0`) okno jest przezroczyste
+    (wygładzone rogi, cień), maska tylko z zapasem na kliknięcia; bez kompozytora (Xvfb) zwykła maska,
+    która nie wygładza krawędzi. Test wymusza tryb przez `cadribbon_radial.TRANSLUCENT`.
   - `cadribbon_keys.py`: skróty Fusion. Filtr zdarzeń aplikacji przechwytuje `ShortcutOverride` i
     `KeyPress`, zanim zadziała skrót FreeCAD. Nie zmienia skrótów w konfiguracji.
   - `cadribbon_commands.py`: własne komendy: `CadRibbon_NewComponent` (Część z bryłą),

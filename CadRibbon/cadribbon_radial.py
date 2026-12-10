@@ -241,18 +241,62 @@ def run_action(action):
 # --------------------------------------------------------------------------- #
 # okno menu
 # --------------------------------------------------------------------------- #
+TRANSLUCENT = None  # None: wykryj kompozytor; True/False: wymuś (testy)
+_composited = None
+
+
+def composited():
+    """Czy okna mogą być przezroczyste (działa kompozytor). Wayland zawsze; X11 – gdy ktoś trzyma
+    selekcję _NET_WM_CM_S<ekran>. Bez kompozytora przezroczyste tło byłoby czarne."""
+    global _composited
+    if TRANSLUCENT is not None:
+        return TRANSLUCENT
+    if _composited is None:
+        platform = QtGui.QGuiApplication.platformName()
+        _composited = platform.startswith("wayland")
+        if platform == "xcb":
+            try:
+                import ctypes
+                import ctypes.util
+                x11 = ctypes.CDLL(ctypes.util.find_library("X11") or "libX11.so.6")
+                x11.XOpenDisplay.restype = ctypes.c_void_p
+                x11.XOpenDisplay.argtypes = [ctypes.c_char_p]
+                x11.XDefaultScreen.argtypes = [ctypes.c_void_p]
+                x11.XInternAtom.restype = ctypes.c_ulong
+                x11.XInternAtom.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+                x11.XGetSelectionOwner.restype = ctypes.c_ulong
+                x11.XGetSelectionOwner.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+                x11.XCloseDisplay.argtypes = [ctypes.c_void_p]
+                dpy = x11.XOpenDisplay(None)
+                if dpy:
+                    atom = x11.XInternAtom(dpy, b"_NET_WM_CM_S%d" % x11.XDefaultScreen(dpy), 0)
+                    _composited = x11.XGetSelectionOwner(dpy, atom) != 0
+                    x11.XCloseDisplay(dpy)
+            except Exception as exc:
+                App.Console.PrintLog("CadRibbon: wykrywanie kompozytora: %s\n" % exc)
+    return _composited
+
+
 class RadialMenu(QtWidgets.QWidget):
     RX, RY = 178, 114  # przyciski ok. 112x66 px: sąsiednie się nie stykają
+    CENTER = 34  # średnica przycisku „✕”
+    HALO = 8  # zapas maski wokół przycisku (wygładzona krawędź i cień)
 
-    def __init__(self):
-        super().__init__(None, QtCore.Qt.Popup | QtCore.Qt.FramelessWindowHint)
+    def __init__(self, translucent=False):
+        super().__init__(None, QtCore.Qt.Popup | QtCore.Qt.FramelessWindowHint | QtCore.Qt.NoDropShadowWindowHint)
         self.setObjectName("CadRibbonRadial")
+        # z kompozytorem: przezroczyste okno, krawędzie przycisków wygładzone, lekki cień; maska tylko
+        # z zapasem (klik w puste miejsce poza nią zamyka menu). Bez kompozytora: okno przycięte maską.
+        self.translucent = translucent
+        if translucent:
+            self.setAttribute(QtCore.Qt.WA_TranslucentBackground)
         self.buttons = []  # (przycisk, ikona, podpis, akcja) – okrąg
         self.list_buttons = []  # (przycisk, podpis, akcja) – lista pod okręgiem
         self.center = QtWidgets.QToolButton(self)
         self.center.setObjectName("CadRibbonRadialCenter")
         self.center.setText("✕")
         self.center.setToolTip("Zamknij (Esc)")
+        self.center.setFixedSize(self.CENTER, self.CENTER)
         self.center.clicked.connect(self.close)
         self.viewport = None
         self.pos_in_viewport = None
@@ -270,9 +314,23 @@ class RadialMenu(QtWidgets.QWidget):
             "#CadRibbonRadialBtn:disabled, #CadRibbonRadialItem:disabled { color: gray; }"
             "#CadRibbonRadialItem { background: %(bg)s; color: %(fg)s; border: 1px solid %(border)s; border-radius: 6px;"
             " padding: 4px 10px; font-size: 9pt; text-align: left; }"
-            "#CadRibbonRadialCenter { background: %(bg)s; color: %(fg)s; border: 1px solid %(border)s; border-radius: 16px;"
-            " min-width: 32px; min-height: 32px; font-size: 11pt; }"
-            % dict(bg=bg, fg=fg, border=border, accent=accent))
+            "#CadRibbonRadialCenter { background: %(bg)s; color: %(fg)s; border: 1px solid %(border)s;"
+            " border-radius: %(r)dpx; padding: 0px; font-size: 11pt; }"
+            "#CadRibbonRadialCenter:hover { border: 2px solid %(accent)s; }"
+            % dict(bg=bg, fg=fg, border=border, accent=accent, r=self.CENTER // 2))
+
+    def _shadow(self, widget):
+        if not self.translucent:
+            return
+        effect = QtWidgets.QGraphicsDropShadowEffect(widget)
+        effect.setBlurRadius(10)
+        effect.setOffset(0, 2)
+        effect.setColor(QtGui.QColor(0, 0, 0, 110))
+        widget.setGraphicsEffect(effect)
+
+    def mousePressEvent(self, ev):
+        self.close()  # klik w puste miejsce między przyciskami
+        ev.accept()
 
     def _clear(self):
         for b, *_ in self.buttons + self.list_buttons:
@@ -300,6 +358,7 @@ class RadialMenu(QtWidgets.QWidget):
                 b.setEnabled(action.startswith("@") or R.command_state(action)[0])
             b.clicked.connect(lambda *_, a=(last_command if action == REPEAT else action): self.choose(a))
             b.adjustSize()
+            self._shadow(b)
             b.show()
             self.buttons.append((b, icon_file, label, action))
         entries = LIST_SKETCH if context == "in_sketch" else LIST_MODEL
@@ -315,19 +374,22 @@ class RadialMenu(QtWidgets.QWidget):
             if action == ISOLATE:
                 b.setEnabled(bool(Gui.Selection.getSelectionEx()))
             b.clicked.connect(lambda *_, a=action: self.choose(a))
+            self._shadow(b)
             b.show()
             self.list_buttons.append((b, label, action))
 
         list_w = max([b.sizeHint().width() for b, *_ in self.list_buttons] + [190])
-        list_h = sum(b.sizeHint().height() + 2 for b, *_ in self.list_buttons)
+        list_h = sum(b.sizeHint().height() + 3 for b, *_ in self.list_buttons)
         ring_w, ring_h = 2 * self.RX + 150, 2 * self.RY + 120
         self.resize(max(ring_w, list_w + 20), ring_h + list_h + 8)
         cx, cy = self.width() // 2, ring_h // 2
         region = QtGui.QRegion()
+        halo = self.HALO if self.translucent else 0
 
         def add_rounded(geo, r):
             outline = QtGui.QPainterPath()
-            outline.addRoundedRect(QtCore.QRectF(geo), r, r)  # maska z zaokrąglonymi rogami
+            geo = QtCore.QRectF(geo).adjusted(-halo, -halo, halo, halo)
+            outline.addRoundedRect(geo, r + halo, r + halo)  # maska z zaokrąglonymi rogami
             return region.united(QtGui.QRegion(outline.toFillPolygon().toPolygon()))
 
         for i, (b, *_rest) in enumerate(self.buttons):
@@ -339,11 +401,11 @@ class RadialMenu(QtWidgets.QWidget):
             b.resize(list_w, b.sizeHint().height())
             b.move(cx - list_w // 2, y)
             region = add_rounded(b.geometry(), 6)
-            y += b.height() + 2
-        self.center.adjustSize()
-        self.center.move(cx - self.center.width() // 2, cy - self.center.height() // 2)
-        region = region.united(QtGui.QRegion(self.center.geometry(), QtGui.QRegion.Ellipse))
-        self.setMask(region)  # okno w kształcie przycisków – bez przezroczystości od menedżera okien
+            y += b.height() + 3
+        self.center.move(cx - self.CENTER // 2, cy - self.CENTER // 2)
+        center_geo = self.center.geometry().adjusted(-halo, -halo, halo, halo)
+        region = region.united(QtGui.QRegion(center_geo, QtGui.QRegion.Ellipse))
+        self.setMask(region)
         screen = QtGui.QGuiApplication.screenAt(global_pos) or QtGui.QGuiApplication.primaryScreen()
         geo = screen.availableGeometry()
         x = max(geo.left(), min(global_pos.x() - cx, geo.right() - self.width()))
@@ -363,8 +425,11 @@ class RadialMenu(QtWidgets.QWidget):
 
 def _show_menu(vp, pos, gpos, context):
     global _menu
-    if _menu is None:
-        _menu = RadialMenu()
+    translucent = composited()
+    if _menu is None or _menu.translucent != translucent:
+        if _menu is not None:
+            _menu.deleteLater()
+        _menu = RadialMenu(translucent)
     _menu.popup_at(gpos, vp, pos, context)
 
 
