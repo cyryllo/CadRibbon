@@ -5,7 +5,7 @@ import os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E
 from harness import App, Gui, QtCore, QtWidgets, check, ribbon, run, shot, step  # noqa: E402
 from PySide6 import QtTest  # noqa: E402
 import Part  # noqa: E402
-import cadribbon_timeline as TL  # noqa: E402
+from freecad.CadRibbon import cadribbon_timeline as TL  # noqa: E402
 
 Qt = QtCore.Qt
 st = {}

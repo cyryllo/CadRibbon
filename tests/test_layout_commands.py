@@ -6,7 +6,7 @@ from harness import check, run, step  # noqa: E402
 
 @step(500)
 def all_commands_exist():
-    import cadribbon_ui
+    from freecad.CadRibbon import cadribbon_ui
     layout = cadribbon_ui.load_layout()
     names = sorted({c["command"] for c in layout["commands"].values()} |
                    {q[1] for q in cadribbon_ui.QUICK_ACCESS if q[1]})
@@ -34,7 +34,7 @@ def all_commands_exist():
 def box_without_body():
     import FreeCAD as App
     import FreeCADGui as Gui
-    import cadribbon_ui
+    from freecad.CadRibbon import cadribbon_ui
     Gui.activateWorkbench("PartDesignWorkbench")
     for doc in list(App.listDocuments()):
         App.closeDocument(doc)
@@ -53,7 +53,7 @@ def box_without_body():
 def cylinder_button():
     import FreeCAD as App
     import FreeCADGui as Gui
-    import cadribbon_ui
+    from freecad.CadRibbon import cadribbon_ui
     cadribbon_ui.run_command("PartDesign_CompPrimitiveAdditive#1")
     check(any(o.isDerivedFrom("PartDesign::AdditiveCylinder") for o in App.ActiveDocument.Objects),
           "przycisk Walec tworzy walec")
@@ -66,7 +66,7 @@ def cylinder_button():
 def datum_activates_single_body():
     import FreeCAD as App
     import FreeCADGui as Gui
-    import cadribbon_ui
+    from freecad.CadRibbon import cadribbon_ui
     doc = App.newDocument("Jedna")
     body = doc.addObject("PartDesign::Body", "Body")  # bryła istnieje, ale nie jest aktywna
     doc.recompute()

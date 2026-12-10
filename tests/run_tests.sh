@@ -69,7 +69,7 @@ make_home() {  # make_home <katalog> <z dodatkiem: 1/0> [bez konfiguracji użytk
         [ -f "$CFG_DIR/system.cfg" ] && cp "$CFG_DIR/system.cfg" "$1/system.cfg"
     fi
     rm -f "$1/Mod/CadRibbon"
-    [ "$2" = 1 ] && ln -s "$REPO/CadRibbon" "$1/Mod/CadRibbon"
+    [ "$2" = 1 ] && ln -s "$REPO" "$1/Mod/CadRibbon"  # cały katalog repozytorium (pakiet freecad/CadRibbon)
     return 0
 }
 

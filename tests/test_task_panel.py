@@ -4,7 +4,7 @@
 import os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E401,E702
 from harness import App, Gui, QtWidgets, check, objects, ribbon, run, shot, step  # noqa: E402
 import Part  # noqa: E402
-import cadribbon_task as T  # noqa: E402
+from freecad.CadRibbon import cadribbon_task as T  # noqa: E402
 
 st = {}
 

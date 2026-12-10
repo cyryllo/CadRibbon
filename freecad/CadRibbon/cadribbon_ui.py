@@ -254,7 +254,7 @@ def run_command(name):
     if needs_component(base):
         prepare_body()
     try:
-        import cadribbon_radial
+        from . import cadribbon_radial
         cadribbon_radial.remember(name)  # „Powtórz” w menu pod prawym przyciskiem
     except Exception:
         pass
@@ -270,7 +270,7 @@ def command_state(name):
     try:
         shortcut = cmd.getShortcut() or ""
         try:
-            import cadribbon_keys
+            from . import cadribbon_keys
             shortcut = cadribbon_keys.key_for(name) or cadribbon_keys.key_for(base) or shortcut
         except Exception:
             pass
@@ -658,7 +658,7 @@ class Ribbon(QtWidgets.QFrame):
         self.stack.setCurrentIndex(self.tabs.currentIndex())
 
     def open_search(self):
-        import cadribbon_search
+        from . import cadribbon_search
         cadribbon_search.open_search()
 
     # ---- budowa ----------------------------------------------------------- #
@@ -845,9 +845,9 @@ class Ribbon(QtWidgets.QFrame):
             if not self.task_style_applied:
                 self.apply_task_style()
             self.mark_task_ok_buttons()
-            import cadribbon_task
+            from . import cadribbon_task
             cadribbon_task.update(self.task_views())
-            import cadribbon_timeline
+            from . import cadribbon_timeline
             cadribbon_timeline.tick()
             for btn in self.quick:
                 active, _ = command_state(btn.command)
@@ -915,7 +915,7 @@ class Ribbon(QtWidgets.QFrame):
         for tv in self.task_views():
             if tv.styleSheet() != sheet:
                 tv.setStyleSheet(sheet)
-        import cadribbon_task
+        from . import cadribbon_task
         if on:
             cadribbon_task.update(self.task_views())
         else:
@@ -978,7 +978,7 @@ class Ribbon(QtWidgets.QFrame):
                 return
 
     def apply_timeline(self):
-        import cadribbon_timeline
+        from . import cadribbon_timeline
         cadribbon_timeline.apply_visibility()
 
     def set_icon_size(self, size):
@@ -987,7 +987,7 @@ class Ribbon(QtWidgets.QFrame):
         self.build_pages()
 
     def open_about(self, tab=0):
-        import cadribbon_about
+        from . import cadribbon_about
         cadribbon_about.open_dialog(tab)
 
     def contextMenuEvent(self, ev):
@@ -1047,11 +1047,11 @@ def install():
     mw.workbenchActivated.connect(ribbon.on_workbench_activated)
     QtWidgets.QApplication.instance().aboutToQuit.connect(ribbon.restore_toolbar_params)
     mw.installEventFilter(ribbon)
-    import cadribbon_keys
+    from . import cadribbon_keys
     cadribbon_keys.install(mw)
-    import cadribbon_radial
+    from . import cadribbon_radial
     cadribbon_radial.install()
-    import cadribbon_timeline
+    from . import cadribbon_timeline
     cadribbon_timeline.install(mw)
     ribbon.apply_toolbars()
     ribbon.update_workbench_tab()
@@ -1066,7 +1066,7 @@ def boot(attempt=0):
     mw = Gui.getMainWindow()
     if mw is not None and mw.isVisible() and Gui.activeWorkbench() is not None:
         try:
-            import cadribbon_commands
+            from . import cadribbon_commands
             cadribbon_commands.register()
             install()
         except Exception:

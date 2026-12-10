@@ -2,13 +2,13 @@
 # przycisk/tylko lista, usunięcie, nowa grupa, zmiana nazwy, zapis do pliku użytkownika, przywrócenie.
 import json, os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E401,E702
 from harness import check, ribbon, run, shot, step  # noqa: E402
-import cadribbon_ui as R  # noqa: E402
+from freecad.CadRibbon import cadribbon_ui as R  # noqa: E402
 
 state = {}
 
 
 def editor():
-    import cadribbon_about
+    from freecad.CadRibbon import cadribbon_about
     return cadribbon_about._dialog.layout_editor
 
 
@@ -24,7 +24,7 @@ def first_group_menu():
 def open_editor():
     check(not os.path.exists(R.user_layout_path()), "na starcie brak układu użytkownika")
     ribbon().open_about(3)
-    import cadribbon_search as SR
+    from freecad.CadRibbon import cadribbon_search as SR
     entry = [e for e in SR.build_index() if e["command"] == "Std_ViewFitAll"]
     check(len(entry) == 1, "komenda FreeCAD spoza wstążki jest w wyszukiwarce")
     state["entry"] = entry[0]

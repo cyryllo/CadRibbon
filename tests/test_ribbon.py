@@ -10,7 +10,7 @@ def installed():
     check(r.toolbar.isVisible(), "pasek wstążki jest widoczny")
     check(tab_texts()[:4] == ["BRYŁA", "SZKIC", "POWIERZCHNIA", "NARZĘDZIA"], "zakładki: %s" % tab_texts())
     check(len(r.quick) == 6, "szybki dostęp ma 6 przycisków")
-    import cadribbon_ui
+    from freecad.CadRibbon import cadribbon_ui
     sizes = {b.iconSize().width() for page in r.groups for g in page for b in g.buttons}
     check(sizes == {cadribbon_ui.DEFAULT_ICON_SIZE}, "ikony wstążki mają domyślny rozmiar: %s" % sizes)
     check(r.quick[0].iconSize().width() == cadribbon_ui.QUICK_ICON_SIZE, "ikony szybkiego dostępu w rozmiarze domyślnym")
@@ -51,7 +51,7 @@ def in_sketch():
 @step(1200)
 def left_sketch():
     check(ribbon().tabs.currentIndex() == 0, "po wyjściu ze szkicu wraca zakładka BRYŁA")
-    import cadribbon_ui
+    from freecad.CadRibbon import cadribbon_ui
     cadribbon_ui.run_command("Assembly_CreateAssembly")
 
 
@@ -70,7 +70,7 @@ def assembly_loaded_silently():
 def back_to_partdesign():
     check(ribbon().tabs.count() == 4, "po powrocie do Part Design zakładka złożeń znika")
     check(visible_native_toolbars() == [], "paski nadal ukryte")
-    import cadribbon_ui
+    from freecad.CadRibbon import cadribbon_ui
     hidden = set(cadribbon_ui.params().GetString("HiddenToolbars", "").split(";"))
     check({"File", "Part Design Modeling Features"} <= hidden,
           "dodatek pamięta ukrywane paski: %s" % sorted(hidden))

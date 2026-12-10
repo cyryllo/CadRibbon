@@ -133,7 +133,7 @@ class _PlaneOverlay:
             text.string.setValue(label)
             text.justification = coin.SoText2.CENTER
             text_mat = coin.SoMaterial()
-            import cadribbon_ui
+            from . import cadribbon_ui
             text_mat.diffuseColor.setValue(*((0.95, 0.96, 0.98) if cadribbon_ui.is_dark() else (0.13, 0.18, 0.25)))
             for node in (mat, coords, face, edge_mat, style, coords_line, outline, text_pos, text_mat, font, text):
                 sep.addChild(node)

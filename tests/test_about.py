@@ -2,7 +2,7 @@
 # zmianie workbencha), treść zakładek i działanie ustawień.
 import os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E401,E702
 from harness import Gui, QtWidgets, check, ribbon, run, shot, step  # noqa: E402
-import cadribbon_ui as R  # noqa: E402
+from freecad.CadRibbon import cadribbon_ui as R  # noqa: E402
 
 
 def about_action():
@@ -12,7 +12,7 @@ def about_action():
 
 
 def dialog():
-    import cadribbon_about
+    from freecad.CadRibbon import cadribbon_about
     return cadribbon_about._dialog
 
 

@@ -34,7 +34,7 @@ def remember(command):
 
 
 def build_index():
-    import cadribbon_ui as R
+    from . import cadribbon_ui as R
     layout = R.load_layout()
     entries, seen = [], set()
 
@@ -135,7 +135,7 @@ class CommandSearch(QtWidgets.QFrame):
         self.list.setHeaderHidden(True)
         self.list.setRootIsDecorated(False)
         self.list.setUniformRowHeights(True)
-        import cadribbon_ui as R
+        from . import cadribbon_ui as R
         size = R.menu_icon_size()
         self.list.setIconSize(QtCore.QSize(size, size))
         self.list.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -154,7 +154,7 @@ class CommandSearch(QtWidgets.QFrame):
         self.apply_style()
 
     def apply_style(self):
-        import cadribbon_ui as R
+        from . import cadribbon_ui as R
         dark = R.is_dark()
         bg, border = ("#2f353d", "#4a525c") if dark else ("#ffffff", "#c9d2dc")
         accent = "#5ea6f5" if dark else "#1f6fd1"
@@ -183,8 +183,8 @@ class CommandSearch(QtWidgets.QFrame):
         self.edit.setFocus()
 
     def refresh(self, *_):
-        import cadribbon_keys
-        import cadribbon_ui as R
+        from . import cadribbon_keys
+        from . import cadribbon_ui as R
         self.list.clear()
         gray = QtGui.QBrush(QtGui.QColor(128, 128, 128))
         for e in rank(self.entries, self.edit.text()):
@@ -226,7 +226,7 @@ class CommandSearch(QtWidgets.QFrame):
         remember(command)
 
         def go():
-            import cadribbon_ui as R
+            from . import cadribbon_ui as R
             active, _ = R.command_state(command)
             if not active:
                 Gui.getMainWindow().statusBar().showMessage(

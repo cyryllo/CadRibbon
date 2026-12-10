@@ -127,7 +127,7 @@ def _remember(widget):
 
 
 def _style_headers(tv):
-    import cadribbon_ui as R
+    from . import cadribbon_ui as R
     op = edited_operation()
     for i, (box, label) in enumerate(sections(tv)):
         if label.property("cadribbon_task"):
@@ -212,7 +212,7 @@ def schedule():
 def _run_scheduled():
     global _pending
     _pending = False
-    import cadribbon_ui as R
+    from . import cadribbon_ui as R
     if R._ribbon is not None:
         update(R._ribbon.task_views())
 

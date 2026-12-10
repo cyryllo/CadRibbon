@@ -105,7 +105,7 @@ def remember(command):
 
 
 def _label(command):
-    import cadribbon_ui as R
+    from . import cadribbon_ui as R
     for spec in R.load_layout()["commands"].values():
         if spec["command"] == command:
             return spec["label"]
@@ -346,9 +346,9 @@ def editable_selection():
 
 
 def run_action(action):
-    import cadribbon_ui as R
+    from . import cadribbon_ui as R
     if action == SEARCH:
-        import cadribbon_search
+        from . import cadribbon_search
         cadribbon_search.open_search()
     elif action == EDIT:
         Gui.runCommand("Std_Edit", 0)
@@ -356,7 +356,7 @@ def run_action(action):
         corner_edges()
         R.run_command("PartDesign_Fillet" if action == CORNER_FILLET else "PartDesign_Chamfer")
     elif action == ACTIVATE:
-        import cadribbon_commands as C
+        from . import cadribbon_commands as C
         for s in Gui.Selection.getSelectionEx():
             body = s.Object if s.Object.isDerivedFrom("PartDesign::Body") else None
             if body is None and s.Object.isDerivedFrom("App::Part"):
@@ -437,7 +437,7 @@ class RadialMenu(QtWidgets.QWidget):
         self.context = "none"
 
     def apply_style(self):
-        import cadribbon_ui as R
+        from . import cadribbon_ui as R
         dark = R.is_dark()
         bg, fg, border = ("#2f353d", "#e5e9ee", "#4a525c") if dark else ("#ffffff", "#1d2733", "#c9d2dc")
         accent = "#5ea6f5" if dark else "#1f6fd1"
@@ -505,7 +505,7 @@ class RadialMenu(QtWidgets.QWidget):
             self.choose(self.list_buttons[i][2])
 
     def popup_at(self, global_pos, viewport, pos_in_viewport, context="none"):
-        import cadribbon_ui as R
+        from . import cadribbon_ui as R
         self.viewport, self.pos_in_viewport, self.context = viewport, pos_in_viewport, context
         self.apply_style()
         self.buttons, self.list_buttons = [], []

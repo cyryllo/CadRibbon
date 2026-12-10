@@ -10,9 +10,8 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
-import cadribbon_keys as K
-import cadribbon_ui as R
-
+from . import cadribbon_keys as K
+from . import cadribbon_ui as R
 _dialog = None
 
 TABS = ("O dodatku", "Skróty", "Ustawienia", "Układ wstążki")
@@ -231,7 +230,7 @@ class CommandPicker(QtWidgets.QDialog):
 
     def __init__(self, parent):
         super().__init__(parent)
-        import cadribbon_search as SR
+        from . import cadribbon_search as SR
         self.SR = SR
         self.setWindowTitle("Dodaj komendę do wstążki")
         self.resize(560, 480)

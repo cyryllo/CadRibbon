@@ -13,8 +13,11 @@ Plan prac jest w `TODO.md`.
   tylko tam, gdzie FreeCAD nie ma odpowiednika albo jego zachowanie jest dalekie od Fusion.
 
 ## Struktura
-- `CadRibbon/`: sam dodatek (folder modułu FreeCAD).
-  - `InitGui.py`: start; woła `cadribbon_ui.boot()`, które czeka na gotowe okno.
+- `freecad/CadRibbon/`: sam dodatek jako pakiet przestrzeni nazw `freecad.CadRibbon` (układ wymagany przez
+  Menedżera dodatków). FreeCAD importuje `freecad.CadRibbon.init_gui` przy starcie GUI; w `freecad/` nie ma
+  `__init__.py`. Moduły importują się nawzajem względnie (`from . import cadribbon_ui as R`), testy przez
+  `from freecad.CadRibbon import …`. Katalog główny repozytorium jest folderem dodatku (`Mod/CadRibbon`).
+  - `init_gui.py`: start; woła `cadribbon_ui.boot()`, które czeka na gotowe okno.
   - `cadribbon_ui.py`: wstążka, szybki dostęp, zakładki innych workbenchy,
     ukrywanie pasków, styl okna zadań, menu pod prawym klikiem.
   - `cadribbon_search.py`: wyszukiwarka komend (S).
@@ -73,7 +76,7 @@ Plan prac jest w `TODO.md`.
 - Ikony: `icons/iconkit.py` i `icons/iconset_more.py` opisują każdą ikonę raz jako kształty z rolami
   (rzut izometryczny; role: bryła, materiał dodany/usuwany, pomocnicze, szkic, wiązania, ścieżki CAM, złącza).
   Wygląd nadaje styl (wybrany B „Bryła 3D”; A i C zostały jako propozycje) i motyw (light/dark).
-  `python3 icons/build_icons.py` generuje `CadRibbon/icons` i `workbench_icons.json`.
+  `python3 icons/build_icons.py` generuje `freecad/CadRibbon/icons` i `workbench_icons.json`.
   `icons/iconset_cam.py` (CAM) i `icons/iconset_wb.py` (TechDraw, Draft, FEM) to ikony zakładek workbenchy;
   mapa komend w `build_icons.py` (`WORKBENCH_ICONS`, warianty komend grupowych przez `variants()`).
   Po aktualizacji FreeCAD `test_workbench_tabs` wypisze komendy z pasków bez naszej ikony.
@@ -84,7 +87,7 @@ Plan prac jest w `TODO.md`.
 ## Instalacja u użytkownika
 Użytkownik pracuje na FreeCAD 26.3 z Flatpaka (`org.freecad.FreeCAD`) z motywem „FreeCAD Dark”.
 Dodatek jest podlinkowany symlinkiem, więc zmiany w repo działają po restarcie FreeCAD:
-`~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/Mod/CadRibbon -> <repo>/CadRibbon`.
+`~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/Mod/CadRibbon -> <repo>` (cały katalog repozytorium).
 Uruchamianie: `flatpak run org.freecad.FreeCAD`. Przed uruchomieniem sprawdź, czy FreeCAD
 już nie działa (`pgrep` łapie też własną linię poleceń, więc nie ufaj mu bezkrytycznie).
 
@@ -92,7 +95,7 @@ już nie działa (`pgrep` łapie też własną linię poleceń, więc nie ufaj m
 - **Uruchom `tests/run_tests.sh` po każdej zmianie, przed commitem.** Wybrane testy: `tests/run_tests.sh sketch ribbon`.
   Cały zestaw trwa ok. 1 min i wypisuje PASS/FAIL z listą niespełnionych sprawdzeń.
 - Skrypt raz rozpakowuje AppImage do `~/.cache/cadribbon-tests` (ok. 3 GB). Każdy test dostaje
-  osobny `FREECAD_USER_HOME` z kopią `user.cfg` użytkownika i symlinkiem do `CadRibbon`, i działa pod Xvfb.
+  osobny `FREECAD_USER_HOME` z kopią `user.cfg` użytkownika i symlinkiem `Mod/CadRibbon` do repozytorium, i działa pod Xvfb.
   Po `ribbon` uruchamia się `check_toolbars_restored` bez dodatku: klasyczne paski muszą wrócić.
 - Nowy test: `tests/test_<nazwa>.py` z krokami `@step(opóźnienie_ms)` i `check()` z `tests/harness.py`.
   Dopisz go do listy `ALL` w `run_tests.sh`. Logi i zrzuty trafiają do katalogu wyników.
@@ -107,7 +110,7 @@ już nie działa (`pgrep` łapie też własną linię poleceń, więc nie ufaj m
 - FreeCAD zapamiętuje widoczność pasków (`BaseApp/MainWindow/Toolbars`). Paski ukryte
   przez wstążkę zapisujemy z powrotem jako widoczne w trzech momentach: przy zmianie workbencha,
   przy zamknięciu okna (filtr zdarzeń pokazuje paski, zanim FreeCAD zapisze stan) i przy
-  `aboutToQuit`. Do tego przy starcie (`InitGui` → `repair_toolbar_params`) naprawiamy paski
+  `aboutToQuit`. Do tego przy starcie (`init_gui` → `repair_toolbar_params`) naprawiamy paski
   z listy `HiddenToolbars`. Sam `aboutToQuit` nie wystarczał we Flatpaku: FreeCAD zapisał tam
   paski jako ukryte.
 - `run_tests.sh` kopiuje bieżący `user.cfg` użytkownika. Jeśli ten jest już zepsuty, użyj
@@ -131,7 +134,7 @@ już nie działa (`pgrep` łapie też własną linię poleceń, więc nie ufaj m
   co raz usuwało przyciski z cieniem. Teraz przyciski są tworzone raz (pula), a cień maluje `paintEvent`.
 - Awarie: `python3 tests/crash_stack.py [PID]` (stos z `coredumpctl` z nazwami funkcji z bibliotek Flatpaka),
   raporty FreeCAD w `~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v26-3/CrashReports/`, a ślad Pythona
-  z chwili awarii dopisuje dodatek do `<UserAppData>/CadRibbon/awaria.log` (`faulthandler` w `InitGui.py`).
+  z chwili awarii dopisuje dodatek do `<UserAppData>/CadRibbon/awaria.log` (`faulthandler` w `init_gui.py`).
 - Skorupa (`PartDesign::Thickness`) do środka na bryle z zaokrągleniami daje w 26.3 uszkodzony kształt
   (połączenie „Arc”) albo nic nie robi („Intersection”); na zewnątrz działa. Obejście: skorupa przed zaokrągleniem.
 - Lista komend w panelu zadań to „task watchers”. Wyłączamy je przez `Gui.Control.clearTaskWatcher()`.

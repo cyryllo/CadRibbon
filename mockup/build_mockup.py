@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "canvas")
 
 # --- ikony wgrane do makiety (styl „Bryła 3D”): nazwa -> identyfikator pliku w makiecie ---------
-# Po zmianie ikon: wgraj ponownie potrzebne pliki z CadRibbon/icons/light i zaktualizuj icon_assets.json.
+# Po zmianie ikon: wgraj ponownie potrzebne pliki z freecad/CadRibbon/icons/light i zaktualizuj icon_assets.json.
 with open(os.path.join(HERE, "icon_assets.json"), encoding="utf-8") as _f:
     ICON = {n: "/_blob/" + i for n, i in json.load(_f).items()}
 
@@ -461,7 +461,7 @@ def main():
         json.dump(canvas, f, ensure_ascii=False, indent=1)
     # układ dla przyszłego dodatku
     layout = {"commands": {k: {"label": v[0], "command": v[1], "icon": v[2] + ".svg"} for k, v in CMDS.items()}, "tabs": TABS}
-    with open(os.path.join(HERE, "..", "CadRibbon", "ribbon_layout.json"), "w") as f:
+    with open(os.path.join(HERE, "..", "freecad", "CadRibbon", "ribbon_layout.json"), "w") as f:
         json.dump(layout, f, ensure_ascii=False, indent=1)
     print("Main:", len(main_html), "Mapa:", len(map_html))
 

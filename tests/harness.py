@@ -56,7 +56,7 @@ def shot(name):
 # --------------------------------------------------------------------------- #
 def ribbon():
     try:
-        import cadribbon_ui
+        from freecad.CadRibbon import cadribbon_ui
         return cadribbon_ui._ribbon
     except ImportError:
         return None

@@ -69,7 +69,7 @@ def history(body):
 
 
 def type_name(obj):
-    import cadribbon_task as T
+    from . import cadribbon_task as T
     op = T.OPERATIONS.get(obj.TypeId)
     return op[1] if op else obj.TypeId.split("::")[-1]
 
@@ -78,7 +78,7 @@ def has_problem(obj):
     state = getattr(obj, "State", []) or []
     if any(s in state for s in ("Invalid", "Error")):
         return "błąd przeliczenia"
-    import cadribbon_task as T
+    from . import cadribbon_task as T
     return T.shape_problem(obj)
 
 
@@ -163,8 +163,8 @@ class Strip(QtWidgets.QWidget):
         return QtCore.QSize(PAD_X * 2 + CELL * max(1, len(self.items)), HEIGHT - 6)
 
     def icon_for(self, obj):
-        import cadribbon_task as T
-        import cadribbon_ui as R
+        from . import cadribbon_task as T
+        from . import cadribbon_ui as R
         key = obj.TypeId
         if key not in self.icons:
             op = T.OPERATIONS.get(obj.TypeId)
@@ -186,7 +186,7 @@ class Strip(QtWidgets.QWidget):
 
     # ---- malowanie ---- #
     def paintEvent(self, ev):
-        import cadribbon_ui as R
+        from . import cadribbon_ui as R
         self.prune()
         dark = R.is_dark()
         accent = QtGui.QColor("#5ea6f5" if dark else "#1f6fd1")
@@ -341,7 +341,7 @@ class Timeline(QtWidgets.QWidget):
         self.apply_theme()
 
     def apply_theme(self):
-        import cadribbon_ui as R
+        from . import cadribbon_ui as R
         color = "#d8dde3" if R.is_dark() else "#34404d"
         for kind, b in self.buttons.items():
             b.setIcon(_control_icon(kind, color))

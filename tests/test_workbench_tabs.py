@@ -2,7 +2,7 @@
 # przebudowa wstążki zachowuje wybraną zakładkę; nasze ikony na przyciskach i dla każdej komendy z pasków.
 import os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E401,E702
 from harness import App, Gui, check, ribbon, run, shot, step, tab_texts, visible_native_toolbars  # noqa: E402
-import cadribbon_ui as R  # noqa: E402
+from freecad.CadRibbon import cadribbon_ui as R  # noqa: E402
 
 
 def own_icons(what):

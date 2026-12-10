@@ -4,9 +4,9 @@ import os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E
 from harness import App, Gui, QtCore, QtWidgets, check, objects, ribbon, run, shot, step  # noqa: E402
 from PySide6 import QtTest  # noqa: E402  (nakładka PySide w FreeCAD nie ma QtTest)
 import Part  # noqa: E402
-import cadribbon_keys as K  # noqa: E402
-import cadribbon_search as SR  # noqa: E402
-import cadribbon_ui as R  # noqa: E402
+from freecad.CadRibbon import cadribbon_keys as K  # noqa: E402
+from freecad.CadRibbon import cadribbon_search as SR  # noqa: E402
+from freecad.CadRibbon import cadribbon_ui as R  # noqa: E402
 
 Qt = QtCore.Qt
 state = {}

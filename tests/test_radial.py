@@ -6,8 +6,8 @@ import os, sys; sys.path.insert(0, os.environ["CADRIBBON_TESTS_DIR"])  # noqa: E
 from harness import (App, Gui, QtCore, QtWidgets, check, objects, real_click, real_drag, ribbon,  # noqa: E402
                      run, screen_point, shot, step)
 from PySide6 import QtTest  # noqa: E402
-import cadribbon_radial as RM  # noqa: E402
-import cadribbon_ui as R  # noqa: E402
+from freecad.CadRibbon import cadribbon_radial as RM  # noqa: E402
+from freecad.CadRibbon import cadribbon_ui as R  # noqa: E402
 
 Qt = QtCore.Qt
 st = {}

@@ -60,7 +60,7 @@ def current_keys():
     if in_sketch_edit():
         return SKETCH_KEYS
     try:
-        import cadribbon_ui
+        from . import cadribbon_ui
         wb = cadribbon_ui.workbench_name(Gui.activeWorkbench())
     except Exception:
         wb = ""
@@ -145,12 +145,12 @@ class KeyRouter(QtCore.QObject):
     def run(self, action):
         self.last = action
         if action == SEARCH:
-            import cadribbon_search
+            from . import cadribbon_search
             cadribbon_search.open_search()
         elif action == FINISH_AND_EXTRUDE:
             finish_and_extrude()
         else:
-            import cadribbon_ui
+            from . import cadribbon_ui
             cadribbon_ui.run_command(action)
 
 

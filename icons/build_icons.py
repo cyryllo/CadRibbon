@@ -2,8 +2,8 @@
 """Buduje ikony dodatku (styl B „Bryła 3D”, motyw jasny i ciemny) oraz mapę ikon
 dla zakładek CAM i złożeń.
 
-    python3 icons/build_icons.py   ->  CadRibbon/icons/{light,dark}/*.svg
-                                       CadRibbon/workbench_icons.json
+    python3 icons/build_icons.py   ->  freecad/CadRibbon/icons/{light,dark}/*.svg
+                                       freecad/CadRibbon/workbench_icons.json
 """
 import json
 import os
@@ -13,7 +13,7 @@ import iconkit as K
 
 STYLE = "B"
 HERE = os.path.dirname(os.path.abspath(__file__))
-ADDON = os.path.join(HERE, "..", "CadRibbon")
+ADDON = os.path.join(HERE, "..", "freecad", "CadRibbon")
 
 # komenda FreeCAD (albo „komenda#wariant”) -> ikona; używane na zakładkach workbenchy
 WORKBENCH_ICONS = {

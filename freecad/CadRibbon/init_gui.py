@@ -30,7 +30,7 @@ _cadribbon_crash_file = _cadribbon_crash_log()  # plik musi zostać otwarty
 
 def _cadribbon_start():
     try:
-        import cadribbon_ui
+        from . import cadribbon_ui
         cadribbon_ui.repair_toolbar_params()  # przed pierwszym workbenchem
         cadribbon_ui.boot()
     except Exception:
