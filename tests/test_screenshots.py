@@ -105,14 +105,33 @@ def radial_face():
     shot("radial_face")
     RM._menu.close()
     Gui.Selection.clearSelection()
-    TL._timeline.move_to_boundary(TL._timeline.strip.items.index(st["pocket"]) + 1)  # cofnięcie przed Fillet
+    # drugi komponent z walcem obok obudowy: oś czasu pokazuje cały projekt (każda bryła w swoim kolorze)
+    R.run_command("CadRibbon_NewComponent")
+    body2 = Gui.ActiveDocument.ActiveView.getActiveObject("pdbody")
+    sk = sketch(body2, "Sketch003", 0, [Part.Circle(App.Vector(50, 0, 0), App.Vector(0, 0, 1), 9)])
+    boss = body2.newObject("PartDesign::Pad", "Pad001")
+    boss.Profile = sk
+    boss.Length = 28
+    App.ActiveDocument.recompute()
+    sk.ViewObject.Visibility = False
+    st["body2"] = body2
+    view_iso()
+
+
+@step(900)
+def timeline_roll_back():
+    TL._timeline.move_to_boundary(TL._timeline.strip.items.index(st["pocket"]) + 1)  # przed Fillet i drugą bryłą
 
 
 @step(1000)
 def timeline_rolled_back():
-    check(st["body"].Tip == st["pocket"], "oś czasu cofnięta")
+    check(st["body"].Tip == st["pocket"] and st["body2"].Tip is None, "oś czasu cofnięta w obu bryłach")
+    check(len(TL._timeline.strip.body_colors) == 2, "dwie bryły na osi czasu")
     shot("timeline")
     TL._timeline.step("end")
+    view = Gui.ActiveDocument.ActiveView  # dalsze sceny na pierwszej bryle: ona ma być aktywna
+    view.setActiveObject("part", st["body"].getParentGeoFeatureGroup())
+    view.setActiveObject("pdbody", st["body"])
     Gui.ActiveDocument.setEdit(st["pad"].Name)
 
 
