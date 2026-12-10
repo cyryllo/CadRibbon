@@ -79,6 +79,11 @@ już nie działa (`pgrep` łapie też własną linię poleceń, więc nie ufaj m
 - `Sketcher_NewSketch` tworzy szkic poza bryłą. W Part Design używamy `PartDesign_NewSketch`.
 - Nazwy komend w 26.3: `Sketcher_Projection` (zamiast `Sketcher_External`) i `Assembly_Insert`.
   Modułu Image nie ma.
+- **Nie przenoś panelu zadań (TaskView) poza dok „Zadania”.** FreeCAD szuka aktywnego okna zadań przez
+  `dock->widget()`: po przeniesieniu `Gui.Control.activeDialog()` zwraca na przemian True/False, a kliknięcie OK
+  wywala FreeCAD (segfault). Pływający dok (`setFloating`) działa, ale w trybie nakładki (Overlay) nie wraca
+  na miejsce i jego położenie ustala menedżer okien. Nakładka rysuje doki przezroczyście, więc tło karty
+  z arkusza stylów się nie pokazuje (sprawdzone 2026-12-10).
 - Lista komend w panelu zadań to „task watchers”. Wyłączamy je przez `Gui.Control.clearTaskWatcher()`.
 - `wb.name()` potrafi rzucić wyjątek w trakcie przełączania workbencha. Używaj `workbench_name()`.
 - `getCameraNode()` wymaga wcześniejszego `from pivy import coin`.

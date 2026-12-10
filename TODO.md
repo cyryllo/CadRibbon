@@ -34,7 +34,9 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
 ## Etap 3 – większe funkcje
 - [ ] Oś czasu (timeline) na dole okna: operacje bryły po kolei, klik = edycja,
       przeciągnięcie znacznika = zmiana Tip (cofnięcie w historii).
-- [ ] Okno zadań jako pływające okienko przy modelu (zamiast panelu przy krawędzi).
+- [~] Okno zadań jako pływające okienko: niewykonalne bezpiecznie (FreeCAD szuka okna przez dok,
+      przeniesienie panelu wywala program; szczegóły w CLAUDE.md). W układzie z nakładką FreeCAD panel i tak
+      leży nad modelem w prawym górnym rogu, z naszym stylem sekcji i przycisku OK.
 - [ ] Menu kontekstowe pod prawym przyciskiem w widoku 3D z najczęstszymi komendami.
 
 ## Etap 4 – dopracowanie
