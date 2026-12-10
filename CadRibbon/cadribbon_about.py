@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
 """Okno „CadRibbon”: o dodatku, ściąga skrótów i ustawienia wstążki."""
 
+import copy
+import json
 import os
+import re
 
 import FreeCAD as App
 import FreeCADGui as Gui
@@ -12,7 +15,7 @@ import cadribbon_ui as R
 
 _dialog = None
 
-TABS = ("O dodatku", "Skróty", "Ustawienia")
+TABS = ("O dodatku", "Skróty", "Ustawienia", "Układ wstążki")
 
 ABOUT_HTML = """
 <h2 style="margin-bottom:2px">CadRibbon</h2>
@@ -35,6 +38,7 @@ dowolnego komponentu.</li>
 <li><b>Okrągłe menu pod prawym przyciskiem</b> w widoku 3D (Part Design): najczęstsze komendy, „Powtórz”
 ostatnią i dostęp do zwykłego menu FreeCAD. Przeciąganie prawym przyciskiem działa jak dotąd.</li>
 <li><b>Zakładki innych workbenchy</b> (CAM, Draft, FEM, TechDraw…) budowane z ich pasków narzędzi.</li>
+<li><b>Własny układ wstążki</b> bez programowania: zakładka „Układ wstążki” w tym oknie.</li>
 <li>Szybki dostęp (Start, Nowy, Otwórz, Zapisz, Cofnij, Ponów), odświeżone okno zadań,
 jasny i ciemny motyw.</li>
 </ul>
@@ -108,6 +112,8 @@ class AboutDialog(QtWidgets.QDialog):
         self.tabs.addTab(self._about_tab(), TABS[0])
         self.tabs.addTab(self._keys_tab(), TABS[1])
         self.tabs.addTab(self._settings_tab(), TABS[2])
+        self.layout_editor = LayoutEditor(self)
+        self.tabs.addTab(self.layout_editor, TABS[3])
         buttons = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Close, self)
         buttons.rejected.connect(self.close)
         box.addWidget(buttons)
@@ -204,6 +210,264 @@ class AboutDialog(QtWidgets.QDialog):
             self.size_combo.blockSignals(True)
             self.size_combo.setCurrentIndex(index)
             self.size_combo.blockSignals(False)
+
+
+# --------------------------------------------------------------------------- #
+# Edytor układu wstążki
+# --------------------------------------------------------------------------- #
+class CommandPicker(QtWidgets.QDialog):
+    """Wybór komendy do dodania: wyszukiwanie jak pod klawiszem S."""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        import cadribbon_search as SR
+        self.SR = SR
+        self.setWindowTitle("Dodaj komendę do wstążki")
+        self.resize(560, 480)
+        box = QtWidgets.QVBoxLayout(self)
+        self.edit = QtWidgets.QLineEdit(self)
+        self.edit.setPlaceholderText("Szukaj komendy… (np. otwór, linia, pomiar, TechDraw)")
+        box.addWidget(self.edit)
+        self.list = QtWidgets.QListWidget(self)
+        size = R.menu_icon_size()
+        self.list.setIconSize(QtCore.QSize(size, size))
+        box.addWidget(self.list)
+        buttons = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel, self)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        box.addWidget(buttons)
+        self.entries = SR.build_index()
+        self.edit.textChanged.connect(self.refresh)
+        self.list.itemDoubleClicked.connect(lambda *_: self.accept())
+        self.refresh()
+
+    def refresh(self, *_):
+        self.list.clear()
+        found = self.SR.rank(self.entries, self.edit.text()) if self.edit.text().strip() else self.entries[:40]
+        for e in found:
+            item = QtWidgets.QListWidgetItem(e["icon"], "%s    —  %s" % (e["label"], e["where"]))
+            item.setData(QtCore.Qt.UserRole, e)
+            self.list.addItem(item)
+        if self.list.count():
+            self.list.setCurrentRow(0)
+
+    def chosen(self):
+        item = self.list.currentItem()
+        return item.data(QtCore.Qt.UserRole) if item else None
+
+
+def _workbench_icon_file(command):
+    try:
+        with open(os.path.join(R.HERE, "workbench_icons.json"), encoding="utf-8") as f:
+            mapping = json.load(f)
+    except Exception:
+        return None
+    base, index = R.split_command(command)
+    return mapping.get("%s#%d" % (base, index)) or (mapping.get(base) if index == 0 else None)
+
+
+class LayoutEditor(QtWidgets.QWidget):
+    """Zakładki -> grupy -> komendy; zmiany zapisywane od razu do układu użytkownika."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.layout_data = copy.deepcopy(R.load_layout())
+        row = QtWidgets.QHBoxLayout(self)
+        left = QtWidgets.QVBoxLayout()
+        info = QtWidgets.QLabel("Dwuklik na grupie zmienia nazwę. „Na wstążce” – komenda ma przycisk na wstążce; "
+                                "pozostałe są tylko w liście pod nazwą grupy. Zmiany działają od razu.")
+        info.setWordWrap(True)
+        info.setStyleSheet("color: gray;")
+        left.addWidget(info)
+        self.tree = QtWidgets.QTreeWidget(self)
+        self.tree.setHeaderLabels(["Element", "Na wstążce"])
+        self.tree.setIconSize(QtCore.QSize(R.menu_icon_size(), R.menu_icon_size()))
+        self.tree.header().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
+        self.tree.header().setSectionResizeMode(1, QtWidgets.QHeaderView.ResizeToContents)
+        self.tree.itemChanged.connect(self.on_item_changed)
+        left.addWidget(self.tree)
+        row.addLayout(left, 1)
+        buttons = QtWidgets.QVBoxLayout()
+        self.actions = {}
+        for key, text in (("add", "Dodaj komendę…"), ("remove", "Usuń"), ("up", "W górę"), ("down", "W dół"),
+                          ("primary", "Na wstążce / tylko w liście"), ("group", "Nowa grupa"),
+                          (None, None), ("reset", "Przywróć domyślny układ")):
+            if key is None:
+                buttons.addSpacing(16)
+                continue
+            b = QtWidgets.QPushButton(text, self)
+            b.clicked.connect(getattr(self, "do_" + key))
+            buttons.addWidget(b)
+            self.actions[key] = b
+        buttons.addStretch(1)
+        row.addLayout(buttons)
+        self.populate()
+
+    # ---- drzewo -----------------------------------------------------------------
+    def populate(self, select=None):
+        self.tree.blockSignals(True)
+        self.tree.clear()
+        commands = self.layout_data["commands"]
+        bold = None
+        for ti, tab in enumerate(self.layout_data["tabs"]):
+            t_item = QtWidgets.QTreeWidgetItem([tab["label"], ""])
+            t_item.setData(0, QtCore.Qt.UserRole, ("tab", ti))
+            self.tree.addTopLevelItem(t_item)
+            for gi, group in enumerate(tab["groups"]):
+                g_item = QtWidgets.QTreeWidgetItem([group["label"], ""])
+                g_item.setData(0, QtCore.Qt.UserRole, ("group", ti, gi))
+                g_item.setFlags(g_item.flags() | QtCore.Qt.ItemIsEditable)
+                t_item.addChild(g_item)
+                for key in group["items"]:
+                    spec = commands.get(key)
+                    if spec is None:
+                        continue
+                    on = key in group["primary"]
+                    c_item = QtWidgets.QTreeWidgetItem([spec["label"], "✓" if on else ""])
+                    c_item.setIcon(0, R.command_icon(spec))
+                    c_item.setData(0, QtCore.Qt.UserRole, ("cmd", ti, gi, key))
+                    c_item.setToolTip(0, spec["command"])
+                    if on:
+                        if bold is None:
+                            bold = c_item.font(0)
+                            bold.setBold(True)
+                        c_item.setFont(0, bold)
+                    g_item.addChild(c_item)
+            t_item.setExpanded(True)
+        self.tree.blockSignals(False)
+        if select is not None:
+            self._select(select)
+
+    def _select(self, ref):
+        it = QtWidgets.QTreeWidgetItemIterator(self.tree)
+        while it.value():
+            item = it.value()
+            if item.data(0, QtCore.Qt.UserRole) == ref:
+                self.tree.setCurrentItem(item)
+                item.parent() and item.parent().setExpanded(True)
+                return
+            it += 1
+
+    def current(self):
+        item = self.tree.currentItem()
+        return item.data(0, QtCore.Qt.UserRole) if item else None
+
+    # ---- zapis ----------------------------------------------------------------
+    def apply(self, select=None):
+        for tab in self.layout_data["tabs"]:
+            for g in tab["groups"]:
+                g["primary"] = [k for k in g["items"] if k in set(g["primary"])]
+        R.save_user_layout(self.layout_data)
+        if R._ribbon is not None:
+            R._ribbon.reload_layout()
+        self.populate(select)
+
+    def _group(self, ref):
+        if ref and ref[0] in ("group", "cmd"):
+            return self.layout_data["tabs"][ref[1]]["groups"][ref[2]]
+        return None
+
+    # ---- akcje ---------------------------------------------------------------
+    def do_add(self):
+        ref = self.current()
+        group = self._group(ref)
+        if group is None:
+            QtWidgets.QMessageBox.information(self, "Dodaj komendę", "Najpierw zaznacz grupę albo komendę w grupie.")
+            return
+        picker = CommandPicker(self)
+        if picker.exec() != QtWidgets.QDialog.Accepted or picker.chosen() is None:
+            return
+        self.add_command(ref, picker.chosen())
+
+    def add_command(self, ref, entry):
+        """Dodaje komendę (wpis z wyszukiwarki) do grupy z ref; widoczną na wstążce."""
+        group = self._group(ref)
+        commands = self.layout_data["commands"]
+        key = next((k for k, spec in commands.items() if spec["command"] == entry["command"]), None)
+        if key is None:
+            key = "user_" + re.sub(r"[^A-Za-z0-9]+", "_", entry["command"])
+            commands[key] = {"label": entry["label"], "command": entry["command"],
+                             "icon": _workbench_icon_file(entry["command"])}
+        if key not in group["items"]:
+            group["items"].append(key)
+        if key not in group["primary"]:
+            group["primary"].append(key)
+        self.apply(("cmd", ref[1], ref[2], key))
+
+    def do_remove(self):
+        ref = self.current()
+        if not ref:
+            return
+        if ref[0] == "cmd":
+            group = self._group(ref)
+            group["items"] = [k for k in group["items"] if k != ref[3]]
+            group["primary"] = [k for k in group["primary"] if k != ref[3]]
+            self.apply(("group", ref[1], ref[2]))
+        elif ref[0] == "group":
+            groups = self.layout_data["tabs"][ref[1]]["groups"]
+            if groups[ref[2]]["items"]:
+                QtWidgets.QMessageBox.information(self, "Usuń grupę", "Grupa nie jest pusta – najpierw usuń jej komendy.")
+                return
+            del groups[ref[2]]
+            self.apply(("tab", ref[1]))
+
+    def _move(self, delta):
+        ref = self.current()
+        if not ref:
+            return
+        if ref[0] == "cmd":
+            items = self._group(ref)["items"]
+            i = items.index(ref[3])
+            j = i + delta
+            if 0 <= j < len(items):
+                items[i], items[j] = items[j], items[i]
+                self.apply(ref)
+        elif ref[0] == "group":
+            groups = self.layout_data["tabs"][ref[1]]["groups"]
+            i, j = ref[2], ref[2] + delta
+            if 0 <= j < len(groups):
+                groups[i], groups[j] = groups[j], groups[i]
+                self.apply(("group", ref[1], j))
+
+    def do_up(self):
+        self._move(-1)
+
+    def do_down(self):
+        self._move(1)
+
+    def do_primary(self):
+        ref = self.current()
+        if not ref or ref[0] != "cmd":
+            return
+        group = self._group(ref)
+        if ref[3] in group["primary"]:
+            group["primary"].remove(ref[3])
+        else:
+            group["primary"].append(ref[3])
+        self.apply(ref)
+
+    def do_group(self):
+        ref = self.current()
+        if not ref:
+            return
+        groups = self.layout_data["tabs"][ref[1]]["groups"]
+        groups.append({"label": "NOWA GRUPA", "primary": [], "items": []})
+        self.apply(("group", ref[1], len(groups) - 1))
+
+    def on_item_changed(self, item, column):
+        ref = item.data(0, QtCore.Qt.UserRole)
+        if ref and ref[0] == "group" and column == 0:
+            text = item.text(0).strip().upper()
+            if text:
+                self.layout_data["tabs"][ref[1]]["groups"][ref[2]]["label"] = text
+                self.apply(ref)
+
+    def do_reset(self):
+        R.reset_user_layout()
+        self.layout_data = copy.deepcopy(R.default_layout())
+        if R._ribbon is not None:
+            R._ribbon.reload_layout()
+        self.populate()
 
 
 def open_dialog(tab=0):

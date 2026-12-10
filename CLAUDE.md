@@ -29,7 +29,10 @@ Plan prac jest w `TODO.md`.
   - `cadribbon_commands.py`: własne komendy: `CadRibbon_NewComponent` (Część z bryłą),
     `CadRibbon_NewSketch` (wybór płaszczyzny
     nakładką 3D) i `CadRibbon_ImagePlane`.
-  - `ribbon_layout.json`: układ zakładek, grup i komend. Plik **generowany**, nie edytuj go ręcznie.
+  - `ribbon_layout.json`: układ domyślny zakładek, grup i komend. Plik **generowany**, nie edytuj go ręcznie.
+    Układ zmieniony w edytorze („Układ wstążki” w oknie ustawień) leży w
+    `<UserAppData>/CadRibbon/ribbon_layout.user.json` i ma pierwszeństwo przed domyślnym (`load_layout`).
+    Komendy dodane przez użytkownika mają `"icon": null` i oryginalną ikonę FreeCAD (`command_icon`).
   - `icons/light`, `icons/dark`: ikony SVG (styl B „Bryła 3D”). Pliki **generowane**.
   - `workbench_icons.json`: mapa komenda CAM/złożeń (`komenda` albo `komenda#wariant`) → ikona. Plik **generowany**.
 - `mockup/build_mockup.py`: jedyne źródło układu wstążki (`CMDS`, `TABS`). Generuje

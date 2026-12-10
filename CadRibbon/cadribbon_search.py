@@ -58,7 +58,7 @@ def build_index():
                         extra.append(cmd.getInfo().get("menuText", ""))
                     except Exception:
                         pass
-                add(spec["label"], spec["command"], R.icon(spec["icon"]),
+                add(spec["label"], spec["command"], R.command_icon(spec),
                     "Wstążka › %s › %s" % (tab["label"].capitalize(), group["label"].capitalize()), extra)
 
     for base in sorted(Gui.Command.listAll()):

@@ -46,6 +46,7 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
 - [ ] Ikony dla kolejnych workbenchy (TechDraw, Draft, FEM) – jeśli będą używane.
 - [ ] Ekrany makiety (Wstążka, Mapa komend) nadal pokazują stare ikony – odświeżyć przy okazji.
 - [x] Okno ustawień wstążki – zakładka „Ustawienia” w oknie CadRibbon.
-- [ ] Edycja układu wstążki bez kodu (dodaj/usuń komendę z grupy).
+- [x] Edycja układu wstążki bez kodu: zakładka „Układ wstążki” w oknie ustawień (`LayoutEditor`,
+      `test_layout_editor`); zapis w pliku użytkownika poza dodatkiem.
 - [ ] Pakiet dla Addon Managera (`package.xml`), wersja angielska nazw – jeśli dodatek ma być
       udostępniony innym.

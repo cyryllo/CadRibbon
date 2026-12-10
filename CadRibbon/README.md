@@ -36,5 +36,7 @@ Wstążka dla FreeCAD 26.3: zakładki **BRYŁA · SZKIC · POWIERZCHNIA · NARZ�
 Usunięcie: skasuj ten link.
 
 ## Zmiana układu i ikon
+- Bez kodu: okno „?” → zakładka „Układ wstążki” (dodawanie dowolnych komend FreeCAD, kolejność,
+  przycisk / tylko lista, grupy, przywracanie domyślnego). Zapis w `<dane FreeCAD>/CadRibbon/`.
 - Układ: `../mockup/build_mockup.py` (generuje `ribbon_layout.json` i makietę).
 - Ikony: `../icons/build_icons.py` (styl „Bryła 3D”; generuje `icons/light`, `icons/dark` i `workbench_icons.json`).

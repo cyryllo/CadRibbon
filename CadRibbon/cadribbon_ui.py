@@ -137,9 +137,56 @@ def icon(name):
     return QtGui.QIcon(os.path.join(HERE, "icons", "dark" if is_dark() else "light", name))
 
 
-def load_layout():
+def default_layout():
     with open(os.path.join(HERE, "ribbon_layout.json"), encoding="utf-8") as f:
         return json.load(f)
+
+
+def user_layout_path():
+    """Układ zmieniony przez użytkownika (edytor w oknie ustawień) – poza katalogiem dodatku,
+    więc aktualizacja dodatku go nie nadpisuje."""
+    return os.path.join(App.getUserAppDataDir(), "CadRibbon", "ribbon_layout.user.json")
+
+
+def load_layout():
+    path = user_layout_path()
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                layout = json.load(f)
+            if layout.get("tabs") and layout.get("commands"):
+                return layout
+        except Exception as exc:
+            App.Console.PrintWarning("CadRibbon: nie wczytano układu użytkownika (%s), używam domyślnego\n" % exc)
+    return default_layout()
+
+
+def save_user_layout(layout):
+    path = user_layout_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(layout, f, ensure_ascii=False, indent=1)
+
+
+def reset_user_layout():
+    path = user_layout_path()
+    if os.path.exists(path):
+        os.remove(path)
+
+
+def command_icon(spec):
+    """Ikona komendy: z naszego zestawu, a dla komend dodanych przez użytkownika – ikona FreeCAD."""
+    if spec.get("icon"):
+        return icon(spec["icon"])
+    base, index = split_command(spec["command"])
+    cmd = Gui.Command.get(base)
+    try:
+        acts = [a for a in (cmd.getAction() if cmd else []) or [] if a is not None and not a.isSeparator()]
+        if acts:
+            return acts[min(index, len(acts) - 1)].icon()
+    except Exception:
+        pass
+    return QtGui.QIcon()
 
 
 def split_command(name):
@@ -336,7 +383,7 @@ class CommandButton(QtWidgets.QToolButton):
         self.setObjectName("CadRibbonCmd")
         self.label = spec["label"]
         self.command = spec["command"]
-        self.setIcon(icon(spec["icon"]))
+        self.setIcon(command_icon(spec))
         self.setIconSize(QtCore.QSize(icon_size, icon_size))
         self.setText(self.label)
         self.setAutoRaise(True)
@@ -376,7 +423,7 @@ class RibbonGroup(QtWidgets.QWidget):
         self.entries = []
         for key in group["items"]:
             spec = commands[key]
-            act = self.menu.addAction(icon(spec["icon"]), spec["label"])
+            act = self.menu.addAction(command_icon(spec), spec["label"])
             act.setToolTip(spec["command"])
             act.triggered.connect(partial(run_command, spec["command"]))
             self.entries.append((act, spec))
@@ -589,6 +636,25 @@ class Ribbon(QtWidgets.QFrame):
         self.timer.setInterval(400)
         self.timer.timeout.connect(self.tick)
         self.timer.start()
+
+    def reload_layout(self):
+        """Po zmianie układu w edytorze: zakładki i strony od nowa, ta sama zakładka (jeśli istnieje)."""
+        current = self.tabs.tabData(self.tabs.currentIndex())
+        had_dynamic = self.dynamic_wb is not None
+        self.remove_dynamic_tab()
+        self.layout_data = load_layout()
+        self.tabs.blockSignals(True)
+        while self.tabs.count():
+            self.tabs.removeTab(0)
+        for tab in self.layout_data["tabs"]:
+            self.tabs.setTabData(self.tabs.addTab(tab["label"]), tab["id"])
+        index = self.tab_index(current)
+        self.tabs.setCurrentIndex(max(0, index))
+        self.tabs.blockSignals(False)
+        self.build_pages()
+        if had_dynamic:
+            self.update_workbench_tab(select=False)
+        self.stack.setCurrentIndex(self.tabs.currentIndex())
 
     def open_search(self):
         import cadribbon_search

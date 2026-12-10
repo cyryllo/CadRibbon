@@ -27,8 +27,8 @@ def entry_points():
 def about_tab():
     d = dialog()
     check(d is not None and d.isVisible(), "przycisk „?” otwiera okno")
-    check([d.tabs.tabText(i) for i in range(d.tabs.count())] == ["O dodatku", "Skróty", "Ustawienia"],
-          "trzy zakładki")
+    check([d.tabs.tabText(i) for i in range(d.tabs.count())] == ["O dodatku", "Skróty", "Ustawienia", "Układ wstążki"],
+          "cztery zakładki")
     html = d.findChild(QtWidgets.QTextBrowser, "CadRibbonAboutText").toPlainText()
     for phrase in ("Po co powstał", "Co oferuje", "Czego nie zmienia", "odinstalować", R.CADRIBBON_VERSION):
         check(phrase in html, "„O dodatku” zawiera: %s" % phrase)
