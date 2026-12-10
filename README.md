@@ -56,7 +56,7 @@ English and Polish (chosen from FreeCAD's language).
 
 ## Installation
 Until CadRibbon is listed in the official index: Addon Manager → Preferences → Custom repositories → add
-`https://github.com/GITHUB_LOGIN/CadRibbon` with branch `main`, then install CadRibbon and restart FreeCAD.
+`https://github.com/cyryllo/CadRibbon` with branch `main`, then install CadRibbon and restart FreeCAD.
 
 Manual installation: clone the repository into FreeCAD's `Mod` folder as `CadRibbon`
 (e.g. `~/.local/share/FreeCAD/v26-3/Mod/CadRibbon`).

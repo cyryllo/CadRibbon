@@ -43,7 +43,7 @@ Wstążka dla FreeCAD 26.3: zakładki **BRYŁA · SZKIC · POWIERZCHNIA · NARZ�
 - Prawy klik na wstążce: podpisy pod ikonami, klasyczne paski, rozmiar ikon.
 
 ## Instalacja
-- Menedżer dodatków FreeCAD: Ustawienia → Własne repozytoria → adres repozytorium, gałąź `main`
+- Menedżer dodatków FreeCAD: Ustawienia → Własne repozytoria → `https://github.com/cyryllo/CadRibbon`, gałąź `main`
   (do czasu wpisu w oficjalnym indeksie).
 - Ręcznie (np. Flatpak, wersja deweloperska): link do całego katalogu repozytorium:
 

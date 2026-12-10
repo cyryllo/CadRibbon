@@ -9,9 +9,9 @@
   <license file="LICENSE">LGPL-2.1-or-later</license>
   <freecadmin>26.3.0</freecadmin>
   <icon>freecad/CadRibbon/icons/light/logo.svg</icon>
-  <url type="repository" branch="main">https://github.com/GITHUB_LOGIN/CadRibbon</url>
-  <url type="bugtracker">https://github.com/GITHUB_LOGIN/CadRibbon/issues</url>
-  <url type="readme">https://raw.githubusercontent.com/GITHUB_LOGIN/CadRibbon/main/README.md</url>
+  <url type="repository" branch="main">https://github.com/cyryllo/CadRibbon</url>
+  <url type="bugtracker">https://github.com/cyryllo/CadRibbon/issues</url>
+  <url type="readme">https://raw.githubusercontent.com/cyryllo/CadRibbon/main/README.md</url>
   <tag>ribbon</tag>
   <tag>interface</tag>
   <tag>partdesign</tag>
