@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Okrągłe menu pod prawym przyciskiem w widoku 3D (jak „marking menu” w Fusion 360).
 
-Prawy klik bez ruchu myszy w Part Design otwiera 8 najczęstszych komend wokół kursora,
+Prawy klik bez ruchu myszy w widoku 3D otwiera 8 najczęstszych komend wokół kursora,
 na górze „Powtórz: <ostatnia komenda>”, na dole „Menu FreeCAD…” (zwykłe menu kontekstowe).
 Przeciąganie prawym przyciskiem działa jak w FreeCAD: wstrzymane wciśnięcie jest oddawane
 nawigacji, gdy tylko mysz się poruszy. W szkicu, podczas operacji i z klawiszami modyfikującymi
@@ -70,20 +70,21 @@ def _is_3d_viewport(obj):
     return False
 
 
-def radial_allowed():
-    """Okrągłe menu tylko w zwykłym modelowaniu: nie w szkicu, nie podczas operacji."""
+def radial_block_reason():
+    """Dlaczego okrągłe menu nie może się teraz otworzyć (None = może). W każdym workbenchu –
+    FreeCAD sam przełącza workbench (np. na Złożenie lub Sketcher), a wstążka wygląda tak samo."""
     if not params().GetBool("RadialMenu", True):
-        return False
+        return "wyłączone w ustawieniach"
     if Gui.Control.activeDialog():
-        return False
+        return "trwa operacja (okno zadań)"
     gdoc = Gui.ActiveDocument
     if gdoc is not None and gdoc.getInEdit() is not None:
-        return False
-    try:
-        import cadribbon_ui as R
-        return R.workbench_name(Gui.activeWorkbench()) in ("PartDesignWorkbench", "PartWorkbench")
-    except Exception:
-        return False
+        return "edycja obiektu (np. szkicu)"
+    return None
+
+
+def radial_allowed():
+    return radial_block_reason() is None
 
 
 class RadialMenu(QtWidgets.QWidget):
@@ -216,9 +217,12 @@ class RightClickRouter(QtCore.QObject):
             # prawdziwy klik: Qt dorabia „menu kontekstowe” – FreeCAD nie może otworzyć na nie swojego menu
             return self.held is not None or radial_allowed()
         if etype == QtCore.QEvent.MouseButtonPress:
-            if ev.button() == QtCore.Qt.RightButton and ev.modifiers() == QtCore.Qt.NoModifier and radial_allowed():
-                self.held = (obj, ev.position(), ev.globalPosition().toPoint())
-                return True  # wstrzymane – zdecydujemy przy ruchu albo puszczeniu
+            if ev.button() == QtCore.Qt.RightButton and ev.modifiers() == QtCore.Qt.NoModifier:
+                reason = radial_block_reason()
+                if reason is None:
+                    self.held = (obj, ev.position(), ev.globalPosition().toPoint())
+                    return True  # wstrzymane – zdecydujemy przy ruchu albo puszczeniu
+                App.Console.PrintLog("CadRibbon: okrągłe menu pominięte – %s\n" % reason)
             return False
         if self.held is None or self.held[0] is not obj:
             return False

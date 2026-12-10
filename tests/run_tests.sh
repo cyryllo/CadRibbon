@@ -10,6 +10,7 @@
 #   CADRIBBON_TEST_CACHE  gdzie rozpakować AppImage, ok. 3 GB (domyślnie ~/.cache/cadribbon-tests)
 #   CADRIBBON_USER_CFG    konfiguracja kopiowana do testów (domyślnie user.cfg z Flatpaka)
 #   CADRIBBON_TEST_OUT    katalog na wyniki, logi i zrzuty (domyślnie nowy katalog w /tmp)
+#   CADRIBBON_FREECAD     appimage (domyślnie) albo flatpak – FreeCAD użytkownika (musi być zamknięty)
 set -u
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
@@ -18,7 +19,14 @@ APPIMAGE=${FREECAD_APPIMAGE:-$HOME/Pobrane/FreeCAD_26.3-Linux-x86_64.AppImage}
 CACHE=${CADRIBBON_TEST_CACHE:-$HOME/.cache/cadribbon-tests}
 CFG_DIR=$HOME/.var/app/org.freecad.FreeCAD/config/FreeCAD/v26-3
 USER_CFG=${CADRIBBON_USER_CFG:-$CFG_DIR/user.cfg}
-OUT=${CADRIBBON_TEST_OUT:-$(mktemp -d "${TMPDIR:-/tmp}/cadribbon-tests.XXXXXX")}
+if [ "${CADRIBBON_FREECAD:-appimage}" = flatpak ]; then
+    # Flatpak ma prywatny /tmp – wyniki i katalogi ustawień muszą być w katalogu domowym
+    OUT=${CADRIBBON_TEST_OUT:-$CACHE/flatpak-out}
+    case "$OUT" in /tmp/*) echo "Tryb flatpak: CADRIBBON_TEST_OUT nie może być w /tmp"; exit 2 ;; esac
+    rm -rf "$OUT"
+else
+    OUT=${CADRIBBON_TEST_OUT:-$(mktemp -d "${TMPDIR:-/tmp}/cadribbon-tests.XXXXXX")}
+fi
 mkdir -p "$OUT"
 
 for tool in xvfb-run python3; do
@@ -71,9 +79,18 @@ run_one() {  # run_one <nazwa> <skrypt> <katalog ustawień> <z dodatkiem: 1/0>
     local name=$1 script=$2 home=$3 addon=$4
     local log="$OUT/$name.freecad.log"
     rm -f "$OUT/$name.result.json"
-    CADRIBBON_TEST_OUT="$OUT" CADRIBBON_TEST_NAME="$name" CADRIBBON_TESTS_DIR="$TESTS" \
-    CADRIBBON_EXPECT_ADDON="$addon" FREECAD_USER_HOME="$home" \
-        timeout 120 xvfb-run -a -s "-screen 0 1600x1000x24" "$APP" "$TESTS/$script" >"$log" 2>&1
+    if [ "${CADRIBBON_FREECAD:-appimage}" = flatpak ]; then
+        # FreeCAD użytkownika z Flatpaka (musi być zamknięty – Flatpak nie uruchomi drugiej kopii)
+        timeout 120 xvfb-run -a -s "-screen 0 1600x1000x24" flatpak run \
+            --env=CADRIBBON_TEST_OUT="$OUT" --env=CADRIBBON_TEST_NAME="$name" --env=CADRIBBON_TESTS_DIR="$TESTS" \
+            --env=CADRIBBON_EXPECT_ADDON="$addon" --env=FREECAD_USER_HOME="$home" \
+            --env=CADRIBBON_XINPUT_PY="${CADRIBBON_XINPUT_PY:-}" \
+            org.freecad.FreeCAD "$TESTS/$script" >"$log" 2>&1
+    else
+        CADRIBBON_TEST_OUT="$OUT" CADRIBBON_TEST_NAME="$name" CADRIBBON_TESTS_DIR="$TESTS" \
+        CADRIBBON_EXPECT_ADDON="$addon" FREECAD_USER_HOME="$home" \
+            timeout 120 xvfb-run -a -s "-screen 0 1600x1000x24" "$APP" "$TESTS/$script" >"$log" 2>&1
+    fi
     python3 - "$OUT" "$name" "$log" <<'PY'
 import json, os, sys
 out, name, log = sys.argv[1:4]

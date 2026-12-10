@@ -21,7 +21,7 @@ Plan prac jest w `TODO.md`.
   - `cadribbon_about.py`: okno O dodatku / Skróty / Ustawienia (przycisk „?”, menu Pomoc).
     Opcje są w `OPTIONS` w `cadribbon_ui.py`, z których korzysta też menu prawego kliku.
     Zmieniając funkcje dodatku, zaktualizuj teksty w `ABOUT_HTML` i podbij `CADRIBBON_VERSION`.
-  - `cadribbon_radial.py`: okrągłe menu pod prawym przyciskiem (Part Design). Prawe wciśnięcie w widoku 3D
+  - `cadribbon_radial.py`: okrągłe menu pod prawym przyciskiem (każdy workbench; nie w edycji ani podczas operacji). Prawe wciśnięcie w widoku 3D
     jest wstrzymywane: ruch myszy oddaje je FreeCAD (przeciąganie), puszczenie bez ruchu otwiera menu.
     FreeCAD otwiera własne menu kontekstowe przy puszczeniu przycisku i blokuje (`exec`), także w testach.
   - `cadribbon_keys.py`: skróty Fusion. Filtr zdarzeń aplikacji przechwytuje `ShortcutOverride` i

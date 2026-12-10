@@ -165,6 +165,16 @@ def in_sketch():
 
 
 @step(1000)
+def other_workbench():
+    Gui.activateWorkbench("AssemblyWorkbench")  # FreeCAD potrafi przełączyć workbench „po cichu”
+    right_click()
+    check(radial_visible(), "okrągłe menu działa też po przełączeniu na Złożenie")
+    if RM._menu is not None:
+        RM._menu.close()
+    Gui.activateWorkbench("PartDesignWorkbench")
+
+
+@step(1000)
 def option_off():
     ribbon().set_option("radial", False)
     st["off"] = {}

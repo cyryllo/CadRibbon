@@ -34,7 +34,7 @@ ICON_SIZES = (("Małe", 34), ("Średnie", 40), ("Duże", 48))
 # opcje: (klucz, opis, parametr, domyślna wartość parametru, opis odwrotny do parametru, metoda po zmianie)
 OPTIONS = (
     ("keys", "Skróty jak w Fusion (S, L, C, R, E…)", "FusionKeys", True, False, None),
-    ("radial", "Okrągłe menu pod prawym przyciskiem (Part Design)", "RadialMenu", True, False, None),
+    ("radial", "Okrągłe menu pod prawym przyciskiem w widoku 3D", "RadialMenu", True, False, None),
     ("labels", "Podpisy pod ikonami", "ShowLabels", False, False, "build_pages"),
     ("classic", "Pokaż klasyczne paski narzędzi", "HideToolbars", True, True, "apply_toolbars"),
     ("watchers", "Podpowiedzi komend w panelu zadań", "HideTaskWatchers", True, True, "apply_task_watchers"),

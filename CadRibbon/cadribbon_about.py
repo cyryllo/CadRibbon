@@ -35,7 +35,7 @@ i elementy pomocnicze nie wymagają wcześniejszego tworzenia bryły.</li>
 <li><b>Szkic bez okna z listą</b>: płaszczyzny XY/XZ/YZ w widoku 3D albo klik w płaską ścianę
 dowolnego komponentu.</li>
 <li><b>Wyszukiwarka komend</b> pod klawiszem <b>S</b> i <b>skróty Fusion</b> (zakładka „Skróty”).</li>
-<li><b>Okrągłe menu pod prawym przyciskiem</b> w widoku 3D (Part Design): najczęstsze komendy, „Powtórz”
+<li><b>Okrągłe menu pod prawym przyciskiem</b> w widoku 3D: najczęstsze komendy, „Powtórz”
 ostatnią i dostęp do zwykłego menu FreeCAD. Przeciąganie prawym przyciskiem działa jak dotąd.</li>
 <li><b>Zakładki innych workbenchy</b> (CAM, Draft, FEM, TechDraw…) budowane z ich pasków narzędzi.</li>
 <li><b>Własny układ wstążki</b> bez programowania: zakładka „Układ wstążki” w tym oknie.</li>
