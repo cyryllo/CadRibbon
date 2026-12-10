@@ -29,7 +29,7 @@ WORKBENCH_BY_PREFIX = (
     ("Spreadsheet_", "SpreadsheetWorkbench"),
 )
 
-CADRIBBON_VERSION = "0.8.0"
+CADRIBBON_VERSION = "0.9.0"
 ICON_SIZES = (("Małe", 34), ("Średnie", 40), ("Duże", 48))
 # opcje: (klucz, opis, parametr, domyślna wartość parametru, opis odwrotny do parametru, metoda po zmianie)
 OPTIONS = (
@@ -844,6 +844,8 @@ class Ribbon(QtWidgets.QFrame):
             if not self.task_style_applied:
                 self.apply_task_style()
             self.mark_task_ok_buttons()
+            import cadribbon_task
+            cadribbon_task.update(self.task_views())
             for btn in self.quick:
                 active, _ = command_state(btn.command)
                 if btn.isEnabled() != active:
@@ -910,6 +912,11 @@ class Ribbon(QtWidgets.QFrame):
         for tv in self.task_views():
             if tv.styleSheet() != sheet:
                 tv.setStyleSheet(sheet)
+        import cadribbon_task
+        if on:
+            cadribbon_task.update(self.task_views())
+        else:
+            cadribbon_task.restore(self.task_views())
         self.task_style_applied = True
 
     def mark_task_ok_buttons(self):

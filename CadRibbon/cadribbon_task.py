@@ -1,0 +1,257 @@
+# -*- coding: utf-8 -*-
+"""Panel zadań (parametry operacji) w stylu Fusion 360, bez wyjmowania go z doku „Zadania”.
+
+- nagłówek pierwszej sekcji: ikona i krótka nazwa operacji ze wstążki („WYCIĄGNIĘCIE”),
+  pozostałe sekcje: nasze ikony (wg klasy sekcji), tytuły wielkimi literami;
+- OK i Anuluj na dole, zaraz pod treścią (bez ikon FreeCAD). Obszar przewijany dostaje
+  maksymalną wysokość równą treści, więc przy długim panelu przewija się treść, a przyciski zostają.
+
+FreeCAD wstawia przyciski (`TaskEditControl`) na początek układu panelu przy każdym oknie zadań –
+przestawiamy je w obrębie tego samego układu (FreeCAD usuwa je stamtąd przy zamknięciu okna).
+Wyłączenie opcji „Nowy wygląd okna zadań” przywraca wszystko (`restore`).
+"""
+
+import FreeCAD as App
+import FreeCADGui as Gui
+from PySide import QtCore, QtGui, QtWidgets
+
+try:
+    from shiboken6 import isValid
+except ImportError:  # pragma: no cover
+    def isValid(_obj):
+        return True
+
+# typ edytowanego obiektu -> (ikona, nazwa operacji)
+OPERATIONS = {
+    "PartDesign::Pad": ("pad.svg", "Wyciągnięcie"),
+    "PartDesign::Pocket": ("pocket.svg", "Wycięcie"),
+    "PartDesign::Hole": ("hole.svg", "Otwór"),
+    "PartDesign::Revolution": ("revolve.svg", "Obrót"),
+    "PartDesign::Groove": ("groove.svg", "Rowek obrotowy"),
+    "PartDesign::AdditiveLoft": ("loft.svg", "Przejście"),
+    "PartDesign::SubtractiveLoft": ("loft.svg", "Przejście (wycięcie)"),
+    "PartDesign::AdditivePipe": ("sweep.svg", "Przeciągnięcie"),
+    "PartDesign::SubtractivePipe": ("sweep.svg", "Przeciągnięcie (wycięcie)"),
+    "PartDesign::AdditiveHelix": ("helix.svg", "Helisa"),
+    "PartDesign::SubtractiveHelix": ("helix.svg", "Helisa (wycięcie)"),
+    "PartDesign::Fillet": ("fillet.svg", "Zaokrąglenie"),
+    "PartDesign::Chamfer": ("chamfer.svg", "Fazowanie"),
+    "PartDesign::Draft": ("draft.svg", "Pochylenie"),
+    "PartDesign::Thickness": ("shell.svg", "Skorupa"),
+    "PartDesign::Mirrored": ("mirror.svg", "Lustro"),
+    "PartDesign::LinearPattern": ("pattern_linear.svg", "Szyk liniowy"),
+    "PartDesign::PolarPattern": ("pattern_polar.svg", "Szyk kołowy"),
+    "PartDesign::MultiTransform": ("pattern_linear.svg", "Wiele przekształceń"),
+    "PartDesign::Boolean": ("boolean.svg", "Operacja logiczna"),
+    "PartDesign::Plane": ("datum_plane.svg", "Płaszczyzna"),
+    "PartDesign::Line": ("datum_line.svg", "Oś"),
+    "PartDesign::Point": ("datum_point.svg", "Punkt"),
+    "PartDesign::CoordinateSystem": ("local_cs.svg", "Układ współrzędnych"),
+    "PartDesign::ShapeBinder": ("binder.svg", "Łącznik kształtu"),
+    "PartDesign::SubShapeBinder": ("binder.svg", "Łącznik kształtu"),
+    "PartDesign::AdditiveBox": ("box.svg", "Prostopadłościan"),
+    "PartDesign::SubtractiveBox": ("box.svg", "Prostopadłościan (wycięcie)"),
+    "PartDesign::AdditiveCylinder": ("cylinder.svg", "Walec"),
+    "PartDesign::SubtractiveCylinder": ("cylinder.svg", "Walec (wycięcie)"),
+    "Sketcher::SketchObject": ("sketch.svg", "Szkic"),
+}
+# sekcje inne niż pierwsza: klasa sekcji -> ikona
+SECTION_ICONS = {
+    "SketcherGui::TaskSketcherConstraints": "c_coincident.svg",
+    "SketcherGui::TaskSketcherElements": "sk_line.svg",
+    "SketcherGui::TaskSketcherMessages": "sketch.svg",
+    "PartDesignGui::TaskFeaturePick": "sketch.svg",
+}
+HEADER_ICON = 20
+
+_originals = []  # (widżet, tekst, ikona, rozmiar ikony) – do przywrócenia po wyłączeniu opcji
+_watched = set()
+_pending = False
+
+
+def enabled():
+    return App.ParamGet("User parameter:BaseApp/Preferences/Mod/CadRibbon").GetBool("StyleTaskPanel", True)
+
+
+def _find_layout(layout, widget):
+    if layout is None:
+        return None
+    if layout.indexOf(widget) >= 0:
+        return layout
+    for i in range(layout.count()):
+        found = _find_layout(layout.itemAt(i).layout(), widget)
+        if found is not None:
+            return found
+    return None
+
+
+def _parts(tv):
+    """(panel, obszar przewijany, przyciski OK/Anuluj, układ z nimi) albo None."""
+    panel = next((w for w in tv.findChildren(QtWidgets.QWidget)
+                  if w.metaObject().className() == "Gui::TaskView::TaskPanel"), None)
+    if panel is None:
+        return None
+    scroll = next((w for w in panel.findChildren(QtWidgets.QScrollArea) if w.parentWidget() is panel), None)
+    control = next((w for w in panel.findChildren(QtWidgets.QWidget)
+                    if w.metaObject().className() == "Gui::TaskView::TaskEditControl"), None)
+    return panel, scroll, control
+
+
+def edited_operation():
+    gdoc = Gui.ActiveDocument
+    vp = gdoc.getInEdit() if gdoc is not None else None
+    obj = getattr(vp, "Object", None) if vp is not None else None
+    return OPERATIONS.get(obj.TypeId) if obj is not None else None
+
+
+def sections(tv):
+    """Sekcje okna zadań w kolejności: (sekcja, etykieta nagłówka)."""
+    result = []
+    for header in tv.findChildren(QtWidgets.QWidget):
+        if header.metaObject().className() != "QSint::TaskHeader" or not header.isVisibleTo(tv):
+            continue
+        label = next((w for w in header.findChildren(QtWidgets.QToolButton)
+                      if w.metaObject().className() == "QSint::ActionLabel"), None)
+        if label is not None:
+            result.append((header.parentWidget(), label))
+    result.sort(key=lambda s: s[0].mapTo(tv, QtCore.QPoint(0, 0)).y())
+    return result
+
+
+def _remember(widget):
+    _originals[:] = [o for o in _originals if isValid(o[0])]
+    if not any(w is widget for w, *_ in _originals):
+        size = widget.iconSize() if hasattr(widget, "iconSize") else None
+        _originals.append((widget, widget.text(), widget.icon(), size))
+
+
+def _style_headers(tv):
+    import cadribbon_ui as R
+    op = edited_operation()
+    for i, (box, label) in enumerate(sections(tv)):
+        if label.property("cadribbon_task"):
+            continue
+        _remember(label)
+        icon_file = title = None
+        if i == 0 and op is not None:
+            icon_file, title = op
+        else:
+            icon_file = SECTION_ICONS.get(box.metaObject().className())
+        if icon_file:
+            label.setIcon(R.icon(icon_file))
+        label.setIconSize(QtCore.QSize(HEADER_ICON, HEADER_ICON))
+        label.setToolTip(label.text())
+        label.setText((title or label.text()).upper())
+        label.setProperty("cadribbon_task", True)
+
+
+def _buttons_down(panel, scroll, control):
+    layout = _find_layout(panel.layout(), control)
+    if layout is None or layout.indexOf(scroll) < 0:
+        return
+    if layout.indexOf(control) < layout.indexOf(scroll):
+        layout.removeWidget(control)
+        layout.insertWidget(layout.indexOf(scroll) + 1, control)
+    if not any(layout.itemAt(i).spacerItem() is not None for i in range(layout.count())):
+        layout.addStretch(1)
+    layout.setStretchFactor(scroll, 1000)  # obszar przewijany rośnie do wysokości treści, resztę bierze odstęp
+    content = scroll.widget()
+    if content is not None:
+        height = content.sizeHint().height() + 2 * scroll.frameWidth() + 2
+        if scroll.maximumHeight() != height:
+            scroll.setMaximumHeight(height)
+    box = control.findChild(QtWidgets.QDialogButtonBox)
+    if box is not None:
+        if box.centerButtons():
+            box.setCenterButtons(False)  # jak w Fusion: OK i Anuluj po prawej
+            box.setProperty("cadribbon_centered", True)
+        for b in box.buttons():
+            if not b.icon().isNull():
+                _remember(b)
+                b.setIcon(QtGui.QIcon())
+
+
+def _buttons_up(panel, scroll, control):
+    layout = _find_layout(panel.layout(), scroll)
+    if layout is None:
+        return
+    for i in reversed(range(layout.count())):
+        if layout.itemAt(i).spacerItem() is not None:
+            layout.takeAt(i)
+    layout.setStretchFactor(scroll, 0)
+    scroll.setMaximumHeight(16777215)
+    box = control.findChild(QtWidgets.QDialogButtonBox) if control is not None else None
+    if box is not None and box.property("cadribbon_centered"):
+        box.setCenterButtons(True)
+        box.setProperty("cadribbon_centered", None)
+    if control is not None and layout.indexOf(control) > layout.indexOf(scroll):
+        layout.removeWidget(control)
+        layout.insertWidget(layout.indexOf(scroll), control)
+
+
+class _Watcher(QtCore.QObject):
+    """Nowe okno zadań: FreeCAD dokłada przyciski i sekcje – przestawiamy je od razu, bez mignięcia."""
+
+    def eventFilter(self, obj, ev):
+        if ev.type() in (QtCore.QEvent.ChildAdded, QtCore.QEvent.LayoutRequest):
+            schedule()
+        return False
+
+
+_watcher = None
+
+
+def schedule():
+    global _pending
+    if not _pending:
+        _pending = True
+        QtCore.QTimer.singleShot(0, _run_scheduled)
+
+
+def _run_scheduled():
+    global _pending
+    _pending = False
+    import cadribbon_ui as R
+    if R._ribbon is not None:
+        update(R._ribbon.task_views())
+
+
+def update(task_views):
+    """Wołane cyklicznie i po zmianach w panelu."""
+    global _watcher
+    if not enabled():
+        return
+    for tv in task_views:
+        parts = _parts(tv)
+        if parts is None:
+            continue
+        panel, scroll, control = parts
+        if id(panel) not in _watched:
+            if _watcher is None:
+                _watcher = _Watcher()
+            panel.installEventFilter(_watcher)
+            _watched.add(id(panel))
+        if scroll is None:
+            continue
+        if Gui.Control.activeDialog() and control is not None:
+            _buttons_down(panel, scroll, control)
+            _style_headers(tv)
+        elif scroll.maximumHeight() != 16777215:
+            _buttons_up(panel, scroll, None)
+
+
+def restore(task_views):
+    """Opcja wyłączona: przyciski na górę, oryginalne ikony i tytuły."""
+    global _originals
+    for tv in task_views:
+        parts = _parts(tv)
+        if parts is not None and parts[1] is not None:
+            _buttons_up(*parts)
+    for widget, text, icon, size in _originals:
+        if isValid(widget):
+            widget.setText(text)
+            widget.setIcon(icon)
+            if size is not None:
+                widget.setIconSize(size)
+            widget.setProperty("cadribbon_task", None)
+    _originals = []

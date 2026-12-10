@@ -36,6 +36,12 @@ Plan prac jest w `TODO.md`.
     która nie wygładza krawędzi. Test wymusza tryb przez `cadribbon_radial.TRANSLUCENT`.
   - `cadribbon_keys.py`: skróty Fusion. Filtr zdarzeń aplikacji przechwytuje `ShortcutOverride` i
     `KeyPress`, zanim zadziała skrót FreeCAD. Nie zmienia skrótów w konfiguracji.
+  - `cadribbon_task.py`: okno zadań w stylu Fusion. Ikona i nazwa operacji w pierwszej sekcji wg typu
+    edytowanego obiektu (`OPERATIONS`), pozostałe sekcje wg klasy (`SECTION_ICONS`), tytuły wielkimi literami.
+    OK/Anuluj (`Gui::TaskView::TaskEditControl`) przestawiamy w **tym samym** układzie panelu za obszar
+    przewijany (FreeCAD wstawia je na początek przy każdym oknie i sam je stamtąd usuwa); obszar przewijany
+    ma maks. wysokość treści, za nim odstęp. Nie przenosimy widżetów do innych rodziców.
+    Wyłączenie opcji `StyleTaskPanel` przywraca wygląd FreeCAD (`restore`).
   - `cadribbon_commands.py`: własne komendy: `CadRibbon_NewComponent` (Część z bryłą),
     `CadRibbon_NewSketch` (wybór płaszczyzny
     nakładką 3D) i `CadRibbon_ImagePlane`.

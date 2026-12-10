@@ -34,6 +34,8 @@ szkic z wyborem płaszczyzny w 3D, zakładki innych workbenchy, odświeżone okn
 ## Etap 3 – większe funkcje
 - [ ] Oś czasu (timeline) na dole okna: operacje bryły po kolei, klik = edycja,
       przeciągnięcie znacznika = zmiana Tip (cofnięcie w historii).
+- [x] Okno zadań w stylu Fusion (`cadribbon_task.py`, `test_task_panel`): nasze ikony i krótkie tytuły
+      sekcji, OK/Anuluj na dole po prawej pod treścią; panel zostaje w doku „Zadania”.
 - [~] Okno zadań jako pływające okienko: niewykonalne bezpiecznie (FreeCAD szuka okna przez dok,
       przeniesienie panelu wywala program; szczegóły w CLAUDE.md). W układzie z nakładką FreeCAD panel i tak
       leży nad modelem w prawym górnym rogu, z naszym stylem sekcji i przycisku OK.

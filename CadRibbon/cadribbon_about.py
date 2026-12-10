@@ -42,8 +42,9 @@ nie jest aktywne: linia, prostokąt, okrąg, łuk, przytnij, wymiar, wiązania i
 prawy przycisk kończy narzędzie jak dotąd. Przeciąganie prawym przyciskiem obraca widok jak dotąd.</li>
 <li><b>Zakładki innych workbenchy</b> (CAM, Draft, FEM, TechDraw…) budowane z ich pasków narzędzi.</li>
 <li><b>Własny układ wstążki</b> bez programowania: zakładka „Układ wstążki” w tym oknie.</li>
-<li>Szybki dostęp (Start, Nowy, Otwórz, Zapisz, Cofnij, Ponów), odświeżone okno zadań,
-jasny i ciemny motyw.</li>
+<li><b>Okno zadań w stylu Fusion</b>: ikona i krótka nazwa operacji w nagłówku (np. WYCIĄGNIĘCIE),
+nasze ikony sekcji, OK i Anuluj na dole po prawej, zaraz pod parametrami.</li>
+<li>Szybki dostęp (Start, Nowy, Otwórz, Zapisz, Cofnij, Ponów), jasny i ciemny motyw.</li>
 </ul>
 
 <h3>Czego nie zmienia</h3>
